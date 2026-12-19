@@ -3985,7 +3985,7 @@ function sheets(){
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("book","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.3 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.4 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5343,7 +5343,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.3 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.4 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
@@ -8122,7 +8122,7 @@ function gapsNote621(){
 }
 function filesView(){
  if(trial)return '<section class="panel"><h2 class="bf">Essai fictif</h2><p>Les fichiers ne mélangent pas les observations de test et le carnet de classe.</p>'+b("Carnets fictifs","trialRequest",'class="primary"')+'</section>';
- return '<section class="panel files-priority"><h2 class="bf">Sauvegarder le carnet</h2>'+gapsNote621()+'<p class="muted">Le fichier JSON de « '+esc(bookName())+' » contient les codes, les profils et les notes. Garde-le privé. Pour une copie locale, choisis « Sur mon iPhone » dans Fichiers.</p><div class="stack filebuttons">'+
+ return '<section class="panel files-priority"><h2 class="bf">Sauvegarder le carnet</h2>'+gapsNote621()+'<p class="muted">Le JSON de « '+esc(bookName())+' » contient tes codes, profils et notes. Garde-le privé dans Fichiers.</p><div class="stack filebuttons">'+
  b(navMark("shieldSave","Sauvegarder le journal"),"private",'class="primary settings-entry" '+(blocked?'disabled':''))+(!blocked&&!BOOT.catalogBroken?b(navMark("school","Importer sans historique…"),"pick637",'class="settings-entry"'):"")+b("Restaurer tout le carnet…","restore")+(writeAlerts626.length?b("Écritures à vérifier","writes626"):"")+
  (BOOT.old&&!s.v3&&!blocked&&!s.live&&!days.length?b("Reprendre mon plan et mes bilans V3…","import3"):"")+'</div></section>'+
  '<section class="panel"><h2 class="bf">Exporter des relevés</h2><div class="stack filebuttons">'+b(navMark("download","Relevé privé du direct · CSV"),"privateCSVMenu")+(canShare625()?b(navMark("overview","Voir la synthèse avant export"),"preview"):'<p class="muted">Synthèse à partager indisponible : carnet récupéré ou incomplet.</p>')+'</div>'+
@@ -8131,7 +8131,7 @@ function filesView(){
  ((s.live||days.length)?b("Choisir les jours de test…","speechPreview58"):"")+
  (speechBackup58?b("Exporter la copie d’avant le nettoyage","speechBackup58"):"")+
  (resetBackup57?b("Exporter la copie d’avant la remise à zéro (5.7)","resetBackup57"):"")+'</div></details></section>':"")+
- '<p class="muted">Le journal ne se synchronise pas. Ouvre une seule fenêtre du carnet à la fois, et fais tes essais dans le carnet fictif.</p>';
+ '<p class="muted">Sans synchronisation. Ouvre le carnet dans une seule fenêtre à la fois.</p>';
 }
 register633({bilan,codesView,filesView});
 })();

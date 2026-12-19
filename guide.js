@@ -65,7 +65,7 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  document.addEventListener('scroll',e=>{if(!tip.contains(e.target))hide()},true);
  window.addEventListener('resize',()=>{hide();if(dlg.open)go(page,false);else schedule()});
- document.addEventListener('visibilitychange',schedule);
+ document.addEventListener('visibilitychange',schedule);window.addEventListener('introEnd7',schedule);
  const watch=new MutationObserver(schedule);
  for(const id of ['#app','#welcome7'])watch.observe(el(id),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  schedule()

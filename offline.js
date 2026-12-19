@@ -1,20 +1,22 @@
 (()=>{
  try{
- const key='ix-matin:'+new URL('.',location.href).pathname,day=new Date().toDateString();
+ const key='ix-matin2:'+new URL('.',location.href).pathname,day=new Date().toDateString();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem(key)===day)return;
  const box=document.getElementById('intro7').content.firstElementChild.cloneNode(true);
  let out=false;
- const retire=()=>{
+ box.removeAttribute('aria-hidden');box.setAttribute('role','button');box.setAttribute('aria-label','Passer l’animation');box.tabIndex=0;
+ const remove=()=>{box.remove();window.dispatchEvent(new Event('introEnd7'))};
+ const leave=(quick=false)=>{
+ if(!box.isConnected)return;
+ if(quick){out=true;remove();return}
  if(out)return;
- out=true;
- requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('exit644')));
- document.documentElement.classList.add('arrive7');
- setTimeout(()=>box.remove(),515);
- setTimeout(()=>document.documentElement.classList.remove('arrive7'),850);
+ out=true;box.classList.add('exit644');setTimeout(remove,340)
  };
- window.readyIntro7=()=>{retire();try{localStorage.setItem(key,day)}catch{}};
- setTimeout(retire,2300);
+ box.onclick=()=>leave(true);
+ box.onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();leave(true)}};
+ window.readyIntro7=()=>{try{localStorage.setItem(key,day)}catch{}};
  document.body.append(box);
+ setTimeout(()=>leave(),1730);
  }catch{}
 })();
 (async()=>{
