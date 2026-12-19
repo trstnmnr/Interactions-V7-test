@@ -1,4 +1,4 @@
-// Interactions 7.6.1
+// Interactions 7.7.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -39,6 +39,10 @@ function outside750(dlg,panel=()=>dlg){
 
  // La visite est automatique à la première ouverture. Si la personne commence
  // déjà à travailler, ne pas l’interrompre avec une fenêtre tardive.
+ const release770=el('#welcome7 header small').textContent.trim().replace(/^V/,'');
+ const newsFlag770='news:'+release770;
+ const waiting770=()=>!seen('tour770')||!seen(newsFlag770);
+ function markWelcome770(){mark('tour770');mark('welcome');mark(newsFlag770);schedule()}
  const reduced750=matchMedia('(prefers-reduced-motion: reduce)');
  let busy750=false,played750=false;
  function intro750(){
@@ -57,7 +61,7 @@ function outside750(dlg,panel=()=>dlg){
    reduced750.removeEventListener?.('change',finish);
    if(badge.open)badge.close();
    badge.remove();
-   if(!seen('welcome'))scan();
+   if(waiting770())scan();
    window.dispatchEvent(new Event('introEnd7'))
   }
   function skip(e){
@@ -83,21 +87,21 @@ function outside750(dlg,panel=()=>dlg){
  document.addEventListener('visibilitychange',intro750);
 
  const steps=[
-  ['Carnet d’observation','Qui participe en classe ?','Avec Interactions, note les prises de parole, les aides, les rappels et les réussites. Le bilan t’aide à repérer les élèves que tu as peu observés.'],
-  ['Ma classe','Retrouve ta classe','Colle les codes ou importe une sauvegarde JSON. Pour découvrir les outils sans toucher à ton carnet, explore l’année fictive.'],
-  ['Plan de classe','Place les tables','Avant de démarrer ou en pause, ouvre Plan puis Placement libre. Pour déplacer plusieurs tables, touche Îlot, sélectionne-les et glisse l’une d’elles.'],
-  ['En direct','Un geste par observation','Choisis Parole, Aide, Rappel ou Réussite, puis touche une place. Balaye les boutons pour passer au type suivant.'],
-  ['Après la séance','Complète à ton rythme','En différé, choisis un élève ou un groupe. Tu peux aussi écrire une note et la rattacher plus tard.'],
-  ['Bilan','Relis la séance','Choisis la période à consulter. Pour garder une copie du journal, ouvre Réglages puis Sauvegarder et exporter.']
+  ['Carnet d’observation','Qui participe en classe ?','Avec Interactions, note les prises de parole, les aides, les rappels et les réussites. Le bilan montre quels élèves tu as peu observés.'],
+  ['Ma classe','Un code par élève','Indique le nombre d’élèves pour créer les codes, ou colle ta liste sans prénoms. Tu as déjà un carnet ? Choisis « Importer une sauvegarde ou une liste ».'],
+  ['Plan de classe','Retrouve ta salle','Dans Plan, choisis une disposition proche de ta classe. Avant la séance ou en pause, utilise Placement libre pour déplacer les tables.'],
+  ['En direct','Un appui pour compter','Touche Démarrer, puis une place pour compter. Maintiens le doigt pour lire la fiche sans compter. Glisse sur le bandeau pour changer de catégorie.'],
+  ['Après la séance','Un oubli ?','Dans Différé, choisis un élève ou un groupe. Ajoute les horaires pour compter le relevé dans le bilan. Tu peux aussi garder une simple note.'],
+  ['Bilan','Prépare la suite','Dans Bilan, compare les observations par élève. Pour garder une copie du carnet, ouvre la roue dentée puis « Sauvegarder et exporter ».']
  ];
  const tips=[
- ['import','#import7','Importer ma classe','Choisis le JSON de « Sauvegarder le journal ». Vérifie les codes dans l’aperçu avant de confirmer.'],
+ ['import','#import7','Reprendre ma classe','Choisis une sauvegarde d’Interactions ou une liste de codes. Vérifie l’aperçu avant de confirmer.'],
  ['home','.home47 .primary47','Observer','En direct pour noter au fil de la séance, en différé pour compléter après.'],
- ['direct','[data-a="scene:aide"]','Sur le plan','Choisis un geste, puis touche un élève. Maintiens le doigt sur sa place pour ouvrir sa fiche.'],
- ['late','[data-a="recallMenu"]','Noter le groupe','Utilise ce bouton pour le groupe entier. Pour un seul élève, touche sa place.'],
- ['review','[data-a="reportPeriod"]','Changer de période','Choisis ici les dates du bilan. Les vues par élève et les graphiques suivent cette sélection.'],
+ ['direct','[data-a="scene:aide"]','Sur le plan','Choisis une catégorie, puis touche une place. Maintiens le doigt dessus pour ouvrir la fiche sans compter.'],
+ ['late','[data-a="recallMenu"]','Noter le groupe','Choisis plusieurs élèves ici. Pour un seul élève, touche sa place sur le plan.'],
+ ['review','[data-a="reportPeriod"]','Consulter le bilan','Choisis la période ici. Sur téléphone, retouche Bilan en bas pour changer de vue.'],
  ['codes','[data-a^="editRoster:"]','Élèves et groupes','Touche une ligne pour modifier le code ou les repères de cet élève.'],
- ['backup','[data-a="private"]','Garder une copie','Sauvegarde le journal en JSON pour pouvoir le restaurer ou reprendre ta classe. Le CSV sert à lire les relevés.'],
+ ['backup','[data-a="private"]','Garder une copie','Sauvegarde ton carnet pour retrouver ta classe et tes observations. Garde cette copie privée.'],
  ['lab','[data-a="lab48:parole"]','Labo de l’année','Choisis une interaction, puis touche une période pour l’explorer.']
  ];
  const dlg=document.createElement('dialog');dlg.id='visit7';dlg.setAttribute('aria-label','Découvrir Interactions');
@@ -151,17 +155,56 @@ function outside750(dlg,panel=()=>dlg){
  el('#openGuide750').onclick=()=>visit();
  outside750(dlg);
  el('#skip7').onclick=()=>dlg.close();
- dlg.onclose=()=>{mark('welcome');schedule()};
- function visit(){if(document.documentElement.hasAttribute("data-project760"))return;hide();sync750();if(!dlg.open){dlg.showModal();go(0,false);mark('welcome')}}
+ dlg.onclose=markWelcome770;
+ function visit(){if(document.documentElement.hasAttribute("data-project760"))return;hide();sync750();if(!dlg.open){dlg.showModal();go(0,false)}}
  const tip=document.createElement('aside');tip.id='hint7';tip.hidden=true;tip.setAttribute('role','region');tip.setAttribute('aria-label','Conseil');
  tip.innerHTML='<div aria-live="polite"><strong></strong><p></p></div><footer><button>Arrêter les astuces</button><button>Compris</button></footer>';document.body.append(tip);
  function hide(){tip.hidden=true;point=null}
  tip.querySelector('button').onclick=()=>{mark('stop');hide()};
  tip.querySelector('button:last-child').onclick=hide;
+ const news=document.createElement('dialog');
+ news.id='news770';
+ news.setAttribute('aria-labelledby','titleNews770');
+ news.innerHTML=`
+ <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
+ <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
+ <main tabindex="0">
+ <section><h3>Plus de précision en classe</h3>
+ <p>Pause reste en place. Les flèches annulent ou rétablissent un relevé. Touche le nombre de présents pour signaler une absence.</p></section>
+ <section><h3>Moins de trajets du pouce</h3>
+ <p>Touche à nouveau Bilan pour changer de vue, ou Groupes pour voir les élèves. Dans Différé, les commandes restent en bas.</p></section>
+ <section><h3>À ta main</h3>
+ <p>Choisis ta main dans « Organiser l’écran » › « Observer ». Le plan agrandi garde sa position.</p></section>
+ <section><h3>Un avis, une idée ?</h3>
+ <p>« Faire un retour » dans les réglages permet de copier ou partager un message sans joindre le carnet.</p></section>
+ </main>
+ <footer><button id="tourNews770">Voir la visite</button><button id="closeNews770" autofocus>Compris</button></footer>`;
+ news.querySelector('small span').textContent=release770;
+ document.body.append(news);
+ outside750(news);
+ function openNews770(){
+  if(document.documentElement.matches('[data-guard760],[data-project760]')||el('dialog[open]')||document.hidden)return;
+  hide();news.showModal();news.querySelector('main').scrollTop=0
+ }
+ window.news770=openNews770;
+ news.onclose=markWelcome770;
+ el('#closeNews770').onclick=()=>news.close();
+ el('#tourNews770').onclick=()=>{news.close();visit()};
  function scan(){
   if(document.documentElement.hasAttribute("data-project760"))return hide();
   if(dlg.open||document.hidden||!el('#fatal7').hidden||el('dialog[open]')||el('#welcome644'))return hide();
-  if(!seen('welcome')){if(!busy750&&!el('.veil,input:focus,textarea:focus,#preview7:not([hidden])'))visit();return}
+  if(waiting770()){
+   // Attendre que le carnet soit prêt. Aucun panneau automatique en pleine saisie.
+   if(!el('#choices7:not([hidden])')&&!el('#app:not([hidden]) .home47'))return;
+   if(window.ixSkipTour770||window.ixBlock722?.())return;
+   if(!busy750&&!el('.veil,input:focus,textarea:focus,#preview7:not([hidden])')){
+    if(!seen('welcome')&&el('#choices7:not([hidden])'))visit();
+    else openNews770()
+   }
+   return
+  }
+  // Laisser tout le plan et ses commandes disponibles, même en pause.
+  if(window.ixBlock722?.()||innerHeight<550||el('#choices7:not([hidden]),#app[data-task47],.seat-card[data-p]'))return hide();
   if(seen('stop')||point||el('input:focus,textarea:focus,[contenteditable]:focus,#welcome7 details[open],#preview7:not([hidden])'))return;
   for(const [id,sel,name,text] of tips){
    if(seen(id))continue;
@@ -175,6 +218,14 @@ function outside750(dlg,panel=()=>dlg){
    const x=Math.min(innerWidth-w-8,Math.max(8,cx-w/2));
    tip.style.left=x+'px';tip.style.top=(below?r.bottom+12:r.top-h-12)+'px';
    tip.style.setProperty('--pin',Math.max(16,Math.min(w-16,cx-x))+'px');tip.classList.toggle('above',!below);
+   // Aucun conseil flottant devant une commande ni une zone de saisie.
+   const rect=tip.getBoundingClientRect();
+   const obscures=[...root.querySelectorAll('#app :is(button,input,select,textarea,summary,a,[role=button])')].some(item=>{
+    if(!item.offsetWidth)return false;
+    const b=item.getBoundingClientRect();
+    return b.left<rect.right&&b.right>rect.left&&b.top<rect.bottom&&b.bottom>rect.top
+   });
+   if(obscures){hide();continue}
    point=hit;mark(id);break;
   }
  }
@@ -188,5 +239,5 @@ function outside750(dlg,panel=()=>dlg){
  const watch=new MutationObserver(schedule);
  for(const id of ['#app','#welcome7'])watch.observe(el(id),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  intro750();
- if(!seen("welcome")&&!el("#welcome644"))scan();else schedule()
+ if(waiting770()&&!el("#welcome644"))scan();else schedule()
 })();

@@ -1,6 +1,6 @@
 'use strict';
 (async()=>{
-// Interactions 7.6.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.7.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
@@ -278,7 +278,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
      if(fm.fileSize(path)>24000)throw Error("Sauvegarde trop volumineuse (24 Mo au maximum).");
      const d=parse4(fm.readString(path)),a=new Alert(), gaps=d.state.archiveGaps621;
      if(gaps&&!store.canRestorePartial621())throw Error("Ouvre un nouveau carnet vide avant de restaurer cette copie partielle.");
-     a.title=gaps?"Restaurer la copie partielle ?":"Restaurer la sauvegarde V4 ?";
+     a.title=gaps?"Restaurer la copie partielle ?":"Restaurer la sauvegarde ?";
      a.message=d.state.codes.length+" codes et "+d.sessions.length+" séances archivées. Le contenu du carnet « "+catalog.state.books.find(b=>b.id===catalog.state.active).name+" » sera remplacé. "+(gaps?gaps.length+" archive(s) manquante(s) restent signalée(s) ; elles ne sont pas recréées.":"Annule pour le sauvegarder d’abord.");
      a.addDestructiveAction("Restaurer");a.addCancelAction("Annuler");
      if(await a.presentAlert()===0){
@@ -335,7 +335,7 @@ window.ixRecent724=(run,id)=>{
 async function start(){
  if(store.blocked)throw Error('Carnet inaccessible. Aucune réinitialisation effectuée.');
  let state=store.state;
- if(current(state)){closeInterruptedWindow60(state);state.rev++;store.save(state)}
+ if(current(state)){window.ixSkipTour770=true;closeInterruptedWindow60(state);state.rev++;store.save(state)}
  await flush();
  launch628.local=Math.round(performance.now());
  window.ixData633=copy(payload({s:store.state,past:[],native:true,clockGuard:true,old:false,catalogBroken:catalog.broken,hasClass:files.has('@class')}));
@@ -353,14 +353,22 @@ async function start(){
 function roster7(raw){
  const rows=raw.trim().split(/\r\n?|\n/).filter(x=>x.trim()).map(rosterImportCells);
  if(!rows.length)throw Error('Liste vide.');
+ if(rows.length>49)throw Error('Cette liste dépasse 48 élèves. Vérifie que tu as choisi la bonne colonne.');
  const aliases=new Map(Object.entries({id:'id',identifiant:'id',identifiantstable:'id',code:'name',codeeleve:'name',niveau:'level',genre:'group',sexe:'group',fillegarcon:'group'}));
  let cols=rows[0].map(x=>aliases.get(rosterImportKey(x)));
- if(cols.includes('name')){if(!uniq(cols)||cols.includes(undefined))throw Error('Colonnes non reconnues.');rows.shift()}else cols=['name','level','group'];
- const state=fresh(rows.length);
+ if(cols.includes('name')){if(!uniq(cols)||cols.includes(undefined))throw Error('Copie uniquement la colonne des codes. Pour ajouter les niveaux et les genres, consulte « Quel fichier choisir ? ».');rows.shift()}else cols=['name','level','group'];
+ if(!rows.length||rows.length>48)throw Error('Prévois une ligne par élève, de 1 à 48 lignes.');
+ const state=fresh(rows.length),used=new Set();
  rows.forEach((r,i)=>{
- if(r.length>cols.length)throw Error('Colonne en trop.');
+ if(r.length>cols.length)throw Error('Il y a trop de colonnes. Copie uniquement la liste des codes, un par ligne.');
  const val=k=>(r[cols.indexOf(k)]||'').toUpperCase();
- const g=val('group');
+ const g=val('group'),code=val('name'),level=val('level');
+ const bad=why=>{throw Error('Élève '+(i+1)+' · '+why)};
+ if(!/^[A-Z0-9]{1,4}$/.test(code))bad('Utilise un code de 1 à 4 lettres sans accent ou chiffres. Ne mets pas de prénom.');
+ if(used.has(code))bad('Ce code apparaît deux fois. Chaque élève doit avoir un code différent.');
+ used.add(code);
+ if(!['','CE1','CE2'].includes(level))bad('Indique CE1 ou CE2 dans la colonne du niveau, ou laisse-la vide.');
+ if(!['','F','G','FILLE','GARÇON','GARCON'].includes(g))bad('Indique F ou G dans la colonne du genre, ou laisse-la vide.');
  Object.assign(state.codes[i],{name:val('name'),level:val('level'),group:g==='FILLE'?'F':['GARÇON','GARCON'].includes(g)?'G':g})
  });
  if(!valid(state))throw Error('Vérifie les codes uniques, les niveaux et les genres.');
@@ -382,13 +390,15 @@ function preview(raw){
  }
  }else state=roster7(raw);
  if(!valid(state))throw Error('Plan incompatible.');
- el('count7').textContent=state.codes.length+' élèves · '+plansAvailable624(state).length+' plan(s)';
+ const n=state.codes.length,plans=plansAvailable624(state).length;
+ el('count7').textContent=n+(n===1?' élève':' élèves')+' · '+plans+(plans===1?' plan':' plans');
  el('codes7').textContent=state.codes.map(c=>c.name).join('  ·  ');
  el('all7').hidden=!backup||!!backup.state.archiveGaps621;
  el('all7').onclick=()=>create(state,backup);
  el('class7').onclick=()=>create(state);
- info('');pane.hidden=false;pane.scrollIntoView({block:'nearest'})
- }catch(e){info(e instanceof SyntaxError?'JSON illisible.':e.message)}
+ el('class7').textContent='Reprendre uniquement la classe';
+ info('');pane.hidden=false
+ }catch(e){info(e instanceof SyntaxError?'Sauvegarde illisible. Choisis le fichier original créé par Interactions.':e.message)}
 }
 let creating=false;
 async function create(state,backup,kind){
@@ -421,25 +431,44 @@ try{
    return ++seq;
  }
  function review(text){
-   if(!text.trim()){reset('Aucun texte reçu. Colle le contenu du fichier JSON.');return}
+   if(!text.trim()){reset('Colle une liste de codes ou choisis un fichier.');return}
    if(text.length>24000000){reset('Texte trop volumineux.');return}
    preview(text);
    status.textContent=el('preview7').hidden?el('startup').textContent:'Aperçu prêt. Vérifie les codes avant de choisir.';
    info('');
    if(el('preview7').hidden)status.scrollIntoView({block:'nearest'});
+   else requestAnimationFrame(()=>{if(!creating&&!el('preview7').hidden)el('preview7').scrollIntoView({block:'nearest'})});
  }
  picker.oncancel=()=>{status.textContent='Aucun nouveau fichier reçu.'};
  picker.onchange=async()=>{
    const f=picker.files[0];if(!f)return;
    const n=reset('Fichier reçu. Lecture en cours…');
    try{
-    if(f.size>24000000)throw Error('Fichier trop volumineux.');
+if(f.size>24000000)throw Error('Fichier trop volumineux.');
+    if(/\.(xlsx?|ods|numbers|docx?|pdf)$/i.test(f.name)){
+     status.textContent='Copie la colonne de codes depuis ton document et colle-la dans la zone de texte.';return
+    }
     const text=await f.text();
-    if(n===seq&&!creating){area.value='';review(text)}
-   }catch(e){if(n===seq)status.textContent=f.size>24000000?e.message:'Lecture impossible. Essaie de coller le texte du JSON.'}
+    if(n===seq&&!creating){area.value='';size770.value='';review(text)}
+   }catch(e){if(n===seq)status.textContent=f.size>24000000?e.message:'Lecture impossible. Essaie de coller la liste de codes ou choisis la sauvegarde originale.'}
    finally{picker.value=''}
  };
- area.oninput=()=>reset(area.value.length?area.value.length.toLocaleString('fr-FR')+' caractères reçus. Touche Vérifier.':'Champ vide.');
+ const size770=el('size770');
+ size770.oninput=()=>reset('Indique le nombre d’élèves puis touche Créer les codes.');
+ el('generate770').onclick=()=>{
+  const number=Number(size770.value);
+  reset('');
+  if(!Number.isInteger(number)||number<1||number>48){
+   status.textContent='Choisis un nombre entier entre 1 et 48.';size770.focus();return
+  }
+  area.value='';size770.blur();
+  review(Array.from({length:number},(_,i)=>'E'+String(i+1).padStart(2,'0')).join('\n'));
+  if(!el('preview7').hidden){
+   status.textContent=number===1?'Tu pourras modifier le code dans Groupes.':'Tu pourras modifier les codes dans Groupes.';
+   el('class7').textContent='Créer ma classe';
+  }
+ };
+ area.oninput=()=>{size770.value='';return reset(area.value.length?area.value.length.toLocaleString('fr-FR')+' caractères reçus. Touche Vérifier.':'Champ vide.');}
  el('check7').onclick=()=>{reset('');area.blur();review(area.value)};
  clip.hidden=!navigator.clipboard?.readText;
  clip.onclick=async()=>{
@@ -449,7 +478,7 @@ try{
      if(n!==seq||creating)return;
      if(!text.trim()){status.textContent='Aucun texte reçu. Copie le contenu du fichier.';return}
      if(text.length>24000000){status.textContent='Texte trop volumineux.';return}
-     area.value=text;review(text);
+     area.value=text;size770.value='';review(text);
    }catch(e){if(n===seq)status.textContent='Collage direct indisponible. Touche le champ, puis choisis Coller.'}
  };
  }
