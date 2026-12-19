@@ -391,12 +391,46 @@ try{
  }else{
  info('');el('choices7').hidden=false;window.readyIntro7?.();
  el('demo7').onclick=()=>create(null,null,'annual48');
- el('import7').onchange=async e=>{
- const f=e.target.files[0];e.target.value='';if(!f)return;
- el('preview7').hidden=true;
- try{if(f.size>24000000)throw Error('Fichier trop volumineux.');preview(await f.text())}catch(e){info(e.message)}
+ const picker=el('import7'),area=el('paste7'),clip=el('clip7'),status=el('importStatus7');
+ let seq=0;
+ function reset(message){
+   el('preview7').hidden=true;
+   el('all7').onclick=el('class7').onclick=null;
+   info('');status.textContent=message;
+   return ++seq;
+ }
+ function review(text){
+   if(!text.trim()){reset('Aucun texte reçu. Colle le contenu du fichier JSON.');return}
+   if(text.length>24000000){reset('Texte trop volumineux.');return}
+   preview(text);
+   status.textContent=el('preview7').hidden?el('startup').textContent:'Aperçu prêt. Vérifie les codes avant de choisir.';
+   info('');
+   if(el('preview7').hidden)status.scrollIntoView({block:'nearest'});
+ }
+ picker.oncancel=()=>{status.textContent='Aucun nouveau fichier reçu.'};
+ picker.onchange=async()=>{
+   const f=picker.files[0];if(!f)return;
+   const n=reset('Fichier reçu. Lecture en cours…');
+   try{
+    if(f.size>24000000)throw Error('Fichier trop volumineux.');
+    const text=await f.text();
+    if(n===seq&&!creating){area.value='';review(text)}
+   }catch(e){if(n===seq)status.textContent=f.size>24000000?e.message:'Lecture impossible. Essaie de coller le texte du JSON.'}
+   finally{picker.value=''}
  };
- el('check7').onclick=()=>preview(el('paste7').value)
+ area.oninput=()=>reset(area.value.length?area.value.length.toLocaleString('fr-FR')+' caractères reçus. Touche Vérifier.':'Champ vide.');
+ el('check7').onclick=()=>{reset('');area.blur();review(area.value)};
+ clip.hidden=!navigator.clipboard?.readText;
+ clip.onclick=async()=>{
+   const n=reset('En attente du collage…');
+   try{
+     const text=await navigator.clipboard.readText();
+     if(n!==seq||creating)return;
+     if(!text.trim()){status.textContent='Aucun texte reçu. Copie le contenu du fichier.';return}
+     if(text.length>24000000){status.textContent='Texte trop volumineux.';return}
+     area.value=text;review(text);
+   }catch(e){if(n===seq)status.textContent='Collage direct indisponible. Touche le champ, puis choisis Coller.'}
+ };
  }
 }catch(e){info(e.message);stop(e)}
 })();

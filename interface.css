@@ -4201,7 +4201,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.6";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.7";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -4333,3 +4333,44 @@ html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.6";font-size:
 @keyframes answer76{0%,14%{opacity:0;transform:translate(9px,-7px)}45%,71%{opacity:1;transform:translate(4px,3px)}100%{transform:none}}
 @keyframes name76{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pulse76{50%{fill:white;transform:scale(1.18)}}
+
+#welcome7{max-width:none;overscroll-behavior:contain}
+#welcome7 #sources77{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#welcome7 #sources77>*{min-width:0}
+#welcome7 #import7{display:block;position:static;opacity:1;height:auto;min-height:44px;padding:4px;font-size:16px}
+#import7::file-selector-button{border:0;padding:10px 8px;border-radius:9px;color:#092237;background:#8ce4d6;font-weight:650}
+#welcome7 #paste7{display:block;padding:9px;border-radius:9px;min-height:66px;color:var(--fg);background:var(--soft);border:1px solid var(--line);font:16px/1.26 -apple-system,sans-serif;resize:vertical;caret-color:var(--fg)}
+#welcome7 #sources77 button{margin-top:7px;min-height:44px;padding:9px}
+#welcome7 #clip7{background:var(--primary);color:var(--on-primary)}
+#welcome7 #importStatus7{font-size:14px;color:var(--fg);overflow-wrap:anywhere}
+#welcome7 #preview7{overflow-wrap:anywhere}
+#welcome7 #choices7{margin-top:12px;padding:clamp(12px,3vw,20px)}
+@media(min-width:660px){
+ #welcome7 section{max-width:780px}
+ #welcome7 #sources77{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+
+/* Largeur utile sur tablette et ordinateur */
+#app.native[data-home47]{margin-inline:auto}
+@media(min-width:740px) and (min-height:521px){
+ #app.native[data-home47]{max-width:1020px;width:100%;padding-block:clamp(20px,6dvh,72px);padding-inline:clamp(20px,4vw,48px)}
+ #app.native[data-home47] .home47{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head head" "today today" "actions links" "notes links";gap:16px 22px;align-items:start}
+ #app.native[data-home47] .home47 header{grid-area:head}
+ #app.native[data-home47] .today47{grid-area:today;margin:0 0 6px}
+ #app.native[data-home47] .home47 .primary47{grid-area:actions;align-self:stretch;display:grid;grid-auto-rows:1fr}
+ #app.native[data-home47] .home47 .go47{grid-area:links;margin:0}
+ #app.native[data-home47] .home47 .pen47{grid-area:notes;margin:0;align-self:end}
+ #app.native[data-home47] .home47 :is(.item47,.pen47 button){min-height:58px}
+ #app.native[data-home47] .home47 .pen47 button{font-size:clamp(14px,1.65vw,16px);min-width:0}
+ #app.native[data-home47] .observer-footer{margin-top:20px}
+ #app.native .sheet:has(.finder47){width:min(720px,94vw)}
+ #app .finder47 .facets47{flex-wrap:wrap}
+ #notes634[open]:not(.side644){max-width:min(780px,94vw)}
+}
+@media(min-width:960px) and (min-height:521px){
+ #app.native:not([data-home47]){max-width:1200px!important;margin-inline:auto!important;padding-inline:24px}
+ #app.native:not([data-home47]) .app-surface{max-width:100%}
+ #app.native .app-surface .report-body{max-width:100%}
+ #app.native .board [data-p]{font-size:clamp(15px,1.25vw,19px)}
+}
+@media(hover:hover) and (pointer:fine){#app button:enabled:hover,#welcome7 button:enabled:hover{box-shadow:inset 0 0 0 2px var(--accent)}}
