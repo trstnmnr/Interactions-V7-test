@@ -311,6 +311,25 @@ window.exitTrial7=async()=>{
  if(pendingWrite||window.L4.snapshot()||window.L4.job())return alert('Attends la fin de l’enregistrement.');
  pendingWrite=true;try{route.set('classe');await flush();location.replace('./')}catch(e){stop(e)}
 };
+// Lecture seule, sur demande depuis la page Élèves. Aucun chargement au démarrage.
+window.ixRecent724=(run,id)=>{
+ if(!store||store.run634!==run||store.blocked)return null;
+ const rows=[];
+ for(const date of [...new Set(store.index.map(x=>x.day))].sort().reverse().slice(0,10)){
+  try{
+   for(const z of store.day(date)){
+    if(!z.codes.some(c=>c.id===id))continue;
+    const windows=new Map(z.windows.map(w=>[w.id,w]));
+    for(const e of z.events)if(e.p===id&&!e.cancel&&e.kind==="observation"){
+     const w=windows.get(e.w);
+     if(w)rows.push({at:e.at,label:obsName(w.scene)+(w.activity?" · "+w.activity:"")});
+    }
+   }
+  }catch{return null}
+  if(rows.length>=5)break;
+ }
+ return rows.sort((a,b)=>b.at-a.at).slice(0,5)
+};
 async function start(){
  if(store.blocked)throw Error('Carnet inaccessible. Aucune réinitialisation effectuée.');
  let state=store.state;

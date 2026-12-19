@@ -2620,10 +2620,59 @@ function home47(){
 }
 // Le premier emplacement ne se dédouble que dans Observer. Les deux autres restent cliquables.
 
+let students724=false, selected724=null, query724="";
+const wide724=matchMedia("(min-width:960px) and (min-height:540px)");
+function deskNav724(){
+ const home=homeVisible47(),here=home?(students724?"students724":"home47"):"tab:"+tab;
+ const link=(k,t,a)=>b(navMark(k,t),a,here===a?'aria-current="page"':'');
+ return '<nav class="desk724" aria-label="Navigation principale"><strong>'+logo48()+'Interactions</strong><small>MON CARNET</small>'+
+ link("home47","Accueil","home47")+link("observer","Observer","tab:observer")+link("codes","Élèves","students724")+link("bilan","Bilan","tab:bilan")+link("board","Groupes","tab:codes")+
+ '<small>ORGANISATION</small>'+link("book","Mes notes","notes634")+link("pin47","Suivi à faire","suite45")+link("calendar51","Emploi du temps","planDate68")+link("search","Rechercher","searchMenu")+
+ '<hr>'+link("settings","Réglages","menu")+'</nav>'
+}
+function directory724(){
+ const codes=[...s.codes].sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
+ const chosen=codes.find(c=>c.id===selected724)||codes[0];
+ return '<section class="dir724"><header><h1>Élèves</h1><span>'+esc(trial?"Carnet fictif":bookName())+' · '+codes.length+' élèves</span></header><aside><label>Rechercher un élève<input type="search" autocomplete="off" placeholder="Code ou niveau" id="find724" value="'+esc(query724)+'"></label><div class="roster724">'+codes.map(c=>b('<strong>'+esc(c.name)+'</strong><span>'+esc(c.level||"")+'</span>',"select724:"+c.id,'aria-pressed="'+(c===chosen)+'"')).join("")+'<p hidden>Aucun résultat</p></div></aside><article aria-live="polite">'+(chosen?summary724(chosen):"Aucun élève")+'</article></section>'
+}
+function summary724(c){
+ const map=wMap(s.live),key="eleve:"+c.id;
+ const past724=window.ixRecent724?.(s.run,c.id);
+ const recent=[...(past724||[]),...(s.live?.events||[]).filter(e=>e.p===c.id&&!e.cancel&&e.kind==="observation").map(e=>({at:e.at,label:obsName(map.get(e.w)?.scene)}))].sort((a,b)=>b.at-a.at).slice(0,5);
+ const notes=notesOf634().filter(n=>n.links?.some(l=>l.key===key)&&!n.win638?.cancelled).sort((a,b)=>(b.edited||b.at)-(a.edited||a.at));
+ const todo=notes.filter(n=>n.win638?n.win638.pin:n.review47||n.late635);
+ const marker=openMarker632(s.live,c.id);
+ const row=(left,right)=>'<div class="line724"><time>'+esc(left)+'</time><span>'+esc(right)+'</span></div>';
+ return '<header><h2>'+esc(c.name)+'</h2><span>'+esc(c.level||"")+'</span>'+b("Ouvrir la fiche","profile:"+c.id,'class="primary"')+'</header>'+
+ '<h3>Dernières observations</h3>'+'<p>'+(past724?'Direct · séance actuelle et dix derniers jours archivés':'Direct · archives indisponibles')+'</p>'+(recent.map(e=>row(new Date(e.at).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" · "+timeTxt(e.at),e.label)).join("")||'<p>Aucun relevé sur cette période.</p>')+
+ b(navMark("radar","Consulter le bilan"),"profileReport:"+c.id)+
+ '<h3>À suivre</h3>'+(marker?row(timeTxt(marker.at),"Repère à compléter dans la fiche"):"")+(todo.slice(0,4).map(n=>row(n.win638?"Réussite":n.late635?"À compléter":"À relire",n.win638?.criterion||n.text||"Note")).join("")||(!marker?"<p>Rien en attente pour cet élève.</p>":""))+
+ '<h3>Notes liées · '+notes.length+'</h3>'+notes.filter(n=>!todo.includes(n)).slice(0,2).map(n=>row(new Date(n.at).toLocaleDateString("fr-FR"),n.text||n.win638?.criterion||"Réussite")).join("")+shortcut634(key)
+}
+function filter724(){
+ const input=app.querySelector("#find724");if(!input)return;
+ query724=input.value;
+ const buttons=[...app.querySelectorAll(".roster724 button")];
+ for(const item of buttons)item.hidden=!item.textContent.toLowerCase().includes(query724.trim().toLowerCase());
+ const visible=buttons.filter(x=>!x.hidden);
+ app.querySelector(".roster724 p").hidden=!!visible.length;
+ if(!visible.some(x=>x.getAttribute("aria-pressed")==="true"))pick724(visible[0]?.dataset.a.split(":")[1]);
+}
+function pick724(id){
+ const c=byId(Number(id));selected724=c?.id;
+ for(const x of app.querySelectorAll(".roster724 button"))x.setAttribute("aria-pressed",String(x.dataset.a==="select724:"+selected724));
+ app.querySelector(".dir724 article").innerHTML=c?summary724(c):'<p>Modifie la recherche pour retrouver un élève.</p>'
+}
+app.addEventListener("input",e=>{if(e.target.id==="find724")filter724()});
+app.addEventListener("keydown",e=>{
+ if(e.target.id==="find724"&&["Enter","ArrowDown"].includes(e.key)){e.preventDefault();app.querySelector(".roster724 button:not([hidden])")?.focus()}
+});
+wide724.addEventListener("change",()=>{if(!wide724.matches){students724=false;selected724=null;query724=""}if(homeVisible47()&&!modal&&!note634)draw()});
+
 let rail720=true, width720=218;
 function panel720(){
  const link=(a,label)=>b(label,a);
- return '<aside class="panel720" aria-label="Fiches élèves"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Élèves</strong>'+
+ return deskNav724()+'<aside class="panel720" aria-label="Fiches élèves"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Élèves</strong>'+
  b("Accueil","home47",app.hasAttribute("data-home47")?'aria-current="page"':"")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Groupes")+link("noteQuick634","Ajouter une note")+
  '<label>Rechercher un élève<input type="search" class="filter720" placeholder="Filtrer par code" autocomplete="off"></label><div class="codes720">'+s.codes.map(c=>link("profile:"+c.id,esc(c.name))).join("")+'</div><label class="size720">Largeur<input aria-label="Largeur du panneau" type="range" min="184" max="300" value="'+width720+'"></label></div></aside>'
 }
@@ -2644,9 +2693,10 @@ app.addEventListener("input",e=>{
 },true);
 document.addEventListener("keydown",e=>{
  if(!e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal||pending||document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable]"))return;
- const side=app.querySelector(".panel720");if(!side?.offsetWidth)return;
+ const side=app.querySelector(".panel720");if(!side?.offsetWidth&&!app.querySelector(".desk724")?.offsetWidth)return;
  const target={Digit1:"home47",Digit2:"tab:observer",Digit3:"tab:bilan",Digit4:"tab:codes"}[e.code];
  if(target){e.preventDefault();dispatch(target)}
+ if(e.code==="KeyF"&&wide724.matches){e.preventDefault();dispatch("students724");app.querySelector("#find724")?.focus();return}
  if(e.code==="KeyF"){e.preventDefault();if(!rail720)side.querySelector(".fold720").click();side.querySelector("input").focus()}
 });
 function navigation49(){
@@ -4033,13 +4083,13 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.2.3</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.2.3</summary><p>Navigation commune dès l’accueil, boutons de saisie agrandis et contrôle des mises à jour.</p></details></div>'
+ h='<div class="stack"><strong>Version installée · 7.2.4</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.2.4</summary><p>Navigation commune dès l’accueil, boutons de saisie agrandis et contrôle des mises à jour.</p></details></div>'
  }else if(modal.type==="mainMenu"){
   title="Réglages";
-  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.3 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
+  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.4 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("compass721","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("download","Mises à jour"),"update722")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("schedule721","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("timer721","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.3 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.4 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5446,10 +5496,11 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (recoveryWarning625?'<p class="notice archive-gap621" role="status">'+esc(recoveryWarning625)+'</p>':"")+
  (blocked?'<p class="notice err">État local illisible. Restaure une sauvegarde dans Fichiers. Les fichiers d’origine sont conservés.</p>':'')+
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
- (front47?home47():tab==="observer"?observer():secondary633())+
+ (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.3 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.4 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
+ if(app.querySelector(".dir724"))filter724();
  const surface720=app.querySelector('.app-surface');
  if(surface720?.querySelector(':scope > .band49')&&!edit&&!attendance&&!demoReport631&&!surface720.querySelector('.panel720')){
  surface720.insertAdjacentHTML("beforeend",panel720());railState720()
@@ -5652,7 +5703,9 @@ function command(action){
  if(a==="discardRecall"&&modal?.type==="discardRecall"&&modal.backFind50&&findValid50(modal.previous.findBack50)){
   restoreFind50(modal.previous.findBack50);return
  }
-if(a==="home47"&&!demoReport631){
+if(a==="select724"&&wide724.matches&&app.querySelector(".dir724")){pick724(v);return}
+ if((a==="home47"||a==="students724")&&!demoReport631){
+  students724=a==="students724";query724="";selected724=null;
   pauseReplay(true);cancelDay();msg();modal=null;edit=false;attendance=false;tab="observer";onHome47=true;app.removeAttribute("data-full640");if(frozenY57!==null)frozenY57=0;window.scrollTo(0,0);draw();return
  }
  if(a==="direct47"||a==="after47"){
@@ -5667,6 +5720,7 @@ if(a==="home47"&&!demoReport631){
  }
  if(a==="pins47"){modal=null;draw();panel38("journal");const p=document.querySelector("#pin38");if(p){p.checked=true;p.dispatchEvent(new Event("change",{bubbles:true}))}return}
  if(a==="observeMode63"&&inSession47()&&!modal&&v===(navigate63?"navigation":"saisie"))return;
+ if(a==="tab"){students724=false;query724="";selected724=null}
  if(a==="tab"&&v==="observer"||a==="attendance"||a==="edit"||a==="observeMode63")onHome47=false;
 
  if(a==="suite45"&&!demoReport631){pauseReplay();modal={type:a};draw();return}
@@ -7090,7 +7144,7 @@ window.L4={
    }
    if(d.profilePast){profilePast=d.profilePast;profilePastDay=d.selectedDay||selectedDay;}if(d.past)past=d.past;if(d.selectedDay)selectedDay=d.selectedDay;paintDay632();return;
   }
-  pending=null;if(d.s){if(d.resetBook||d.s.run!==s.run){codeDraft={};metaDraft={};codeErrors={};editingRoster=null;bulkEditing=false;rosterRev=null;writeError="";}s=d.s;acked=s.rev;}if(d.days)days=d.days;if(d.legacy)legacy=d.legacy;
+  pending=null;if(d.s){if(d.resetBook||d.s.run!==s.run){students724=false;selected724=null;query724="";codeDraft={};metaDraft={};codeErrors={};editingRoster=null;bulkEditing=false;rosterRev=null;writeError="";}s=d.s;acked=s.rev;}if(d.days)days=d.days;if(d.legacy)legacy=d.legacy;
   if(Array.isArray(d.writeAlerts626))writeAlerts626=d.writeAlerts626;
   if(d.shelved626)modal={type:"writes626"};
   if(typeof d.recoveryWarning625==="string")recoveryWarning625=d.recoveryWarning625;
