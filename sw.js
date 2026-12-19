@@ -1,8 +1,9 @@
-const root=self.registration.scope,cacheName='ix7-'+root+'-v7-721a';
+const root=self.registration.scope,cacheName='ix7-'+root+'-v7-722a';
 const files=['index.html','offline.js','guide.js','interface.css','engine.js','local.js','interface.js','manifest.webmanifest','touch-720.png','icon192.png','icon512.png','icon180.png'].map(f=>new URL(f,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);
  await c.addAll(files.map(f=>new Request(f,{cache:'reload',credentials:'omit',redirect:'error'})));
+ for(const f of ['index.html','interface.js','interface.css'])if(!(await (await c.match(new URL(f,root).href)).text()).includes(release722))throw Error('Version incomplète');
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
@@ -22,5 +23,16 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('message',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);
+ if(e.data==='version722'){e.ports[0].postMessage(release722);return}
  e.ports[0]?.postMessage((await Promise.all(files.map(f=>c.match(f)))).every(Boolean)?'ix71':false)
 })()));
+const release722="7.2.2";
+self.addEventListener("message",e=>{
+ if(e.data?.ix!=="activate722")return;
+ e.waitUntil((async()=>{
+ const clients=await self.clients.matchAll({includeUncontrolled:true,type:"window"});
+ if(clients.some(c=>c.url.startsWith(root)&&c.id!==e.source.id))return e.ports[0].postMessage("tabs");
+ if(e.data.version!==release722)return e.ports[0].postMessage("changed");
+ e.ports[0].postMessage("ok");await self.skipWaiting();
+ })())
+});

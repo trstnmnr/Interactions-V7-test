@@ -2241,7 +2241,7 @@ function updateSeat632(id,first){
 app.addEventListener("click",e=>{
  const btn=e.target.closest(".expand640");if(!btn||modal)return;
  e.preventDefault();e.stopImmediatePropagation();
- const beforeBoard50=boardFrom50("expand");const big=app.toggleAttribute("data-full640");btn.innerHTML=expandIcon636(big);btn.setAttribute("aria-expanded",String(big));btn.setAttribute("aria-label",big?"Réduire le plan":"Agrandir le plan");
+ const beforeBoard50=boardFrom50("expand");const big=app.toggleAttribute("data-full640");position722=.5;btn.innerHTML=expandIcon636(big);btn.setAttribute("aria-expanded",String(big));btn.setAttribute("aria-label",big?"Réduire le plan":"Agrandir le plan");
  window.scrollTo(0,0);queueFit611();boardTo50(beforeBoard50);
 },true);
 let circuit46=null,last46=0,held46=new Set(),timer46=null;
@@ -2581,6 +2581,15 @@ function nextItems47(){
  const due=groupList(s).filter(g=>g.due48&&g.due48<=day()).sort((a,b)=>a.due48.localeCompare(b.due48));
  return {wins,notes,pending,markers,clusters,due,total:due.length+wins.length+notes.length+pending.length+markers.length}
 }
+function recent722(){
+ const events=(s.live?.events||[]).filter(e=>e.kind==="observation"&&!e.cancel);
+ const windows=new Map((s.live?.windows||[]).map(w=>[w.id,w]));
+ const latest=events.slice(-3).reverse().map(e=>{
+ const w=windows.get(e.w),student=e.p==null?null:byId(e.p);
+ return '<div><time>'+esc(timeTxt(e.at))+'</time><strong>'+esc(student?.name||"Collectif")+'</strong><span>'+esc(({parole:"Parole",aide:"Aide",rappel:"Rappel"})[w?.scene]||"Observation")+'</span></div>'
+ }).join("");
+ return '<section class="recent722"><nav><strong>Derniers relevés</strong>'+b("Voir le bilan","tab:bilan")+'</nav><p>'+esc(s.live?prettyDay(s.live.day):"Séance en direct")+' · '+events.length+' relevé'+(events.length===1?"":"s")+'</p>'+(latest||'<p>Les prises de parole, aides et rappels apparaîtront ici pendant la séance.</p>')+'</section>'
+}
 function dashboard721(){
  const list=wins38().filter(x=>!x.win638.cancelled).sort((a,b)=>b.win638.date.localeCompare(a.win638.date)||(b.at-a.at));
  const keys=new Set(list.map(x=>x.links?.[0]?.key).filter(k=>k?.startsWith("eleve:")));
@@ -2600,23 +2609,23 @@ function home47(){
  const badges=[[due.length,due.length>1?"groupes à revoir":"groupe à revoir"],[wins.length,wins.length===1?"réussite à revoir":"réussites à revoir"],[notes.length,notes.length===1?"note à lire":"notes à lire"],[pending.length+markers.length,"à compléter"]].filter(x=>x[0]).map(([n,t])=>n+" "+t).join(" · ");
  const lead=stale?["Archiver le "+prettyDay(s.live.day),"Séance de la veille ou antérieure","confirmFinish","file"]:primary;
  const alt=stale?after:!allowed?["Voir le plan",null,"direct47","board"]:other;
- return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+b(ic("settings"),"menu",'aria-label="Réglages et carnets"')+'</header>'+
+ return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
  '<div class="today47"><span>'+esc(date)+'</span><h1>'+esc(name)+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+'</div>'+
  '<div class="primary47">'+item(lead[3],lead[0],lead[2])+
  (active&&!stale?item("clock","Mettre en pause","pause"):item(alt[3],alt[0],alt[2],!allowed&&!stale?"Direct fermé":""))+'</div>'+
  '<div class="go47">'+b(ic("pin47")+'<span><strong>Suivi à faire</strong><small>'+esc(badges||"Préparer la prochaine séance")+'</small></span>'+(total?'<b>'+total+'</b>':"")+ic('next47'),"suite45",'class="next47"')+
- (trial&&BOOT.native&&!s.annual48?item("bilan","Année fictive","trialRequest","5 périodes"):"")+(availableLab48()?item("flask","Labo de l’année","lab48","5 périodes"):"")+item("bilan","Bilan","tab:bilan")+item("codes","Élèves et groupes","tab:codes",count+" élèves")+'</div>'+
- '<div class="pen47">'+b(ic("book")+" Mes notes","notes634")+b(ic("pencil")+" Ajouter une note","noteQuick634")+'</div>'+dashboard721()+'<details class="fic719" open><summary>Fiches élèves</summary><div>'+s.codes.map(c=>b(esc(c.name),"profile:"+c.id)).join("")+'</div></details></section>' 
+ (trial&&BOOT.native&&!s.annual48?item("bilan","Année fictive","trialRequest","5 périodes"):"")+(availableLab48()?item("flask","Labo de l’année","lab48","5 périodes"):"")+'</div>'+
+ '<div class="pen47">'+b(ic("book")+" Mes notes","notes634")+b(ic("pencil")+" Ajouter une note","noteQuick634")+'</div>'+recent722()+dashboard721()+'<details class="fic719" open><summary>Fiches élèves</summary><div>'+s.codes.map(c=>b(esc(c.name),"profile:"+c.id)).join("")+'</div></details></section>' 
 }
 // Le premier emplacement ne se dédouble que dans Observer. Les deux autres restent cliquables.
 
 let rail720=true, width720=218;
 function panel720(){
  const link=(a,label)=>b(label,a);
- return '<aside class="panel720" aria-label="Accès rapides"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Interactions</strong>'+
- link("home47","Accueil")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Groupes")+link("noteQuick634","Ajouter une note")+
- '<label>Fiches élèves<input type="search" class="filter720" placeholder="Filtrer par code" autocomplete="off"></label><div class="codes720">'+s.codes.map(c=>link("profile:"+c.id,esc(c.name))).join("")+'</div><label class="size720">Largeur<input aria-label="Largeur du panneau" type="range" min="184" max="300" value="'+width720+'"></label></div></aside>'
+ return '<aside class="panel720" aria-label="Fiches élèves"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Élèves</strong>'+
+ b("Accueil","home47",app.hasAttribute("data-home47")?'aria-current="page"':"")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Groupes")+link("noteQuick634","Ajouter une note")+
+ '<label>Rechercher un élève<input type="search" class="filter720" placeholder="Filtrer par code" autocomplete="off"></label><div class="codes720">'+s.codes.map(c=>link("profile:"+c.id,esc(c.name))).join("")+'</div><label class="size720">Largeur<input aria-label="Largeur du panneau" type="range" min="184" max="300" value="'+width720+'"></label></div></aside>'
 }
 function railState720(){
  app.classList.toggle("folded720",!rail720);
@@ -2641,16 +2650,16 @@ document.addEventListener("keydown",e=>{
  if(e.code==="KeyF"){e.preventDefault();if(!rail720)side.querySelector(".fold720").click();side.querySelector("input").focus()}
 });
 function navigation49(){
- const open=tab==="observer",late=navScreen64(),mode=open?(late?"late":"direct"):tab;
+ const home=homeVisible47(),open=!home&&tab==="observer",late=navScreen64(),mode=home?"home":open?(late?"late":"direct"):tab;
  const armed=!!current(s);
- const dest=(k,t,aria)=>b('<span class="face49">'+navMark(k,t)+(k==="observer"&&late&&!armed?'<span class="returnLate49" aria-hidden="true">'+ic("clock")+'</span>':"")+'</span>'+(tab===k?'<span class="thumb49" aria-hidden="true"></span>':""),"tab:"+k,
-  'class="part49" aria-label="'+aria+'"'+(tab===k?' aria-current="page"':'')+(k==="observer"&&armed?' data-live49=""':''));
- const eye=dest("observer",late?"Différé":"Direct",late?"Retour au différé":armed?"Retour au direct · observation en cours":"Retour au direct");
+ const dest=(k,t,aria)=>b('<span class="face49">'+navMark(k,t)+(k==="observer"&&late&&!armed?'<span class="returnLate49" aria-hidden="true">'+ic("clock")+'</span>':"")+'</span>'+(!home&&tab===k?'<span class="thumb49" aria-hidden="true"></span>':""),"tab:"+k,
+  'class="part49" aria-label="'+aria+'"'+(!home&&tab===k?' aria-current="page"':'')+(k==="observer"&&armed?' data-live49=""':''));
+ const eye=dest("observer",home?"Observer":late?"Différé":"Direct",late?"Retour au différé":armed?"Retour au direct · observation en cours":"Retour au direct");
  const choice=(value,icon,title,selected)=>b('<span class="face49">'+navMark(icon,title)+'</span>'+(selected?'<span class="thumb49" aria-hidden="true"></span>':""),"observeMode63:"+value,'aria-pressed="'+selected+'" aria-label="Observer en '+(value==="saisie"?"direct":"différé")+'"');
  const first=open?'<div class="observe-mode64" role="group" aria-current="page" aria-label="Observer">'+
    choice("saisie","play","Direct",!late)+choice("navigation","clock","Différé",late)+'<span aria-hidden="true" class="under49"></span></div>':eye;
  return '<header data-nav49="'+mode+'" class="navigation chrome625 band49'+(open?' top47':'')+(late?' late47':'')+'">'+
- b('<span class="brand49">'+ic("home47")+'</span>',"home47",'class="homeKey49" aria-label="Accueil"')+
+ b('<span class="brand49">'+ic("home47")+'</span>',"home47",'class="homeKey49" aria-label="Accueil"'+(home?' aria-current="page"':'')+' ')+
  '<nav aria-label="Rubriques" class="rail49">'+first+dest("bilan","Bilan","Bilan")+dest("codes","Groupes","Élèves et groupes")+'</nav>'+
  b(ic("settings"),open?"more47":"menu",'class="gear49" aria-label="'+(open?"Options d’observation et réglages":"Réglages et carnets")+'" aria-haspopup="dialog" aria-expanded="'+(modal?.type===(open?"more47":"mainMenu"))+'"')+'</header>'
 }
@@ -4022,12 +4031,15 @@ function sheets(){
   h='<p class="muted">Tu peux laisser la sortie sans intitulé. Le changement s’applique à partir de maintenant.</p>'+
     '<label>Intitulé <input id="outing-name63" value="'+esc(modal.raw||"")+'" maxlength="33" placeholder="Ex. Musée, jardin…"></label>'+
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
+ }else if(modal.type==="update722"){
+ title="Mises à jour";
+ h='<div class="stack"><strong>Version installée · 7.2.2</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.2.2</summary><p>Navigation commune dès l’accueil, boutons de saisie agrandis et contrôle des mises à jour.</p></details></div>'
  }else if(modal.type==="mainMenu"){
   title="Réglages";
-  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.1 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
+  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.2 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("compass721","Revoir la visite et les astuces"),"guide7")+
-    (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("schedule721","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("timer721","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.1 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("download","Mises à jour"),"update722")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("schedule721","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("timer721","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.2 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -4599,7 +4611,7 @@ function fitObserver611(){
  const stable=true;
  board.classList.toggle("compact-seats611",stable);
  board.classList.toggle("stable-board614",stable);
- const scroll45=Number(view.dataset.y45)||view.scrollTop;delete view.dataset.y45;view.removeAttribute("data-overflow611");view.style.removeProperty("--board-fit611");view.style.removeProperty("--row-gap617");view.style.removeProperty("--board-air617");slot.style.removeProperty("--board-slot614");
+ view.style.top="";const scroll45=Number(view.dataset.y45)||view.scrollTop;delete view.dataset.y45;view.removeAttribute("data-overflow611");view.style.removeProperty("--board-fit611");view.style.removeProperty("--row-gap617");view.style.removeProperty("--board-air617");slot.style.removeProperty("--board-slot614");
  if(board.hasAttribute("data-fit616")){
   const actions=app.querySelector(".observer-actions611");
   const controls=Array.from(actions?.children||[]).filter(el=>!el.matches(".agenda-suggest63"));
@@ -4611,7 +4623,7 @@ function fitObserver611(){
  // Mesurer le plan à son emplacement définitif, même pendant son entrée.
  const transform50=getComputedStyle(board).transform;
  const lift50=transform50!=="none"&&window.DOMMatrixReadOnly?new DOMMatrixReadOnly(transform50).m42:0;
- const room461=()=>Math.floor(height-slot.getBoundingClientRect().top+lift50-window.scrollY
+ const room461=()=>Math.floor(height-(parseFloat(getComputedStyle(app.querySelector(".app-surface")).paddingBottom)||0)-slot.getBoundingClientRect().top+lift50-window.scrollY
    -(board.getBoundingClientRect().bottom-slot.getBoundingClientRect().bottom)
    -(landscape||!last?0:last.getBoundingClientRect().bottom-board.getBoundingClientRect().bottom)-tail639);
 
@@ -4693,7 +4705,7 @@ function fitObserver611(){
    view.setAttribute("data-overflow611","");view.style.setProperty("--board-fit611",budget+"px");slot.style.setProperty("--board-slot614",budget+"px");view.scrollTop=scroll45;view.tabIndex=0;view.setAttribute("aria-description","Faire défiler pour voir les autres élèves.");return;
   }
   view.removeAttribute("data-overflow611");
-  view.removeAttribute("aria-description");view.tabIndex=-1;
+  view.removeAttribute("aria-description");view.tabIndex=-1;align722(slot,view);
   return;
  }
 
@@ -4766,6 +4778,7 @@ function boardFrame630(){
  };
 }
 // En paysage, le contenu de la feuille est la zone à faire défiler.
+window.ixBlock722=()=>current(s)?"Mets la séance en pause avant de mettre à jour.":(pending||writeError||acked!==s.rev||blocked||pendingWrites626()||note634||edit||attendance||suspended634())?"Attends la confirmation de sauvegarde.":"";
 function sync721(){
  const t=app.querySelector('#save');if(!t)return;
  t.classList.toggle('saved721',t.textContent==="Enregistré sur cet appareil");
@@ -5416,13 +5429,13 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  if(panel635){
   panel635.outerHTML=sheets();
  }else app.innerHTML='<div class="app-surface"'+(next?' inert aria-hidden="true"':"")+'><header class="hero"><span class="mark" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M8 6h12M8 12h9M8 18h11"/><circle cx="4" cy="6" r=".7"/><circle cx="4" cy="12" r=".7"/><circle cx="4" cy="18" r=".7"/></svg></span><div><div class="eyebrow">Journal de classe'+(demoReport631?' · Démonstration':!BOOT.native?' · Essai fictif':'')+'</div><h1>Interactions</h1></div></header>'+
-(demoReport631||front47||observing&&edit?"":!attendance&&["observer","bilan","codes"].includes(tab)?navigation49():chrome625(tab,modal?.type==="mainMenu"))+
+(demoReport631||observing&&edit?"":!attendance&&["observer","bilan","codes"].includes(tab)?navigation49():chrome625(tab,modal?.type==="mainMenu"))+
  (recoveryWarning625?'<p class="notice archive-gap621" role="status">'+esc(recoveryWarning625)+'</p>':"")+
  (blocked?'<p class="notice err">État local illisible. Restaure une sauvegarde dans Fichiers. Les fichiers d’origine sont conservés.</p>':'')+
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.1 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.2 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  const surface720=app.querySelector('.app-surface');
  if(surface720?.querySelector(':scope > .band49')&&!edit&&!attendance&&!demoReport631&&!surface720.querySelector('.panel720')){
@@ -5430,7 +5443,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  }
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
- writeStatus630();if(next==="eps46")preview46();
+ writeStatus630();window.ixUpdate722?.paint();if(next==="eps46")preview46();
  if(keep630)app.querySelector(".veil>.sheet")?.classList.add("same50");
  if(inSession47())sideTools50();
  if(next==="sessionQuick63")initSession50();
@@ -5549,6 +5562,9 @@ function openOverlapDay67(){
  request("day",{d});
 }
 function command(action){
+ if(action==="update722"){modal={type:"update722"};draw();return}
+ if(action==="check722"){window.ixUpdate722.check();return}
+ if(action==="install722"){window.ixUpdate722.apply();return}
  if(action==="lab48"){openLab48();return}
  if(modal?.type==="labRead48"){
   if(action.startsWith("lab48:")){actionLab48(action.split(":")[1]);return}
@@ -6619,6 +6635,38 @@ let pending643=false;let finger=null,held=null,suppress=0,backdropArmed=false;
 // Un appui ne peut pas devenir un clic sur le panneau qui vient de
 // s’ouvrir ou sur une autre place apparue sous le même doigt.
 let press632=null,consumed632=false,release632=null;
+// Repositionner le plan uniquement dans la marge libre du plein écran.
+let position722=.5, slide722=null;
+function align722(slot,view){
+ const room=Math.max(0,slot.clientHeight-view.offsetHeight);
+ view.style.top=app.hasAttribute("data-full640")&&view.querySelector(".plan")&&room>0?Math.round((position722-.5)*room)+"px":"";
+}
+function stop722(e){
+ const d=slide722;if(!d||e&&e.pointerId!==d.id)return;
+ clearTimeout(d.timer);slide722=null;d.slot.classList.remove("drag722");
+ if(d.ready&&e?.type==="pointercancel"){position722=d.start;align722(d.slot,d.view)}
+}
+app.addEventListener("pointerdown",e=>{
+ stop722();
+ if(!e.isPrimary||e.button!==0||modal||edit||attendance||!app.hasAttribute("data-full640")||e.target.closest("button,[data-a],input,a,.seat-card"))return;
+ const slot=e.target.closest(".board-slot614"),view=slot?.querySelector(".board-scroll611:not([data-overflow611]):has(.plan)");
+ if(!view||slot.clientHeight-view.offsetHeight<6)return;
+ const d=slide722={slot,view,id:e.pointerId,x:e.clientX,y:e.clientY,start:position722};
+ d.timer=setTimeout(()=>{
+  if(!slot.isConnected||modal||!app.hasAttribute("data-full640"))return stop722();
+  cancelPress632();d.ready=true;slot.classList.add("drag722");
+  if(slot.hasPointerCapture(d.id)===false)try{slot.setPointerCapture(d.id)}catch{}
+ },400)
+},true);
+document.addEventListener("pointermove",e=>{
+ const d=slide722;if(!d||d.id!==e.pointerId)return;
+ if(!d.ready){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9)stop722();return}
+ if(!d.slot.isConnected||modal)return stop722();
+ const room=d.slot.clientHeight-d.view.offsetHeight;
+ if(room>0){position722=Math.min(1,Math.max(0,d.start+(e.clientY-d.y)/room));align722(d.slot,d.view)}
+},true);
+for(const type of ["pointerup","pointercancel"])document.addEventListener(type,stop722,true);
+
 function cancelPress632(){resetAim47();pending643=false;
  clearTimeout(held);finger=null;backdropArmed=false;
  clearDrag69();clearOrder610();swipeBilan610=radarTap610=null;
