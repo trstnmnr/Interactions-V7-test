@@ -1,0 +1,402 @@
+'use strict';
+(async()=>{
+const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
+const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
+let db,version=0,files=new Map(),dirty=new Set(),temp='',pendingWrite=false,again=false,failed=false,doneJob=null,store,trial,catalog,route;
+const launch628={fenetre:0,passage:0,local:0,interface:0,boucle630:0,total:0};
+const fm={
+ joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p),createDirectory:p=>fm.writeString(p,null),
+ listContents:p=>Array.from(files.keys()).filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/')).map(k=>k.slice(p.length+1)),
+ readString(p){if(p==='@import')return temp;if(!files.has(p))throw Error('Fichier absent');return files.get(p)},
+ writeString(p,v){files.set(p,v);dirty.add(p)},remove(p){files.delete(p);dirty.add(p)},
+ fileSize:p=>new Blob([fm.readString(p)]).size/1000
+};
+function openDB7(){
+ return new Promise((ok,no)=>{
+ const req=indexedDB.open('interactions-7-complet:'+new URL('.',location.href).pathname,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('journal');
+ req.onerror=req.onblocked=()=>no(Error('Stockage local indisponible.'));
+ req.onsuccess=()=>{
+ db=req.result;db.onversionchange=()=>db.close();
+ const tx=db.transaction('journal'),q=tx.objectStore('journal').openCursor();
+ q.onsuccess=()=>{const c=q.result;if(!c)return;if(c.key==='@rev')version=c.value;else files.set(c.key,c.value);c.continue()};
+ tx.oncomplete=ok;tx.onabort=()=>no(Error('Lecture du carnet impossible.'))
+ }
+ })
+}
+async function flush(){
+ if(failed)throw Error('Recharge l’application.');
+ if(!dirty.size)return;
+ await new Promise((ok,no)=>{
+ const tx=db.transaction('journal','readwrite'),st=tx.objectStore('journal'),r=st.get('@rev');
+ let conflict=false;
+ r.onsuccess=()=>{
+ if((r.result??0)!==version){conflict=true;tx.abort();return}
+ for(const k of dirty)if(files.has(k))st.put(files.get(k),k);else st.delete(k);
+ st.put(version+1,'@rev')
+ };
+ tx.oncomplete=()=>{version++;dirty.clear();ok()};
+ tx.onabort=()=>no(Error(conflict?'Carnet modifié dans une autre fenêtre.':'Stockage local indisponible ou plein.'))
+ })
+}
+function stop(e){
+ failed=true;const a=el('fatal7');a.hidden=false;
+ a.textContent='Enregistrement non confirmé. '+e.message+' Ferme les autres fenêtres puis rouvre Interactions.';
+}
+const Data={fromString:s=>s};
+const DocumentPicker={
+ openFile(){return new Promise((ok,no)=>{
+ const input=document.createElement('input');input.type='file';input.hidden=true;document.body.append(input);
+ input.oncancel=()=>{input.remove();ok(null)};
+ input.onchange=async()=>{try{const f=input.files[0];if(!f)return ok(null);if(f.size>24000000)throw Error('Fichier trop volumineux.');temp=await f.text();ok('@import')}catch(e){no(e)}finally{input.remove()}};
+ input.click()
+ })},
+ async exportData(raw,name){
+ const link=document.createElement('a'),ext=name.split('.').pop();
+ link.download=name;link.href=URL.createObjectURL(new Blob([raw],{type:({json:'application/json',html:'text/html',csv:'text/csv'})[ext]||'text/plain'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);return [name]
+ }};
+class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presentAlert(){return confirm(this.title+'\n'+this.message)?0:-1}}
+ const writeAlerts626=()=>[
+  ...store.pending626.map(x=>({...x,source:"carnet",held:false})),...catalog.pending626.map(x=>({...x,source:"reglages",held:false})),
+  ...store.held626.map(x=>({...x,source:"carnet",held:true})),...catalog.held626.map(x=>({...x,source:"reglages",held:true}))
+ ];
+
+ const searchIndex=()=>store.index.slice(-366).map(x=>({day:x.day,activities:x.activities||[],directTitles60:x.directTitles60,recallTitles60:x.recallTitles60}));
+ const sameSaved626=(a,b)=>{const strip=o=>{const x={...o};delete x.metadataRecovery625;return x;};return JSON.stringify(strip(a))===JSON.stringify(strip(b));};
+ function persist634(st){
+  if(!st)return;
+  route.check();catalog.checkCurrent637();
+  if(st.run!==store.run634||!count(st.rev,0,1e9))throw Error("Carnet différent. Aucune saisie transférée.");
+  if(st.rev>store.revision632)store.save(st);
+  else{
+   // Confirmation perdue après écriture réussie. Ne pas écrire deux fois.
+   if(st.rev!==store.revision632||!sameSaved626(st,store.state))throw Error("Révision obsolète. Vérifie les autres fenêtres du carnet.");
+   store.checkCurrent634();
+  }
+ }
+ function payload(extra={}){return {days:[...new Set(store.index.map(x=>x.day))].sort().reverse(),legacy:store.legacy,blocked:store.blocked,trial,writeAlerts626:writeAlerts626(),recoveryWarning625:store.recoveredState625?recoverMsg625:"",resetBackup57:store.resetCopyAvailable57,speechBackup58:store.speechCopyAvailable58,searchIndex:searchIndex(),catalog:catalog.state,...extra};}
+ async function file(j){
+  if(!j||!count(j.id,1,1e9))return;
+  if(doneJob?.id===j.id){await deliver634(doneJob);return;}
+  let x=(j.type==="day"||j.type==="recallDay65")?{id:j.id}:payload({id:j.id,msg:""});
+  try{
+   route.check();catalog.checkCurrent637();
+   if(trial&&["private","privateCSV","restore","preview","share","import3","renameBook","newBook","books","resetBook57","resetBackup57","speechPreview58","speechApply58","speechBackup58"].includes(j.type))throw Error("Quitte l’essai avant de gérer les carnets ou les fichiers.");
+   if(j.type==="launchDetails628")x.launchDetails628={...launch628};
+   else if(j.type==="exportPending626"||j.type==="shelvePending626"){
+    if(!["carnet","reglages"].includes(j.source))throw Error("Écriture en attente introuvable.");
+    const source=j.source==="carnet"?store:catalog;
+    if(j.type==="exportPending626"){
+     if(![...source.pending626,...source.held626].some(v=>v.name===j.name))throw Error("Écriture en attente introuvable.");
+     const {raw,format}=source.exportPending626(j.name);
+     const filename=format==="backup"?"Interactions-ECRITURE-A-VERIFIER-PRIVE.json":"Interactions-TRACE-ECRITURE-PRIVE.txt";
+     const p=await DocumentPicker.exportData(Data.fromString(raw),filename);
+     x.msg=p?.length?(format==="backup"?"Copie privée exportée. Ouvre un carnet neuf pour vérifier le contenu.":"Trace privée exportée. Ce n’est pas une sauvegarde à restaurer."):"Aucun fichier enregistré.";
+    }else{
+     source.shelvePending626(j.name);
+     x=payload({id:j.id,s:store.state,shelved626:true,msg:"Écriture mise de côté sans être appliquée. Sa copie reste disponible."});
+    }
+   }else if(j.type==="trial"||j.type==="returnClass"){
+
+    const desired=j.type==="trial";
+    if(desired&&!route.accepts(j.kind||"legacy"))throw Error("Essai inconnu.");
+    if(trial!==desired||desired&&route.kind!==(j.kind||"legacy")){
+     const switchAt628=Date.now();
+     const candidate=desired?await openTrial628(fm,base,j.kind||"legacy",()=>idle(1),()=>!ended):catalog.store();
+     if(ended)throw Error("Fenêtre fermée avant le changement de carnet.");
+     if(desired&&(candidate.blocked||candidate.pending626.length))throw Error("Le carnet d’essai n’est pas disponible. Ton carnet n’a pas été changé.");
+     route.check();catalog.checkCurrent637();store.checkCurrent634();
+     const incoming=candidate.state;
+     if(current(incoming)&&!candidate.blocked&&!candidate.pending626.length){closeInterruptedWindow60(incoming);incoming.rev++;candidate.save(incoming);}
+     const active=store.state;
+     if(current(active)&&!store.blocked&&!store.pending626.length){
+      if(trial||!closeSchoolWindow(active,switchAt628))split(active,switchAt628);
+      active.rev++;store.save(active);x.s=store.state;
+     }
+     route.set(desired?(j.kind||"legacy"):"classe");
+     store=candidate;trial=desired;
+    }
+    x=payload({id:j.id,s:store.state,past:[],selectedDay:day(),resetBook:true,msg:trial?(store.state.annual48?"Année fictive · cinq périodes.":"Carnet d’essai fictif."):"Retour au carnet de classe."});
+   }else if(j.type==="pick637"||j.type==="create637"){
+    const guard637=()=>{
+     if(ended||trial||j.book!==catalog.state.active||j.run!==store.run634||j.rev!==store.revision632)throw Error("Le carnet a changé. Rouvre l’import.");
+     route.check();catalog.checkCurrent637();store.checkCurrent634();
+     if(catalog.broken||store.blocked||catalog.pending626.length||store.pending626.length)throw Error("Vérifie les écritures du carnet avant l’import.");
+     if(catalog.state.books.length>=24)throw Error("Maximum de 24 carnets.");
+    };
+    guard637();
+    if(j.type==="pick637"){
+     const selected=await DocumentPicker.openFile(),path=Array.isArray(selected)?selected[0]:selected;
+     if(!path)x.msg="Import annulé.";
+     else{
+      guard637();
+      if(fm.fileSize(path)>24000)throw Error("Le fichier dépasse la limite de 24 Mo.");
+      const projection=classSource637(fm.readString(path));
+      classSeed637(projection,true,"all");
+      x.source637=projection;
+     }
+    }else{
+     catalog.checkName630(j.name);
+     const seed=classSeed637(j.source637,j.levels,j.which);
+     const active=store.state;
+     if(current(active)){
+      if(!closeSchoolWindow(active,Date.now()))split(active,Date.now());
+      active.rev++;store.save(active);x.s=store.state;
+     }
+     store=catalog.create(j.name,seed.codes.length,seed);
+     x=payload({id:j.id,s:store.state,past:[],selectedDay:day(),resetBook:true,msg:j.name+" · "+seed.codes.length+" codes importés · journal vide."});
+    }
+   }else if(j.type==="books"||j.type==="newBook"){
+    const currentBook=catalog.state.active;
+    if(j.type==="books"&&j.book===currentBook){x.msg="Ce carnet est déjà ouvert.";}
+    else{
+     let incoming;
+     if(j.type==="books"){
+      incoming=catalog.store(j.book);
+      const st=incoming.state;
+      if(current(st)&&!incoming.blocked&&!incoming.pending626.length){closeInterruptedWindow60(st);st.rev++;incoming.save(st);}
+     }else{
+      catalog.checkName630(String(j.name).trim());
+      if(!count(j.count,1,48))throw Error("Choisis un effectif entre 1 et 48.");
+     }
+     const active=store.state;
+     if(current(active)&&!store.blocked&&!store.pending626.length){
+      if(!closeSchoolWindow(active,Date.now()))split(active,Date.now());
+      active.rev++;store.save(active);x.s=store.state;
+     }
+     if(j.type==="books")catalog.select(j.book);
+     else incoming=catalog.create(j.name,j.count);
+     store=incoming;
+     x=payload({id:j.id,s:store.state,past:[],selectedDay:day(),resetBook:true,msg:"Carnet ouvert."});
+    }
+   }else if(j.type==="renameBook"){
+    catalog.rename(j.name);x=payload({id:j.id,msg:"Carnet renommé."});
+   }else if(j.type==="display"){
+    catalog.display(j.display);x=payload({id:j.id,msg:"Affichage enregistré."});
+   }else if(j.type==="speechPreview58"){
+    x.speechPreview58=store.speechPreview58();
+   }else if(j.type==="speechApply58"){
+    if(j.book!==catalog.state.active)throw Error("Le carnet a changé. Refais l’aperçu.");
+    const st=store.cleanSpeech58(j.run,j.rev,j.days);
+    x=payload({id:j.id,s:st,past:[],selectedDay:day(),resetBook:true,msg:"Prises de parole de test retirées · copie privée conservée."});
+   }else if(j.type==="speechBackup58"){
+    const p=await DocumentPicker.exportData(Data.fromString(store.exportSpeech58()),"Interactions-AVANT-NETTOYAGE-PAROLE-PRIVE.json");
+    x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="resetBook57"){
+    if(j.book!==catalog.state.active)throw Error("Le carnet a changé. Vérifie-le avant de recommencer.");
+    const st=store.resetObservations57(j.run,j.rev);
+    x=payload({id:j.id,s:st,past:[],selectedDay:day(),resetBook:true,msg:"Journal remis à zéro · copie privée conservée."});
+   }else if(j.type==="resetBackup57"){
+    const p=await DocumentPicker.exportData(Data.fromString(store.exportReset57()),"Interactions-AVANT-REMISE-A-ZERO-PRIVE.json");
+    x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="finish"){
+    const d=store.state.live?.day||day();x=payload({id:j.id,s:store.finish(Date.now()),past:store.day(d),selectedDay:d,msg:"Séance archivée."});
+   }else if(j.type==="recallDay65"){
+    if(!agendaDate63(j.d)||j.d>day())throw Error("Date de différé invalide.");
+    x.recallDay65={date:j.d,windows:store.day(j.d).flatMap(z=>z.windows)};
+   }else if(j.type==="rollRecall68"){
+    if(j.run!==store.state.run||j.rev!==store.state.rev)throw Error("La séance a changé. Ton brouillon est conservé.");
+    const st=store.rollRecall68(j.pack,Date.now(),!trial);
+    x=payload({id:j.id,s:st,recallSaved65:j.pack.d,rolled68:true,msg:"Séance précédente rangée dans le Bilan et nouvelle saisie différée enregistrée."});
+   }else if(j.type==="amendRecall626"){
+    const change=store.amendRecall626(j.pack,Date.now());
+    x=payload({id:j.id,s:change.state,recallPatch626:change.archive,recallChanged626:true,msg:j.pack.restore?"Relevé différé rétabli.":"Relevé différé retiré. Tu peux le rétablir."});
+   }else if(j.type==="saveTodayRecall617"){
+    if(j.run!==store.state.run||j.rev!==store.state.rev)throw Error("La séance a changé. Ton brouillon est conservé.");
+    const st=store.saveTodayRecall617(j.pack,Date.now(),!trial);
+    x=payload({id:j.id,s:st,recallSaved65:j.pack.d,todaySaved617:true,msg:"Saisie différée enregistrée."});
+   }else if(j.type==="savePastRecall65"){
+    if(j.run!==store.state.run)throw Error("Le carnet a changé. Rien n’a été enregistré.");
+    const st=store.appendPastRecall65(j.pack,Date.now(),!trial);
+    x=payload({id:j.id,s:st,recallSaved65:j.pack.d,msg:"Ajouté en différé au "+j.pack.d.split("-").reverse().join("/")+"."});
+   }else if(j.type==="day"){
+    if(!isDay(j.d))throw Error("Jour invalide.");
+    x.past=store.day(j.d);x.selectedDay=j.d;
+    if(j.latest69){
+     const live=store.state.live;
+     const dates=[...new Set([live?.day,...store.index.map(x=>x.day)].filter(d=>d&&d<=j.d))].sort().reverse();
+     for(const d of dates){
+      const records=d===j.d?x.past:store.day(d);
+      const newest=[...records,...(live?.day===d?[live]:[])].filter(r=>r.windows.length).sort((a,b)=>Math.max(...b.windows.map(w=>w.start))-Math.max(...a.windows.map(w=>w.start)))[0];
+      if(newest){x.past=records;x.selectedDay=d;x.latestSelected69=newest.id;break;}
+     }
+    }
+    if(j.range69){
+     const {from,to}=j.range69;
+     if(!isDay(from)||!isDay(to)||from>to||to>day()||Date.parse(to)-Date.parse(from)>366*86400000)throw Error("Période invalide.");
+     x.rangePast69=[...new Set(store.index.filter(z=>z.day>=from&&z.day<=to).map(z=>z.day))].flatMap(d=>d===j.d?x.past:store.day(d));
+    }
+    if(j.profileWeek||j.compare60)x.profilePast=weekDates54(j.d).flatMap(d=>d===j.d?x.past:store.day(d));
+   }else if(j.type==="import3"){
+    if(!old||catalog.state.active!=="principal")throw Error("L’import V3 se fait depuis le carnet principal.");
+    const source=read3();if(!source)throw Error("Ancienne sauvegarde V3 illisible.");
+    x=payload({id:j.id,s:store.import3(source),msg:"Plan et bilans V3 repris, sans modifier la V3."});
+   }else if(["preview","share","readableExport69"].includes(j.type)&&(store.recoveredState625||store.state.archiveGaps621?.length)){
+    throw Error("Synthèse à partager indisponible : la récupération peut avoir laissé des jours ou des relevés manquants.");
+   }else if(j.type==="readableExport69"){
+    if(trial)throw Error("Reviens au carnet de classe pour exporter une synthèse.");
+    store.all(); // refuse also an archive that became unreadable after the view was prepared
+    const html=readableExport69(j.summary);
+    const p=await DocumentPicker.exportData(Data.fromString(html),"Interactions-Bilan-"+j.summary.to+".html");
+    x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="preview"){
+    const data=shareCSV(store.all());
+    x.preview=data.rows;
+   }else if(j.type==="share"){
+    const data=shareCSV(store.all());if(data.rows.length<2)throw Error("Pas encore assez d’observations pour cette synthèse.");
+    const p=await DocumentPicker.exportData(Data.fromString(data.csv),"Interactions-synthese-a-relire.csv");x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="privateCSV"){
+    const d=j.d;if(!isDay(d))throw Error("Jour invalide.");
+    const st=store.state, ss=store.day(d), live=st.live?.day===d?st.live:null;
+    if(!ss.length&&!live)throw Error("Aucun relevé à exporter pour ce jour.");
+    const csv=privateCSV4(ss,live);
+    if(csv.trimEnd().split("\r\n").length<2)throw Error("Pas de plage en direct exportable pour ce jour. Le différé reste dans la sauvegarde privée du journal.");
+    const p=await DocumentPicker.exportData(Data.fromString(csv),"Interactions-Releve-PRIVE-"+d+".csv");
+    x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="private"){
+    const {raw,gaps,size}=store.backupReadable621();
+    if(gaps.length){
+     const a=new Alert(), dates=[...new Set(gaps.map(g=>g.day))].sort();
+     a.title="Copie partielle uniquement";
+     a.message=size+" séance(s) lisible(s). "+gaps.length+" archive(s) manquante(s) ou illisible(s) : "+dates.slice(0,8).join(", ")+(dates.length>8?" et "+(dates.length-8)+" autre(s) jour(s)":"")+". La liste complète est conservée dans la copie. Le carnet d’origine ne change pas.";
+     a.addAction("Enregistrer la copie partielle");a.addCancelAction("Annuler");
+     if(await a.presentAlert()===0){
+      const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-PARTIEL-PRIVE-"+day()+".json");
+      x.msg=p?.length?"Copie partielle enregistrée. Le carnet d’origine n’a pas changé.":"Aucun fichier enregistré.";
+     }
+    }else{
+     const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-V7-PRIVE-"+day()+".json");
+     x.msg=p?.length?(j.baseline?"Copie privée de l’état enregistré. L’écriture en attente n’y figure pas.":"Export lancé · vérifie dans Fichiers."):"Aucun fichier enregistré.";
+    }
+   }else if(j.type==="restore"){
+    if(store.pending626.length)throw Error("Vérifie d’abord l’écriture en attente ou choisis un autre carnet pour restaurer.");
+    const selection=await DocumentPicker.openFile(), path=Array.isArray(selection)?selection[0]:selection;
+    if(path){
+     if(fm.fileSize(path)>24000)throw Error("Sauvegarde trop volumineuse (24 Mo au maximum).");
+     const d=parse4(fm.readString(path)),a=new Alert(), gaps=d.state.archiveGaps621;
+     if(gaps&&!store.canRestorePartial621())throw Error("Ouvre un nouveau carnet vide avant de restaurer cette copie partielle.");
+     a.title=gaps?"Restaurer la copie partielle ?":"Restaurer la sauvegarde V4 ?";
+     a.message=d.state.codes.length+" codes et "+d.sessions.length+" séances archivées. Le contenu du carnet « "+catalog.state.books.find(b=>b.id===catalog.state.active).name+" » sera remplacé. "+(gaps?gaps.length+" archive(s) manquante(s) restent signalée(s) ; elles ne sont pas recréées.":"Annule pour le sauvegarder d’abord.");
+     a.addDestructiveAction("Restaurer");a.addCancelAction("Annuler");
+     if(await a.presentAlert()===0){
+      const restored=store.restore(d),d0=day();x=payload({id:j.id,s:restored,past:store.day(d0),selectedDay:d0,resetBook:true,msg:gaps?"Copie partielle restaurée.":"Sauvegarde restaurée."});
+     }
+    }
+   }else throw Error("Action inconnue.");
+  }catch(e){
+   if(!/cancel|annul/i.test(String(e.message||e)))x.error=String(e.message||e);
+   try{x.writeAlerts626=writeAlerts626();}catch(_){}
+  }
+  doneJob=x;await deliver634(x);
+ }
+
+async function deliver634(x){await flush();temp='';window.L4.result(copy(x))}
+async function pump(){
+ if(failed||!window.L4)return;
+ if(pendingWrite){again=true;return}
+ pendingWrite=true;let packet;
+ try{
+ do{
+ again=false;packet=JSON.parse(window.L4.poll());
+ const st=packet.state;
+ if(st){persist634(st);await flush();window.L4.ack(st.rev,true,null,null,st.run)}
+ if(packet.job&&window.L4.job()&&JSON.parse(window.L4.job()).id===packet.job.id)await file(packet.job)
+ }while(again)
+ }catch(e){if(packet?.state)window.L4.ack(packet.state.rev,false,e.message,null,packet.state.run);stop(e)}
+ finally{pendingWrite=false}
+}
+window.ixWake634=()=>queueMicrotask(pump);
+window.exitTrial7=async()=>{
+ if(pendingWrite||window.L4.snapshot()||window.L4.job())return alert('Attends la fin de l’enregistrement.');
+ pendingWrite=true;try{route.set('classe');await flush();location.replace('./')}catch(e){stop(e)}
+};
+async function start(){
+ if(store.blocked)throw Error('Carnet inaccessible. Aucune réinitialisation effectuée.');
+ let state=store.state;
+ if(current(state)){closeInterruptedWindow60(state);state.rev++;store.save(state)}
+ await flush();
+ launch628.local=Math.round(performance.now());
+ window.ixData633=copy(payload({s:store.state,past:[],native:true,clockGuard:true,old:false,catalogBroken:catalog.broken,hasClass:files.has('@class')}));
+ el('welcome7').hidden=true;el('app').hidden=false;
+ const js=document.createElement('script');js.src='./interface.js';
+ js.onerror=()=>stop(Error('Interface indisponible.'));
+ js.onload=()=>{
+ if(!window.__l4Ready)return stop(Error(window.__l4StartupError||'Échec du démarrage.'));
+ launch628.total=Math.round(performance.now());launch628.interface=launch628.total-launch628.local;
+ pump();setInterval(()=>{if(!document.hidden&&!pendingWrite)pump()},3500);
+ document.addEventListener('visibilitychange',pump);window.addEventListener('pagehide',pump);
+ };
+ document.head.append(js)
+}
+function roster7(raw){
+ const rows=raw.trim().split(/\r\n?|\n/).filter(x=>x.trim()).map(rosterImportCells);
+ if(!rows.length)throw Error('Liste vide.');
+ const aliases=new Map(Object.entries({id:'id',identifiant:'id',identifiantstable:'id',code:'name',codeeleve:'name',niveau:'level',genre:'group',sexe:'group',fillegarcon:'group'}));
+ let cols=rows[0].map(x=>aliases.get(rosterImportKey(x)));
+ if(cols.includes('name')){if(!uniq(cols)||cols.includes(undefined))throw Error('Colonnes non reconnues.');rows.shift()}else cols=['name','level','group'];
+ const state=fresh(rows.length);
+ rows.forEach((r,i)=>{
+ if(r.length>cols.length)throw Error('Colonne en trop.');
+ const val=k=>(r[cols.indexOf(k)]||'').toUpperCase();
+ const g=val('group');
+ Object.assign(state.codes[i],{name:val('name'),level:val('level'),group:g==='FILLE'?'F':['GARÇON','GARCON'].includes(g)?'G':g})
+ });
+ if(!valid(state))throw Error('Vérifie les codes uniques, les niveaux et les genres.');
+ return state
+}
+function preview(raw){
+ const pane=el('preview7');pane.hidden=true;
+ try{
+ raw=raw.replace(/^\uFEFF/,'').trim();
+ let state,backup;
+ if(raw.startsWith('{')){
+ const d=JSON.parse(raw);
+ if(d.format==='interactions-v7-1'&&validCodes(d.codes)&&validDesks(d.desks,d.codes.map(c=>c.id))){
+ state=fresh(d.codes.length);state.codes=d.codes.map(({id,name,group,level})=>({id,name,group,level}));state.desks=d.desks;state.next=Math.max(...state.codes.map(x=>x.id))+1;
+ }else{
+ backup=parse4(raw);
+ state=classSeed637(classSource637(raw),true,'all');
+ state.codes.forEach((c,i)=>c.group=backup.state.codes[i].group)
+ }
+ }else state=roster7(raw);
+ if(!valid(state))throw Error('Plan incompatible.');
+ el('count7').textContent=state.codes.length+' élèves · '+plansAvailable624(state).length+' plan(s)';
+ el('codes7').textContent=state.codes.map(c=>c.name).join('  ·  ');
+ el('all7').hidden=!backup||!!backup.state.archiveGaps621;
+ el('all7').onclick=()=>create(state,backup);
+ el('class7').onclick=()=>create(state);
+ info('');pane.hidden=false;pane.scrollIntoView({block:'nearest'})
+ }catch(e){info(e instanceof SyntaxError?'JSON illisible.':e.message)}
+}
+let creating=false;
+async function create(state,backup,kind){
+ if(creating)return;
+ creating=true;el('choices7').inert=true;
+ try{
+ if(kind){info('Préparation des cinq périodes…');store=await openTrial628(fm,base,kind,()=>idle(1),()=>true);route.set(kind);trial=true}
+ else{
+ store=catalog.store();store.restore(backup||{state,sessions:[],legacy:[]});fm.writeString('@class','1');trial=false
+ }
+ await start()
+ }catch(e){info(e.message);stop(e)}
+}
+try{
+ await openDB7();
+ catalog=localCatalog(fm,base);route=route634(fm,base);
+ trial=route.kind!=='classe';
+ if(trial||files.has('@class')){
+ store=trial?route.resume():catalog.store();if(!store)throw Error('Carnet non disponible.');
+ await start()
+ }else{
+ info('');el('choices7').hidden=false;
+ el('demo7').onclick=()=>create(null,null,'annual48');
+ el('import7').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ el('preview7').hidden=true;
+ try{if(f.size>24000000)throw Error('Fichier trop volumineux.');preview(await f.text())}catch(e){info(e.message)}
+ };
+ el('check7').onclick=()=>preview(el('paste7').value)
+ }
+}catch(e){info(e.message);stop(e)}
+})();

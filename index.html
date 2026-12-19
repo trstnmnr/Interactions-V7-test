@@ -3,22 +3,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#133b40"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Interactions">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; manifest-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png">
-<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="style.css">
-<title>Interactions · V7</title>
-<script defer src="base.js"></script><script defer src="app.js"></script>
+<title>Interactions</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./interface.css">
+<script defer src="./offline.js"></script><script defer src="./engine.js"></script><script defer src="./local.js"></script>
 </head><body>
-<div id="shell"><aside>
-<header><span id="logo"></span><strong>Interactions</strong><small>V7 · 0.1</small></header>
-<nav aria-label="Espaces"></nav>
-<div id="tools"></div>
-<div id="status" role="status">Ouverture du carnet…</div>
-<div id="install" role="status">Préparation hors ligne…</div>
-</aside>
-<main id="main"></main>
-</div>
-<div id="error" hidden role="alert"></div>
-<noscript>Active JavaScript pour ouvrir le prototype.</noscript>
+<div id="fatal7" role="alert" hidden></div>
+<main id="welcome7">
+<section><header><img src="./apple-touch-icon.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.1</small></header>
+<div id="choices7" hidden>
+<h1>Reprendre ma classe</h1>
+<p>Choisis ta sauvegarde Interactions ou ta liste de codes. Tu pourras vérifier la classe avant de l’ouvrir.</p>
+<label>Importer un fichier<input type="file" id="import7"></label>
+<details><summary>Coller une liste de codes</summary><p>Un code par ligne, ou un tableau code;niveau;genre.</p><textarea id="paste7" rows="4" aria-label="Liste des codes"></textarea><button id="check7">Vérifier</button></details>
+<div id="preview7" hidden><strong id="count7"></strong><p id="codes7"></p>
+<button id="class7">Reprendre la classe</button><small>Codes, niveaux, genres et plans. Compteurs à zéro.</small>
+<button id="all7">Restaurer aussi le journal et les groupes</button></div>
+<button id="demo7">Explorer l’année fictive ›</button></div>
+<p id="startup" role="status">Ouverture du carnet…</p>
+<footer>Sur cet appareil <span data-ready7>Préparation…</span></footer>
+</section></main>
+<div id="app" hidden></div>
 </body></html>
