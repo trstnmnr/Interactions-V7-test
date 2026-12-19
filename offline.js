@@ -5,7 +5,7 @@
  const box=document.getElementById('intro7').content.firstElementChild.cloneNode(true);
  let out=false;
  box.removeAttribute('aria-hidden');box.setAttribute('role','button');box.setAttribute('aria-label','Passer l’animation');box.tabIndex=0;
- const remove=()=>{box.remove();window.dispatchEvent(new Event('introEnd7'))};
+ const remove=()=>{box.remove();if(!out)document.querySelector('.home47 header .brand-mark623')?.classList.add('echo76');window.dispatchEvent(new Event('introEnd7'))};
  const leave=(quick=false)=>{
  if(!box.isConnected)return;
  if(quick){out=true;remove();return}

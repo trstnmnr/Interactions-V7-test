@@ -2598,12 +2598,11 @@ html[data-side441] #bank643[open]{top:calc(var(--vy441,0px) + 4px);height:calc(v
 #app[data-task47] .observer-tools611 .mode-hint64 button.mini635{height:auto!important;min-height:44px!important;display:inline-flex!important}
 
 #notes634 .foldKey47,#app .sheet .foldKey47{display:none}
-/* On short phone screens the system controls flank the available writing strip.
-   Use the centre of the visual viewport and leave both ends clear. */
+/* Clavier paysage, dans la zone visible du navigateur. */
 html[data-minikey47]{
  --key-t47:calc(var(--vy441,0px) + 3px);
  --key-h47:calc(var(--vh441,100dvh) - 7px);
- --key-w47:min(590px,calc(100vw - 192px));
+ --key-w47:min(590px,calc(100vw - 2 * max(8px,env(safe-area-inset-left),env(safe-area-inset-right))));
 }
 html[data-minikey47] #notes634[open],
 html[data-minikey47] #wins38[open],
@@ -3319,7 +3318,7 @@ body:has(>#return48) .roster-results617::after{display:block;content:"";height:6
 }
 
 /* Placement 48 */
-#receipt638{max-width:calc(100vw - 152px);padding:5px 7px;font-size:12px;line-height:1.16;box-sizing:border-box;top:max(env(safe-area-inset-top,0px),6px)}
+#receipt638{max-width:calc(100vw - 2 * max(10px,env(safe-area-inset-left),env(safe-area-inset-right)));padding:5px 7px;font-size:12px;line-height:1.16;box-sizing:border-box;top:max(env(safe-area-inset-top,0px),6px)}
 #app[data-arrange48]{
  box-sizing:border-box;min-height:0;height:100dvh;max-height:100dvh;
  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));padding-inline:max(7px,env(safe-area-inset-left,0px)) max(7px,env(safe-area-inset-right,0px))
@@ -3768,7 +3767,7 @@ body:has(>#return48) .roster-results617::after{display:block;content:"";height:6
   #notes634 .n-write > .n-info:empty{display:none!important}
  }
 }
-/* Petit clavier du téléphone en paysage. Les extrémités restent libres pour Scriptable. */
+/* Petit clavier du téléphone en paysage. Respecter les bords de la zone sûre. */
 html:is([data-minikey47],[data-short52]) #app.native .veil:has(>.sheet.profileKey50){
  display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;box-sizing:border-box;
  inset:var(--key-t47) 0 auto!important;height:var(--key-h47)!important;
@@ -4202,7 +4201,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.4";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.6";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -4300,3 +4299,37 @@ html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.4";font-size:
 .orbit7>svg:nth-child(3){animation-delay:.06s}
 .orbit7>svg:nth-child(4){animation-delay:.12s}
 .orbit7>svg:nth-child(5){animation-delay:.18s}
+
+/* Identité Interactions et zones utiles de la PWA */
+#app .home47 header>.brand-mark623,#app .band49 .oldBrand49>.brand-mark623{background:#102938;border-radius:26%;flex-shrink:0}
+#app .home47 header>.brand-mark623 svg,#app .band49 .oldBrand49>.brand-mark623 svg{width:32px;height:32px}
+#app .home47 header strong{min-width:0;overflow-wrap:anywhere}
+#app .home47 header{padding-inline:0;min-height:44px}
+#app .home47 header button{flex-shrink:0}
+#welcome7 header{flex-wrap:wrap}
+#welcome7 section{margin-block:clamp(0px,calc((100dvh - 600px)/6),40px)}
+#welcome7,#fatal7{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#app.native[data-home47]{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+@media(orientation:landscape){
+ #app.native{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ #app.native .veil:has(>.sheet:not(.edit641)){padding-left:max(8px,env(safe-area-inset-left))!important;padding-right:max(8px,env(safe-area-inset-right))!important}
+}
+@media(min-height:700px) and (orientation:portrait){
+ #app.native[data-home47] .home47{row-gap:clamp(6px,1.3dvh,16px)}
+ #app.native[data-home47] .home47 .today47{margin-block:clamp(14px,2.5dvh,28px)}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #welcome644{gap:4px} #welcome644 strong{font-size:21px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #welcome644 .brand-mark623 svg>.back76{animation:answer76 3.48s both}
+ #welcome644 .brand-mark623 svg>.front76,#welcome644 .brand-mark623 svg>.ix-mark-detail625{animation:ask76 3.48s both}
+ #welcome644 strong{animation:name76 .72s 2.64s both}
+ #app .home47 header>.brand-mark623.echo76 circle{animation:pulse76 .48s both;transform-box:fill-box;transform-origin:center}
+ #app .home47 header>.brand-mark623.echo76 circle:nth-child(2){animation-delay:.10s}
+ #app .home47 header>.brand-mark623.echo76 circle:nth-child(3){animation-delay:.20s}
+}
+@keyframes ask76{0%{opacity:0;transform:translate(-9px,7px)}26%,71%{opacity:1;transform:translate(-4px,-3px)}100%{transform:none}}
+@keyframes answer76{0%,14%{opacity:0;transform:translate(9px,-7px)}45%,71%{opacity:1;transform:translate(4px,3px)}100%{transform:none}}
+@keyframes name76{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse76{50%{fill:white;transform:scale(1.18)}}
