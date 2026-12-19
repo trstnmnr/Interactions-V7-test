@@ -4201,7 +4201,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.5.0";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.5.1";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -4383,7 +4383,7 @@ html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.5.0";font-size:
 }
 @keyframes contact78{0%,79%{opacity:0;transform:scale(.1)}92%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(.92)}}
 
-/* 7.5.0 • accueil */
+/* 7.5.1 • accueil */
 #app .fic719{display:none}
 @media (max-width:739px) and (orientation:portrait) and (min-height:570px){
  #app.native[data-home47] .home47{display:flex;flex-direction:column;justify-content:space-evenly;min-height:calc(100dvh - 52px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:10px}
@@ -5380,3 +5380,81 @@ body:has(#welcome644) #welcome7 header,body:has(#welcome644) #app .home47 header
  #app.native .desk724 .find750 kbd{font:600 11px/1.35 system-ui;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:5px;margin-left:auto;padding:2px 4px;white-space:nowrap;letter-spacing:0}
  #app.native[data-fold-nav726] .desk724 .find750 kbd,html[data-size630] #app.native .desk724 .find750 kbd{display:none}
 }
+
+/* Le défilement garde un début et une fin visibles sur les écrans de poche. */
+#app .read751[hidden]{display:none!important}
+#app .read751{height:44px;box-sizing:border-box;display:flex;position:relative;align-items:stretch;justify-content:space-between;gap:6px;flex:none;min-width:0;background:var(--bg);z-index:2}
+#app .read751 button{flex:auto;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:max(13px,.85rem);line-height:1.13;color:var(--primary);font-weight:680;border:0;border-radius:8px;box-shadow:none;background:transparent;padding:4px 6px}
+#app .read751 button:disabled{color:var(--muted);opacity:.73}
+#app .read751 .track751{position:absolute;height:3px;inset:0 6px auto;border-radius:4px;overflow:hidden;background:var(--line)}
+#app .read751 .track751 i{display:block;height:100%;background:var(--primary);border-radius:4px}
+#app .choice751{min-width:0}
+#app .choice751 label{min-width:0}
+#app .profile-body610 .fold751{margin:4px 0 0;padding:0;min-width:0}
+#app .profile-body610 .fold751>summary{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:44px;color:var(--primary);font-size:max(13px,.85rem);padding:6px 8px;line-height:1.16;font-weight:650;cursor:pointer;background:var(--soft);border-radius:10px;list-style:none}
+#app .profile-body610 .fold751>summary::-webkit-details-marker{display:none}
+#app .profile-body610 .fold751>summary::before{display:none}
+#app .profile-body610 .fold751>summary::after{content:"";width:6px;height:6px;line-height:1;transform:rotate(45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor;margin:0 2px 3px auto}
+#app .profile-body610 .fold751[open]>summary::after{transform:rotate(225deg);margin:2px 2px 0 auto}
+#app .profile-body610 .wins751>summary svg{width:17px;height:17px;stroke:var(--gold47);fill:var(--sand47)}
+#app .profile-body610 .wins751>summary span{color:var(--fg);font-size:.96em}
+#app .profile-body610 .wins751>summary{border:1px solid var(--edge47);background:var(--paper)}
+@media(max-width:739px) and (orientation:portrait){
+ #app.native.bilan-layout613{padding-top:max(8px,env(safe-area-inset-top,0px))!important}
+ #app.native.bilan-layout613>.app-surface:has(>.report-body)>.report-body{scroll-padding-bottom:16px;padding-bottom:12px}
+ #app.native.bilan-layout613>.app-surface>.profile-body610{padding:8px;scroll-padding-top:106px;overflow-anchor:none}
+ #app.native .profile-body610 .choice751{position:sticky;z-index:3;top:-8px;margin:-8px -8px 4px;background:var(--paper);padding:8px 8px 5px;border-bottom:1px solid var(--line)}
+ #app.native .choice751 .profile-report-tools{margin:0;gap:6px}
+ #app.native .choice751 .profile-tabs69{margin:5px 0 0}
+ #app.native .profile-report-tools select{box-sizing:border-box;min-width:0;padding:5px 7px}
+ #app.native.bilan-layout613 .report-context [data-a="reportPeriod"]{gap:4px;font-size:clamp(13px,.89rem,16px);line-height:1.18}
+ #app.native .app-surface .report-body[data-more751]{-webkit-mask-image:linear-gradient(black calc(100% - 13px),transparent);mask-image:linear-gradient(black calc(100% - 13px),transparent)}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #app.native.bilan-layout613 .app-surface:has(.read751:not([hidden]))>.report-body{margin-bottom:44px}
+ #app.native.bilan-layout613 .read751{grid-area:1/2/span 3/3;align-self:end}
+}
+@media(max-width:739px),(orientation:landscape) and (max-height:520px){
+ #app.native .profile-body610 .vPick47{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:9px;margin:6px 0 3px;border-radius:14px}
+ #app.native .profile-body610 .vPick47 .vKey47{margin:0;gap:3px 6px}
+ #app.native .profile-body610 .vPick47:has(.multi47) .vKey47{grid-column:1/-1}
+ #app.native .profile-body610 .vChoices47{grid-column:1/-1;margin:0}
+ #app.native .profile-body610 .vChoices47:not(.multi47){grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:5px}
+ #app.native .profile-body610 .vChoices47 button{padding:3px 1px;min-height:46px;line-height:1.1;overflow-wrap:anywhere;align-content:center}
+ #app.native .profile-body610 .vChoices47 button strong{font-size:.89rem}
+ #app.native .profile-body610 .vMore47{margin:0}
+ #app.native .profile-body610 .vMore47>summary{min-height:44px}
+ #app.native .profile-body610 .vCard47{margin-top:5px;padding:9px}
+ #app.native .profile-body610 .vRow47:has(>div:only-of-type){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:7px;padding:1px 0}
+ #app.native .profile-body610 .vRow47:has(>div:only-of-type)>:first-child{min-height:44px;display:flex;align-items:center;padding:3px 0;font-size:max(13px,.85rem);overflow-wrap:anywhere}
+ #app.native .profile-body610 .vRow47:has(>div:only-of-type)>div{grid-template-columns:auto 1fr;gap:3px}
+ #app.native .profile-body610 .vRow47:has(>div:only-of-type)>div>i{grid-column:1/-1;grid-row:2;height:6px}
+ #app.native .profile-body610 .vRow47:has(>div:only-of-type)>div>small{font-size:max(12px,.77rem)}
+ #app.native .profile-body610 .profile-pane69>.vMore47{margin:1px 0}
+ #app.native .profile-body610>.report-details{margin:3px 0 0}
+}
+@media(max-width:354px){
+ #app.native .profile-body610 .vPick47{padding:6px 5px;margin:4px 0 0}
+ #app.native .profile-body610 .vChoices47:not(.multi47){grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:4px}
+ #app.native .profile-body610 .vChoices47 button{min-height:44px}
+ #app.native .profile-body610 .vPick47 h3{font-size:.92rem}
+}
+@media(max-width:739px),(orientation:landscape) and (max-height:520px){
+ #app.native .profile-body610 .radar-axis-button{white-space:nowrap;overflow-wrap:normal}
+ #app.native .profile-body610 .wins751>summary span{border-radius:8px;background:var(--foam47);color:var(--mint47);padding:3px 6px}
+ #app.native .profile-body610 .wins751>summary b{margin-right:2px}
+ #app.native .report-body[data-more751]{-webkit-mask-image:linear-gradient(black calc(100% - 13px),transparent);mask-image:linear-gradient(black calc(100% - 13px),transparent)}
+}
+@media(min-width:355px) and (max-width:739px) and (orientation:portrait){
+ #app.native .profile-body610 .vChoices47:not(.multi47){grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:6px}
+ #app.native .profile-body610 .vChoices47 button{min-height:clamp(47px,7.7dvh,60px)}
+ #app.native .profile-body610 .profile-pane69>.vCard47:has(>.vKey47>span:only-child){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:0 6px;align-items:center;margin-bottom:3px
+ }
+ #app.native .profile-body610 .profile-pane69>.vCard47:has(>.vKey47>span:only-child)>:not(header,.vKey47){grid-column:1/-1;min-width:0}
+ #app.native .profile-body610 .profile-pane69>.vCard47:has(>.vKey47>span:only-child)>header{justify-content:start;gap:6px}
+ #app.native .profile-body610 .profile-pane69>.vCard47:has(>.vKey47>span:only-child)>header h3{font-size:.93rem}
+ #app.native .profile-body610 .profile-pane69>.vCard47>.vKey47:has(>span:only-child){margin-top:0}
+}
+
+#app .report-body .vPlot47{overscroll-behavior-y:auto}

@@ -5131,7 +5131,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.5.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.5.0</summary><p>Avant de démarrer ou en pause, ouvre Plan puis Placement libre pour déplacer les tables. La première fois, tu peux conserver le plan de départ en enregistrant une copie.</p><p>La loupe ouvre la recherche. Au clavier, utilise ⌘ K sur Mac, Ctrl K ou la touche /. Touche le fond pour fermer une fenêtre ou tire les réglages vers le bas.</p><p>Dans Réglages, retrouve la visite guidée et partage le lien de l’application ou son QR code. Le carnet reste sur cet appareil.</p><p>Les boutons de saisie restent en place lors des annulations. La taille de Note est harmonisée sur ordinateur.</p></details></div>'
+ h='<div class="stack"><strong>Version installée · 7.5.1</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.5.1</summary><p>Avant de démarrer ou en pause, ouvre Plan puis Placement libre pour déplacer les tables. La première fois, tu peux conserver le plan de départ en enregistrant une copie.</p><p>La loupe ouvre la recherche. Au clavier, utilise ⌘ K sur Mac, Ctrl K ou la touche /. Touche le fond pour fermer une fenêtre ou tire les réglages vers le bas.</p><p>Dans le Bilan, la fiche par élève regroupe les matières et les réussites. Les commandes de lecture apparaissent quand le contenu dépasse l’écran.</p><p>Dans Réglages, retrouve la visite guidée et partage le lien de l’application ou son QR code. Le carnet reste sur cet appareil.</p><p>Les boutons de saisie restent en place lors des annulations. La taille de Note est harmonisée sur ordinateur.</p></details></div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -6581,6 +6581,106 @@ function initSession50(){
  })
 }
 
+// Les commandes de lecture appartiennent à chaque rapport, sans préférence à stocker.
+let release751=null;
+function setup751(previous){
+ if(release751){release751();release751=null}
+ const body=app.querySelector(".app-surface > .report-body");
+ if(!body||tab!=="bilan"||!BOOT.native||demoReport631)return;
+ const small=matchMedia("(max-width:739px), (max-height:520px) and (orientation:landscape)");
+ const profile=body.classList.contains("profile-body610");
+ const key=profile?[profilePupil,profileScene,profilePane69].join("/"):"";
+ body.dataset.profile751=key;
+ const same=profile&&previous?.dataset.profile751===key;
+ const tools=body.querySelector(".profile-report-tools");
+ if(tools){
+  const tabs=body.querySelector(".profile-tabs69"),holder=document.createElement("div");
+  holder.className="choice751";tools.before(holder);holder.append(tools);
+  if(tabs)holder.append(tabs);
+ }
+ const roll=document.createElement("div");
+ roll.className="read751";roll.hidden=true;
+ roll.innerHTML='<div class="track751"><i></i></div><button type="button" aria-label="Revenir en haut du bilan">↑ Haut</button><button type="button">Suite du bilan ↓</button>';
+ body.after(roll);
+ const [up,next]=roll.querySelectorAll("button"),line=roll.querySelector("i");
+ let frame=0,compact=false,shown=-1;
+ function fold(){
+  if(!profile)return;
+  const count=profileScene==="all"?2:window.innerHeight>=780?6:3;
+  if(compact===small.matches&&count===shown)return;
+  compact=small.matches;shown=count;
+  const expanded=!!body.querySelector(".subjects751[open]");
+  for(const box of body.querySelectorAll(compact?".subjects751":".fold751"))box.replaceWith(...[...box.children].slice(1));
+  if(!compact)return;
+  const wins=body.querySelector(".profile-pane69>.winPanel47");
+  if(wins){
+   const parts=[...wins.querySelectorAll(".numbers47>.mode47")].map(el=>{
+    const v=el.querySelector("b"),tag=el.classList.contains("after47")?"Différé":"Direct";
+    return v?tag+" "+v.textContent:tag+" · repères"
+   });
+   const details=document.createElement("details");
+   details.className="fold751 wins751";
+   const summary=document.createElement("summary");
+   summary.innerHTML=ic("win47")+"<b>Réussites</b><span>"+esc(parts.join(" · "))+"</span>";
+   details.append(summary);wins.before(details);details.append(wins);
+   details.open=!!(same&&previous.querySelector(".wins751[open]"))||!!wins.querySelector(".review48");
+  }
+  const rows=[...body.querySelectorAll(".profile-pane69>.vCard47>.vRow47")];
+  if(rows.length>count){
+   const details=document.createElement("details");details.className="fold751 subjects751";
+   const n=rows.length-count;
+   details.innerHTML="<summary>Voir "+(n===1?"la dernière matière":"les "+n+" autres matières")+"</summary>";
+   rows[count].before(details);details.append(...rows.slice(count));
+   const label=details.firstElementChild,more=label.textContent;
+   details.ontoggle=()=>label.textContent=details.open?"Réduire la liste des matières":more;
+   if(expanded||same&&previous.querySelector(".subjects751[open]"))details.open=true
+  }
+ }
+ function update(){
+  const max=body.scrollHeight-body.clientHeight,y=Math.max(0,body.scrollTop);
+  const end=max-y<2;
+  up.disabled=y<2;next.disabled=end;
+  line.style.width=(100*Math.min(1,(y+body.clientHeight)/Math.max(1,body.scrollHeight)))+"%";
+  const label=end?(profile?"Fin de la fiche":"Fin du bilan"):profile?"Suite de la fiche ↓":"Suite du bilan ↓";
+  if(next.textContent!==label)next.textContent=label;
+  body.toggleAttribute("data-more751",!end&&!roll.hidden)
+ }
+ function measure(){
+  frame=0;if(!body.isConnected)return;
+  fold();
+  const gap=body.scrollHeight-body.clientHeight;
+  const show=small.matches&&body.clientHeight+roll.offsetHeight>135&&gap>roll.offsetHeight+1;
+  if(show===roll.hidden)roll.hidden=!show;
+  update();
+ }
+ const later=()=>{if(!frame)frame=requestAnimationFrame(measure)};
+ function go(top){
+  body.scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})
+ }
+ up.onclick=()=>go(0);
+ next.onclick=()=>{
+  const edge=body.getBoundingClientRect(),fixed=body.querySelector(".choice751");
+  const head=fixed&&getComputedStyle(fixed).position==="sticky"?fixed.offsetHeight:0;
+  let amount=Math.max(52,body.clientHeight-head-18);
+  // Conserver le début de la ligne ou du paragraphe à cheval sur le bas de l’écran.
+  for(const node of body.querySelectorAll(".vRow47,li,tr,summary,button,h2,h3,p,.mode47")){
+   const r=node.getBoundingClientRect();
+   if(r.top>edge.top+head+48&&r.top<edge.bottom&&r.bottom>edge.bottom-18)amount=Math.min(amount,r.top-edge.top-head-8)
+  }
+  go(body.scrollTop+amount);
+ };
+ const ro=new ResizeObserver(later);
+ for(const child of [body,...body.children])if(!child.matches(".sr-only"))ro.observe(child);
+ body.addEventListener("scroll",update,{passive:true});body.addEventListener("toggle",later,true);
+ window.addEventListener("resize",later);
+ release751=()=>{
+  ro.disconnect();if(frame)cancelAnimationFrame(frame);
+  window.removeEventListener("resize",later);body.removeEventListener("scroll",update);body.removeEventListener("toggle",later,true)
+ };
+ measure();
+ if(profile&&!same)body.scrollTop=0;
+}
+
 function draw(){
  const prevScene50=app.querySelector('.scenes button[aria-pressed="true"]')?.dataset.a;
 focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport631)starLens47=false;if(tab!=="observer"||edit||attendance)app.removeAttribute("data-full640");
@@ -6633,7 +6733,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.5.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.5.1 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -6695,7 +6795,8 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  }else if(["BUTTON","INPUT","SELECT","TEXTAREA"].includes(old?.tagName)&&focusKey&&!["profilePupil","profileScene"].includes(old.dataset.change)){
   restore(app.querySelector?.(".app-surface"),focusKey);
  }
- if(readY630&&readPane630?.dataset.view630===reportView){
+ if(!panel635)setup751(readPane630);
+ if(readY630&&readPane630?.dataset.view630===reportView&&readPane630?.dataset.profile751===app.querySelector(".report-body")?.dataset.profile751){
   const area=app.querySelector(".report-body");if(area)area.scrollTop=readY630;
  }
  if(twoPanes47){
@@ -9363,7 +9464,7 @@ function bilan(){
   const stats=pick?(profileScene==="all"?profileRadarAll610(w,e,pick,now):profileSubjects54(w,e,pick,profileScene,now)):null;
   radarEvidenceCache=stats?{stats,code:roster.get(pick),scene:profileScene}:null;
   const switched=pick?'<div class="profile-tabs69" aria-label="Affichage de l’élève">'+[["radar",profileScene==="all"?"Par matière":"Radar"],["table","Tableau"],["evolution","Évolution"]].map(([key,title])=>b(esc(title),"profilePane69:"+key,'aria-pressed="'+(profilePane69===key)+'"')).join("")+'</div>':"";
-  const picker='<div class="profile-report-tools"><label><span class="sr-only">Élève</span><select aria-label="Élève" data-change="profilePupil"><option value="">Choisir un élève</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(pick===id?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>'+
+  const picker='<div class="profile-report-tools"><label><span class="sr-only">Élève</span><select aria-label="Élève" data-change="profilePupil"><option value="">Élève</option>'+choices.map(([id,n])=>'<option value="'+id+'" '+(pick===id?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>'+
    '<label><span class="sr-only">Type de relevé</span><select aria-label="Type de relevé" data-change="profileScene">'+["all",...K].map(k=>'<option value="'+k+'" '+(profileScene===k?"selected":"")+'>'+esc(k==="all"?"Les trois":obsName(k))+'</option>').join("")+'</select></label></div>';  return head+'<section class="panel report-body profile-body610"><h2 class="sr-only">Profil de l’élève</h2>'+partial625+picker+switched+
    
    (!source.length?'<p class="muted">Aucune plage de comptage pour cette période.</p>':!w.length&&activeFilters?'<p class="muted">Aucune plage ne correspond aux filtres.</p>'+b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+
