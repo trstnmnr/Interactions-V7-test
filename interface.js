@@ -1348,6 +1348,9 @@ function layout441(){
  const height=Math.floor(v?.height||innerHeight),width=Math.floor(v?.width||innerWidth);
  root.style.setProperty("--vy441",Math.max(0,Math.round(v?.offsetTop||0))+"px");
  root.style.setProperty("--vh441",height+"px");
+ // La barre fixe et le plan lisent le même bord visible sans contrarier le zoom.
+ const zoom=Math.abs((v?.scale||1)-1)>.02;
+ root.style.setProperty("--bottom761",zoom?"100%":Math.floor((v?.height||innerHeight)+Math.max(0,v?.offsetTop||0))+"px");
  root.toggleAttribute("data-short52",width>=440&&height<264&&height<innerHeight-60);root.toggleAttribute("data-side441",height<230&&width>510);
  root.toggleAttribute("data-minikey47",height<230&&compactPhone47());
 }
@@ -1433,7 +1436,7 @@ function restore636(n){
  const vp=window.visualViewport;
  const done=()=>{if(restoring636===done)restoring636=false;vp?.removeEventListener("resize",align);for(const k of ["pointerdown","touchstart","wheel","keydown"])window.removeEventListener(k,done,true);};
  const align=()=>{if(restoring636!==done||note634)return;
-  if((vp?.scale||1)===1){window.scrollTo(n.x636,n.y636);queueFit611();}
+  if((vp?.scale||1)===1){window.scrollTo(n.x636,n.y636);refit723();}
  };
  if(restoring636)restoring636();restoring636=done;
  for(const k of ["pointerdown","touchstart","wheel","keydown"])window.addEventListener(k,done,true);
@@ -2339,7 +2342,7 @@ app.addEventListener("click",e=>{
  const btn=e.target.closest(".expand640");if(!btn||modal)return;
  e.preventDefault();e.stopImmediatePropagation();
  const beforeBoard50=boardFrom50("expand");const big=app.toggleAttribute("data-full640");position722=.5;btn.innerHTML=expandIcon636(big);btn.setAttribute("aria-expanded",String(big));btn.setAttribute("aria-label",big?"Réduire le plan":"Agrandir le plan");
- window.scrollTo(0,0);fitNow750();boardTo50(beforeBoard50);
+ window.scrollTo(0,0);refit723();boardTo50(beforeBoard50);
 },true);
 let circuit46=null,last46=0,held46=new Set(),timer46=null;
 const clock46=ms=>{const sec=Math.ceil(ms/1000);return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")};
@@ -2751,9 +2754,10 @@ document.addEventListener("keydown",event=>{
  const id=Object.keys(short760.keys).find(id=>"Key"+short760.keys[id]===event.code);
  if(id){event.preventDefault();useShort760(id)}
 });
-function quickBar760(){
- if(!short760.favorites.length||document.documentElement.hasAttribute("data-project760"))return "";
- return '<div class="quick760" role="group" aria-label="Raccourcis">'+short760.favorites.map(id=>{
+function quickBar760(inOptions=false){
+ const favorites=inOptions?short760.favorites.filter(id=>id!=="chercher"):short760.favorites;
+ if(!favorites.length||document.documentElement.hasAttribute("data-project760"))return "";
+ return '<div class="quick760" role="group" aria-label="Raccourcis">'+favorites.map(id=>{
   const [,name,icon]=target760(id),key=short760.keys[id];
   return b(ic(icon)+'<span>'+name+'</span>'+(key?'<kbd aria-hidden="true">'+modifier760+' '+key+'</kbd>':""),
    'go760:'+id,key?'title="'+name+' · '+modifier760+' '+key+'" aria-keyshortcuts="Alt+'+key+'"':"")
@@ -3238,8 +3242,12 @@ function layoutEditor730(page="observe"){
 let students724=false, selected724=null, query724="";
 const wide724=matchMedia("(min-width:960px) and (min-height:540px)");
 const shortcut750=/Mac|iPad|iPhone/.test(navigator.platform||"")?"⌘ K":"Ctrl K";
-function searchButton750(side){
- return b(side?navMark("search","Rechercher")+'<kbd aria-hidden="true">'+shortcut750+'</kbd>':ic("search"),"searchMenu",
+function findEntry761(){
+ return b(ic("search")+'<span>Rechercher dans le carnet</span><kbd aria-hidden="true">'+shortcut750+'</kbd>',"searchMenu",
+  'class="find761" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"')
+}
+function searchButton750(){
+ return b(navMark("search","Rechercher")+'<kbd aria-hidden="true">'+shortcut750+'</kbd>',"searchMenu",
   'class="find750" aria-label="Rechercher dans le carnet" title="Rechercher · '+shortcut750+' ou /" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"')
 }
 document.addEventListener("keydown",ev=>{
@@ -3253,7 +3261,7 @@ document.addEventListener("keydown",ev=>{
 function deskNav724(){
  const home=homeVisible47(),here=home?(students724?"students724":"home47"):"tab:"+tab;
  const link=(k,t,a)=>b(navMark(k,t),a,here===a?'aria-current="page"':'');
- return '<nav class="desk724" aria-label="Navigation principale"><strong>'+logo48()+'Interactions</strong>'+searchButton750(true)+'<small>MON CARNET</small>'+
+ return '<nav class="desk724" aria-label="Navigation principale"><strong>'+logo48()+'Interactions</strong>'+searchButton750()+'<small>MON CARNET</small>'+
  link("home47","Accueil","home47")+link("observer","Observer","tab:observer")+link("codes","Élèves","students724")+link("bilan","Bilan","tab:bilan")+link("board","Groupes","tab:codes")+
  '<small>ORGANISATION</small>'+link("book","Mes notes","notes634")+link("pin47","Suivi à faire","suite45")+link("calendar51","Emploi du temps","planDate68")+link("project760","Projection","project760")+
  '<hr>'+link("settings","Réglages","menu")+'</nav>'
@@ -3339,7 +3347,7 @@ function navigation49(){
  return '<header data-nav49="'+mode+'" class="navigation chrome625 band49'+(open?' top47':'')+(late?' late47':'')+'">'+
  b('<span class="brand49">'+ic("home47")+'</span>',"home47",'class="homeKey49" aria-label="Accueil"'+(home?' aria-current="page"':'')+' ')+
  '<nav aria-label="Rubriques" class="rail49">'+first+dest("bilan","Bilan","Bilan")+dest("codes","Groupes","Élèves et groupes")+'</nav>'+
- (home?"":searchButton750(false))+b(ic("settings"),open?"more47":"menu",'class="gear49" aria-label="'+(open?"Options d’observation et réglages":"Réglages et carnets")+'" aria-haspopup="dialog" aria-expanded="'+(modal?.type===(open?"more47":"mainMenu"))+'"')+'</header>'
+ b(ic("settings"),open?"more47":"menu",'class="gear49" aria-label="'+(open?"Options d’observation et réglages":"Réglages et carnets")+'" aria-haspopup="dialog" aria-expanded="'+(modal?.type===(open?"more47":"mainMenu"))+'"')+'</header>'
 }
 let lastNav49=null;
 function syncNavigation49(front,prior,next){
@@ -3451,12 +3459,11 @@ function views47(){
 }
 function more47(){
  const late=navScreen64();
- return '<div class="menu47 options740">'+quickBar760()+b(navMark("session",late?"Options du différé":"Options d’observation"),late?"lateOptions623":"settings")+
+ return '<div class="menu47 options740">'+quickBar760(true)+b(navMark("session",late?"Options du différé":"Options d’observation"),late?"lateOptions623":"settings")+
  (s.live?.windows.length&&!late?b(navMark("file","Gérer la séance"),"session"):"")+
  b(navMark("layers","Organiser l’écran"),"layout730")+b(navMark("settings","Réglages"),"menu")+
  b(navMark("project760","Projection"),"project760")+
- '<h3>Suivi</h3>'+b(navMark("book","Mes notes"),"notes634")+b(navMark("win47","Réussites et critères"),"menu38")+b(navMark("pin47","Suivi à faire"),"suite45")+
- b(navMark("search","Rechercher"),"searchMenu")+'</div>'
+ '<h3>Suivi</h3>'+b(navMark("book","Mes notes"),"notes634")+b(navMark("win47","Réussites et critères"),"menu38")+b(navMark("pin47","Suivi à faire"),"suite45")+'</div>'
 }
 
 function placementCanvas48(o,grid,history,aisles){
@@ -3507,7 +3514,10 @@ function dimensions750(W,H,D,Y,gap){
 function fitRoom750(plan,view,board,width,budget){
  const D=+plan.dataset.size750,Y=(+plan.dataset.rows750-1)*1000;
  const H=Math.max(budget-2,Math.ceil(Y*35/D+33));
- const [w,h]=dimensions750(width-2,H,D,Y,2);
+ const [w,fit761]=dimensions750(width-2,H,D,Y,2);
+ const available=Math.floor((H*D-2*Y)/(Y+D));
+ const portrait=app.hasAttribute("data-full640")&&innerWidth<=560&&innerWidth<innerHeight;
+ const h=Math.min(available,Math.max(34,fit761,portrait?Math.round(w*1.25):0));
  for(const [k,v] of Object.entries({fw:w,fh:h,room:H}))view.style.setProperty("--"+k+"750",v+"px");
  board.style.setProperty("--seat615",h+"px");
  board.classList.toggle("single-line615",h<45&&w>=54);
@@ -5336,7 +5346,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.6.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.6.0</summary><p>Dans Plan → Placement libre, touche Îlot puis les tables à réunir. Glisse une des tables choisies pour déplacer tout le groupe. Une seule annulation suffit.</p><p>Ouvre Projection avant de partager ton écran. Choisis ensuite le plan sans codes ou le minuteur. Le rideau masque les deux. Arrête la recopie avant de revenir au carnet.</p><p>Dans Réglages → Raccourcis, choisis jusqu’à quatre favoris et attribue des raccourcis clavier sur cet appareil.</p></details></div>'
+ h='<div class="stack"><strong>Version installée · 7.6.1</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.6.1</summary><p>L’icône s’anime au lancement. Touche l’écran pour passer. Pour rechercher sur téléphone, touche la roue dentée puis la loupe à proximité. Pour la fermer, glisse vers le bas.</p><p>Le plein écran utilise mieux la hauteur du téléphone. Le compteur, le code et les repères occupent des lignes distinctes.</p><p>Quand il reste de la place, le sélecteur ↕ permet de placer le plan en haut, au centre ou en bas. Tu peux aussi maintenir une zone vide puis glisser vers le haut ou le bas. Les tables gardent leur place.</p><p>La visite guidée présente le rôle du carnet dès le premier écran.</p></details></div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -5351,11 +5361,10 @@ function sheets(){
     section731("Application",entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
     section731(trial?"Essai fictif":esc(bookName()),
      (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Sauvegarder et exporter","tab:fichiers"))+
-     entry731("board","Catalogue des plans","catalog731")+
+     entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
      (trial?entry731("flask","Carnets fictifs","trialRequest"):entry731("school","Changer de classe","booksMenu")))+'</div>'+
     '<div class="extra731">'+
     fold731("Horaires et emploi du temps",entry731("schedule721","Horaires du direct","opening65")+entry731("calendar51","Emploi du temps","planDate68"))+
-    fold731("Recherche et notes",entry731("search","Rechercher","searchMenu")+entry731("book","Mes notes","notes634"))+
     fold731("Aide et diagnostic",
       (trial?"":entry731("flask","Essai fictif","trialRequest"))+(BOOT.native?entry731("timer721","Temps de démarrage","launchDetails628"):""))+
     '</div></div>';
@@ -5661,7 +5670,7 @@ function sheets(){
  if(modal.type==="display"){
  const apply639=b("Appliquer","applyDisplay",'class="primary repere-apply"');
  h='<div class="sheet-body629">'+h.slice(0,-apply639.length)+'</div><div class="save639">'+apply639+'</div>';
-}else if(scroll629)h='<div class="sheet-body629">'+h+'</div>';
+}else if(scroll629)h=((modal.type==="mainMenu"||modal.type==="more47")?findEntry761():"")+'<div class="sheet-body629">'+h+'</div>';
  if(import637)h+='<div class="submit637">'+(modal.type==="model637"?b("Créer le plan","saveModel637",'class="primary" '+(validDesks(modal.desks,activeCodes(s))?"":"disabled")):modal.type==="gaps637"?b(modal.from?"Revenir au placement":"Appliquer au plan","applyGap637",'class="primary"'):b("Créer et ouvrir le carnet","create637",'class="primary"'))+'</div>';
  return '<div class="veil" data-dismiss-backdrop><section class="sheet'+(after62?' recall-sheet62':"")+(modal.type==="schoolTrial"?" sheet-trial625":"")+(scroll629?" sheet-scroll629":"")+(import637?" sheet637":"")+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="row spread sheet-head"><div class="sheet-heading62">'+(after62?recallBadge62():"")+'<h2 tabindex="-1" class="bf '+(modal.type==="profile"||modal.type==="quickRecall"?"profile-gesture-title":"")+'">'+esc(title)+'</h2>'+(after62?'<small class="recall-book631">Carnet : '+esc(trial?'Essai fictif':bookName())+'</small>':"")+'</div>' +b("Fermer","close")+'</div>'+h+(["profile","reportViews","suite45","labRead48"].includes(modal.type)?b(modal.type==="profile"?"Fermer la fiche":"Fermer","close",'class="close720"'):"")+'</section></div>';
 }
@@ -5932,7 +5941,9 @@ function fitObserver611(){
  const screen=window.visualViewport;
  // Work in layout pixels even when the WebView's visual viewport is zoomed.
  const visual=screen?.height&&screen.height*(screen.scale||1);
- const height=visual>window.innerHeight*.78?Math.min(visual,window.innerHeight):window.innerHeight;
+ const plain761=screen&&Math.abs((screen.scale||1)-1)<=.02;
+ const bottom761=plain761?Math.floor(screen.height+Math.max(0,screen.offsetTop)):visual;
+ const height=bottom761>0&&(plain761||bottom761>window.innerHeight*.78)?Math.min(bottom761,window.innerHeight):window.innerHeight;
  const landscape=window.matchMedia?.("(orientation:landscape) and (min-width:560px) and (max-height:520px)")?.matches??false;
  const changed=fitLandscape611!==null&&fitLandscape611!==landscape;fitLandscape611=landscape;
  if(changed){sideTools50();window.scrollTo?.(0,0)}
@@ -5966,7 +5977,7 @@ function fitObserver611(){
   const grids=[...view.querySelectorAll(".grille")],eps=view.querySelector(".epsGrid46"),plan=view.querySelector(".plan");
   const width=view.clientWidth,grid=!plan&&!eps&&grids.length===1?grids[0]:null;
   const size=grid?.childElementCount||0;
-  let budget=Math.max(86,room461());
+  let budget=Math.max(44,room461());
   if(plan?.classList.contains("free750")){fitRoom750(plan,view,board,width,budget)}else{
   // Un vrai plan conserve les rangées et les allées. Seule la grille libre change de colonnes.
   if(grid&&size){
@@ -6006,19 +6017,20 @@ function fitObserver611(){
   if(!app.hasAttribute("data-full640")&&!landscape&&budget<rows*35+fixed+gapLines*2&&!eps){
    board.classList.add("trim461");
    if(!board.querySelector(".scope48")&&!board.querySelector(".gestureSlot47:not(:empty)"))board.classList.add("dense48");
-   budget=Math.max(86,room461());
+   budget=Math.max(44,room461());
   }
   // Résoudre d’abord la largeur réelle de chaque place, puis répartir les pixels libres.
   const seatWidth=view.querySelector(".seat-card")?.offsetWidth||44;
   const largePlan731=plan&&Math.min(innerWidth,innerHeight)>480;
-  const maxSeat=plan?Math.max(39,Math.min(largePlan731?168:98,Math.round(seatWidth*(largePlan731?1.19:landscape?1.09:1.06)))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
+  const vertical761=plan&&app.hasAttribute("data-full640")&&innerWidth<=560&&innerWidth<innerHeight;
+  const maxSeat=plan?Math.max(39,Math.min(largePlan731?168:98,Math.round(seatWidth*(vertical761?1.23:largePlan731?1.19:landscape?1.09:1.06)))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
   let gap=budget<fixed+rows*41+gapLines*4?2:Math.min(10,Math.max(4,Math.round(budget/rows*.10)));
   // Protéger les cibles de 44 px si une réduction de l’espacement suffit.
   if(plan&&gapLines)gap=Math.max(2,Math.min(gap,Math.floor((budget-fixed-rows*44-1)/gapLines)));
   const minSeat=34;
   let target=Math.max(minSeat,Math.min(maxSeat,Math.floor((budget-fixed-gapLines*gap-1)/rows)));
   const spare=budget-fixed-target*rows;
-  if(spare>0&&gapLines)gap=Math.max(2,Math.min(plan?(largePlan731?32:20):16,Math.floor(spare/(gapLines+1.35))));
+  if(spare>0&&gapLines)gap=Math.max(2,Math.min(plan?(vertical761?Math.min(42,Math.round(budget/rows*.27)):largePlan731?32:20):16,Math.floor(spare/(gapLines+1.35))));
   const resolve=()=>{
    board.style.setProperty("--seat615",target+"px");
    view.style.setProperty("--row-gap617",gap+"px");
@@ -6037,13 +6049,14 @@ function fitObserver611(){
   }
   }
   slot.style.setProperty("--board-slot614",budget+"px");
+  slot.style.setProperty("--reserve761",Math.max(0,height-budget)+"px");
   watchRoom48(board);
   const names630=[...view.querySelectorAll(".seat-code")];
   for(const name of names630)if(name.style.transform)name.removeAttribute("style");
   const tight630=names630.filter(x=>x.scrollWidth>x.clientWidth).map(x=>[x,Math.max(0.55,(x.clientWidth-1)/x.scrollWidth)]);
   for(const [x,scale] of tight630){x.style.transform="scaleX("+scale+")";x.style.overflow="visible";x.style.width="max-content";x.style.maxWidth="none";}
   if(view.scrollHeight>budget+1){
-   view.setAttribute("data-overflow611","");view.style.setProperty("--board-fit611",budget+"px");slot.style.setProperty("--board-slot614",budget+"px");view.scrollTop=scroll45;view.tabIndex=0;view.setAttribute("aria-description","Faire défiler pour voir les autres élèves.");return;
+   view.setAttribute("data-overflow611","");align722(slot,view);view.style.setProperty("--board-fit611",budget+"px");slot.style.setProperty("--board-slot614",budget+"px");view.scrollTop=scroll45;view.tabIndex=0;view.setAttribute("aria-description","Faire défiler pour voir les autres élèves.");return;
   }
   view.removeAttribute("data-overflow611");
   view.removeAttribute("aria-description");view.tabIndex=-1;align722(slot,view);
@@ -6077,17 +6090,24 @@ window.addEventListener?.("resize",()=>{
 // Après rotation, Safari peut stabiliser la hauteur visible après le dernier resize.
 let lateFit723=[];
 function refit723(){
- if(!note634&&!modal&&tab==="observer"&&!edit&&!attendance&&app.hasAttribute("data-task47")&&!app.hasAttribute("data-full640"))fitObserver611();
+ layout441();
+ // Ne jamais attendre la fin d’une série de resize pour replacer les commandes du plein écran.
+ if(!note634&&!modal&&tab==="observer"&&!edit&&!attendance&&app.hasAttribute("data-task47"))fitNow750();
  queueFit611();
  lateFit723.forEach(id=>clearTimeout(id));
  lateFit723=[];
  if(tab!=="observer"||document.hidden)return;
  lateFit723=[120,420,850].map(ms=>setTimeout(()=>{
-  if(tab==="observer"&&!document.hidden)queueFit611();
+  if(tab==="observer"&&!document.hidden){layout441();queueFit611()}
  },ms));
 }
 window.visualViewport?.addEventListener?.("resize",refit723);
+window.visualViewport?.addEventListener?.("scroll",()=>{
+ if(Math.abs((window.visualViewport.scale||1)-1)<=.02&&!modal&&!note634&&tab==="observer")queueFit611()
+});
 window.addEventListener?.("orientationchange",refit723);
+window.visualViewport?.addEventListener?.("resize",boardStop50);
+window.visualViewport?.addEventListener?.("scroll",boardStop50);
 window.addEventListener?.("pageshow",refit723);
 document.addEventListener("visibilitychange",refit723);
 // La hauteur de la barre d’état et le chargement de la police peuvent changer après le premier rendu.
@@ -6200,8 +6220,73 @@ if(BOOT.native){
  window.visualViewport?.addEventListener("resize",recheck48,{passive:true});
 }
 
+
+function swipeSearch761(sheet){
+ const surface=sheet.closest(".veil"),pane=sheet.querySelector(".sheet-body629"),head=sheet.querySelector(".sheet-head");
+ if(!surface||!head||!pane||!sheet.querySelector("#global-search")||sheet.hasAttribute("data-swipe721"))return;
+ sheet.dataset.swipe721="";sheet.dataset.searchSwipe761="";
+ const sides=()=>sheet.toggleAttribute("data-sides750",pane.scrollTop>1);
+ pane.addEventListener("scroll",sides,{passive:true});sides();
+ let drag;
+ const reset=()=>{sheet.style.removeProperty("translate");drag=null};
+ function start(e,t,mouse=false){
+  reset();
+  if(!t||modal?.type!=="globalSearch"||e.target.closest("textarea,select,[contenteditable],input:not(#global-search)"))return;
+  const r=sheet.getBoundingClientRect(),v=window.visualViewport;
+  const bottom=(v?.offsetTop||0)+(v?.height||innerHeight);
+  // Une liste déjà défilée garde le geste jusqu’au relâchement, même arrivée en haut.
+  // Le titre ou les marges latérales permettent toujours de quitter la recherche.
+  const inside=pane.contains(e.target);
+  const edge=Math.min(t.clientX-r.left,r.right-t.clientX)<=28;
+  if(mouse&&inside&&t.clientX>=pane.getBoundingClientRect().left+pane.clientWidth)return;
+  drag={id:t.identifier??t.pointerId,x:t.clientX,y:t.clientY,mouse,owner:modal,
+   limit:Math.max(17,Math.min(48,(bottom-t.clientY)*.45)),inside,at:pane.scrollTop,
+   close:!inside||edge||pane.scrollTop<=1,field:e.target.id==="global-search"}
+ }
+ function move(e,t,mouse=false){
+  const d=drag;if(!d||d.mouse!==mouse)return;
+  if(!t||d.id!==(t.identifier??t.pointerId)||d.owner!==modal||!sheet.isConnected)return reset();
+  const dx=t.clientX-d.x,dy=t.clientY-d.y;
+  if(!d.kind){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+   if(Math.abs(dx)>Math.abs(dy)*.72){
+    if(mouse&&!d.field)cancelPress632();
+    return reset()
+   }
+   if(dy>0&&d.close&&e.cancelable)d.kind="close";
+   else if(mouse&&d.inside)d.kind="scroll";
+   else return reset();
+   cancelPress632();
+   if(mouse)try{surface.setPointerCapture(t.pointerId)}catch{}
+  }
+  if(e.cancelable)e.preventDefault();
+  if(d.kind==="scroll"){pane.scrollTop=d.at-dy;return}
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)sheet.style.translate="0 "+Math.max(0,Math.min(88,dy*.65))+"px"
+ }
+ function end(e,t,mouse=false){
+  const d=drag;if(!d||d.mouse!==mouse)return;
+  reset();
+  if(!d.kind||!t||d.id!==(t.identifier??t.pointerId))return;
+  if(e.cancelable)e.preventDefault();
+  if(d.kind!=="close"||d.owner!==modal||!sheet.isConnected||modal?.type!=="globalSearch")return;
+  const dy=t.clientY-d.y;
+  if(dy<d.limit||Math.abs(t.clientX-d.x)>dy*.72)return;
+  // Conserver le chemin de « Fermer » et neutraliser le clic de compatibilité.
+  cancelPress632();suppress=Date.now()+450;
+  head.querySelector('[data-a="close"]:not(:disabled)')?.click()
+ }
+ surface.addEventListener("touchstart",e=>start(e,e.touches.length===1&&e.touches[0]),{passive:true});
+ surface.addEventListener("touchmove",e=>move(e,e.touches.length===1&&e.touches[0]),{passive:false});
+ surface.addEventListener("touchend",e=>end(e,!e.touches.length&&e.changedTouches[0]),{passive:false});
+ surface.addEventListener("touchcancel",reset);
+ surface.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.isPrimary&&e.button===0&&!e.ctrlKey)start(e,e,true)});
+ surface.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")move(e,e.buttons===1&&e,true)});
+ surface.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")end(e,e,true)});
+ for(const name of ["pointercancel","lostpointercapture","pointerleave"])surface.addEventListener(name,()=>{if(drag?.mouse)reset()})
+}
 function swipe721(sheet){
  const type=modal?.type;
+ if(type==="globalSearch"&&sheet)return swipeSearch761(sheet);
  const easy=["mainMenu","more47","settings","lateOptions623","display","views47","scope47","viewPicker","plans624","reportViews","suite45","launchDetails628","update722","share750"].includes(type);
  if(!sheet||sheet.hasAttribute("data-swipe721")||!easy&&!["labRead48","scopeRead48","profile","schoolTrial","reportPeriod"].includes(type))return;
  // Un glissement ne doit pas abandonner une modification d’apparence en cours.
@@ -6943,7 +7028,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.6.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.6.1 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -7283,7 +7368,7 @@ if(a==="select724"&&wide724.matches&&app.querySelector(".dir724")){pick724(v);re
   }attendance=edit=false;modal=null;if(frozenY57!==null)frozenY57=0;window.scrollTo?.(0,0);if(tab==="bilan"&&range69&&readsRange632(reportView)){request("day",{d:range69.to});return;}if(tab==="bilan"&&reportView==="deferred"){openOverlapDay67();return;}if(tab==="bilan"&&(scope==="jour"||archiveSession)){request("day",{d:selectedDay});return;}}
  else if(a==="guide7"){modal=null;setTimeout(()=>window.guide7?.(),80)}
  else if(a==="menu"){modal={type:"mainMenu"};}
- else if(a==="searchMenu"){globalQuery="";modal={type:"globalSearch",facet:"all",max:10};draw();if(!compactPhone47())app.querySelector("#global-search")?.focus({preventScroll:true});return;}
+ else if(a==="searchMenu"){globalQuery="";modal={type:"globalSearch",facet:"all",max:10};draw();app.querySelector("#global-search")?.focus({preventScroll:true});return;}
  else if(a==="facet47"&&modal?.type==="globalSearch"){modal.facet=v;modal.max=10;refreshFinder47(false);return}
  else if(a==="growFind47"&&modal?.type==="globalSearch"){modal.max+=20;refreshFinder47(true);return}
  else if(a==="searchHit"){if(modal?.type==="globalSearch")openSearchHit(action);return;}
@@ -8098,8 +8183,10 @@ function ripple47(id,kind,anchor=null){
   seat.style.setProperty("--light48",ink);seat.style.setProperty("--dark48",bg);
   seat.classList.remove("pulse48");void seat.offsetWidth;seat.classList.add("pulse48");
   const tick=String(performance.now());seat.dataset.pulse=tick;
-  motion642(seat.querySelector(".seat-metric")||seat,[{transform:"scale(.88)"},{transform:"scale(1.19)"},{transform:"none"}],360);
-  setTimeout(()=>{if(seat.dataset.pulse===tick)seat.classList.remove("pulse48")},690)
+  motion642(seat.querySelector(".seat-metric")||seat,[{transform:"scale(.8)"},{transform:"scale(1)"},{transform:"none"}],245);
+  setTimeout(()=>{if(seat.dataset.pulse===tick)seat.classList.remove("pulse48")},690);
+  // Sur une petite place, le halo et le compteur suffisent. Le pictogramme masquerait le chiffre.
+  if(r.width<72||r.height<48)return;
  }
  const pos=seat?r.left+Math.min(11,r.width*.20):r.right-Math.min(24,r.width*.5);
  mark.style.left=Math.max(14,Math.min(innerWidth-14,pos))+"px";
@@ -8189,23 +8276,53 @@ let pending643=false;let finger=null,held=null,suppress=0,backdropArmed=false;
 let press632=null,consumed632=false,release632=null;
 // Repositionner le plan uniquement dans la marge libre du plein écran.
 let position722=.5, slide722=null;
+const room761=(slot,view)=>Math.max(0,slot.clientHeight-view.offsetHeight);
+const movable761=(slot,view)=>app.hasAttribute("data-full640")&&view.querySelector(".plan")&&!view.hasAttribute("data-overflow611")&&room761(slot,view)>=32;
 function align722(slot,view){
- const room=Math.max(0,slot.clientHeight-view.offsetHeight);
- view.style.top=app.hasAttribute("data-full640")&&view.querySelector(".plan")&&room>0?Math.round((position722-.5)*room)+"px":"";
+ const movable=movable761(slot,view);
+ view.style.top=movable?Math.round((position722-.5)*room761(slot,view))+"px":"";
+ const meta=slot.nextElementSibling;
+ if(!meta?.classList.contains("board-meta611"))return;
+ let handle=meta.querySelector(".position761");
+ if(!movable||meta.querySelector(".scope48,.gestureSlot47:not(:empty)")){
+  if(handle)handle.hidden=true;return
+ }
+ if(!handle){
+  handle=document.createElement("label");handle.className="position761";
+  handle.innerHTML='<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v14M4 6l4-4 4 4M4 12l4 4 4-4"/></svg><span></span><select aria-label="Position verticale du plan"><option value="0">En haut</option><option value="0.5">Au centre</option><option value="1">En bas</option><option value="custom" disabled>Ajusté</option></select>';
+  meta.querySelector(".expand640")?.before(handle);
+  handle.title="Position du plan · maintiens une zone vide et glisse pour ajuster";
+  handle.querySelector("select").onchange=e=>{
+   if(!movable761(slot,view))return;
+   const value=Number(e.target.value);
+   if([0,.5,1].includes(value)){position722=value;align722(slot,view)}
+  }
+ }
+ if(!slide722){
+  const right=meta.getBoundingClientRect().right-50;
+  const end=Math.max(meta.getBoundingClientRect().left,...Array.from(meta.querySelectorAll(".chart-legend>span"),x=>x.getBoundingClientRect().right));
+  handle.hidden=right-end<49;handle.classList.toggle("short761",right-end<108)
+ }
+ const sel=handle.querySelector("select");
+ sel.value=[0,.5,1].includes(position722)?String(position722):"custom";
+ handle.querySelector("span").textContent=sel.selectedOptions[0].textContent
 }
 function stop722(e){
- const d=slide722;if(!d||e&&e.pointerId!==d.id)return;
+ const d=slide722;if(!d||e?.pointerId!==undefined&&e.pointerId!==d.id)return;
  clearTimeout(d.timer);slide722=null;d.slot.classList.remove("drag722");
  if(d.ready&&e?.type==="pointercancel"){position722=d.start;align722(d.slot,d.view)}
 }
 app.addEventListener("pointerdown",e=>{
  stop722();
- if(!e.isPrimary||e.button!==0||modal||edit||attendance||!app.hasAttribute("data-full640")||e.target.closest("button,[data-a],input,a,.seat-card"))return;
- const slot=e.target.closest(".board-slot614"),view=slot?.querySelector(".board-scroll611:not([data-overflow611]):has(.plan)");
- if(!view||slot.clientHeight-view.offsetHeight<6)return;
+ if(!e.isPrimary||e.button!==0||modal||edit||attendance||!app.hasAttribute("data-full640"))return;
+ // Le navigateur peut rapprocher le toucher d’un bouton dans une allée étroite.
+ const hit=e.pointerType==="touch"?document.elementFromPoint(e.clientX,e.clientY):e.target;
+ if(!hit||hit.closest("button,[data-a],input,select,a,.seat-card"))return;
+ const slot=hit.closest(".board-slot614"),view=slot?.querySelector(".board-scroll611");
+ if(!view||!movable761(slot,view))return;
  const d=slide722={slot,view,id:e.pointerId,x:e.clientX,y:e.clientY,start:position722};
  d.timer=setTimeout(()=>{
-  if(!slot.isConnected||modal||!app.hasAttribute("data-full640"))return stop722();
+  if(!slot.isConnected||modal||!movable761(slot,view))return stop722();
   cancelPress632();d.ready=true;slot.classList.add("drag722");
   if(slot.hasPointerCapture(d.id)===false)try{slot.setPointerCapture(d.id)}catch{}
  },400)
@@ -8213,11 +8330,12 @@ app.addEventListener("pointerdown",e=>{
 document.addEventListener("pointermove",e=>{
  const d=slide722;if(!d||d.id!==e.pointerId)return;
  if(!d.ready){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>9)stop722();return}
- if(!d.slot.isConnected||modal)return stop722();
- const room=d.slot.clientHeight-d.view.offsetHeight;
- if(room>0){position722=Math.min(1,Math.max(0,d.start+(e.clientY-d.y)/room));align722(d.slot,d.view)}
+ if(!d.slot.isConnected||modal||!movable761(d.slot,d.view))return stop722();
+ position722=Math.min(1,Math.max(0,d.start+(e.clientY-d.y)/room761(d.slot,d.view)));align722(d.slot,d.view)
 },true);
-for(const type of ["pointerup","pointercancel"])document.addEventListener(type,stop722,true);
+for(const type of ["pointerup","pointercancel","lostpointercapture"])document.addEventListener(type,stop722,true);
+window.addEventListener("blur",()=>stop722());
+window.addEventListener("orientationchange",()=>stop722());
 
 function cancelPress632(){resetAim47();pending643=false;
  clearTimeout(held);finger=null;backdropArmed=false;

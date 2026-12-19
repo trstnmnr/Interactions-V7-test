@@ -1,4 +1,4 @@
-// Interactions 7.6.0
+// Interactions 7.6.1
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -42,25 +42,48 @@ function outside750(dlg,panel=()=>dlg){
  const reduced750=matchMedia('(prefers-reduced-motion: reduce)');
  let busy750=false,played750=false;
  function intro750(){
-  if(document.documentElement.hasAttribute("data-project760")||played750||document.hidden)return;
+  if(document.documentElement.matches("[data-guard760],[data-project760]")||played750||document.hidden)return;
   played750=true;
-  if(seen('noIntro')||reduced750.matches||!el('#fatal7').hidden)return;
-  const badge=el('#intro7').content.firstElementChild.cloneNode(true);
-  document.body.append(badge);
+  if(seen('noIntro')||reduced750.matches||!el('#fatal7').hidden||el('dialog[open]'))return;
+  const badge=el('#launch761').content.firstElementChild.cloneNode(true);
+  let fallback,down=false,done=false;
+  // Le dialogue intercepte le geste entier. Le clic de fermeture ne peut
+  // pas se reporter sur une place du plan ou une commande de l’accueil.
   function finish(){
+   if(done)return;
+   done=true;clearTimeout(fallback);
+   window.removeEventListener('keydown',skip,true);
+   document.removeEventListener('visibilitychange',background);
+   reduced750.removeEventListener?.('change',finish);
+   if(badge.open)badge.close();
    badge.remove();
-   clearTimeout(fallback);
-   for(const event of ['pointerdown','keydown','wheel'])document.removeEventListener(event,finish,true);
-   if(!seen('welcome'))scan()
+   if(!seen('welcome'))scan();
+   window.dispatchEvent(new Event('introEnd7'))
   }
-  const fallback=setTimeout(finish,1650);
-  badge.onanimationend=e=>{if(e.target===badge)finish()};
-  for(const event of ['pointerdown','keydown','wheel'])document.addEventListener(event,finish,{capture:true,passive:true})
+  function skip(e){
+   if(!badge.isConnected)return finish();
+   e.stopImmediatePropagation();
+   if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();finish()}
+  }
+  function background(){if(document.hidden)finish()}
+  badge.addEventListener('pointerdown',()=>{down=true});
+  badge.addEventListener('pointercancel',()=>{down=false;finish()});
+  badge.addEventListener('pointerup',()=>{down=false;clearTimeout(fallback);fallback=setTimeout(finish,260)});
+  badge.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();finish()});
+  badge.addEventListener('cancel',e=>{e.preventDefault();finish()});
+  badge.addEventListener('animationend',e=>{if(e.target===badge&&!down)finish()});
+  document.body.append(badge);
+  try{badge.showModal()}catch{badge.remove();return}
+  window.addEventListener('keydown',skip,true);
+  document.addEventListener('visibilitychange',background);
+  reduced750.addEventListener?.('change',finish);
+  fallback=setTimeout(finish,3850)
  }
- for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,()=>{busy750=true},{once:true,capture:true});
+ for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,e=>{if(!e.target.closest?.('#welcome644'))busy750=true},{capture:true});
  document.addEventListener('visibilitychange',intro750);
 
  const steps=[
+  ['Carnet d’observation','Qui participe en classe ?','Avec Interactions, note les prises de parole, les aides, les rappels et les réussites. Le bilan t’aide à repérer les élèves que tu as peu observés.'],
   ['Ma classe','Retrouve ta classe','Colle les codes ou importe une sauvegarde JSON. Pour découvrir les outils sans toucher à ton carnet, explore l’année fictive.'],
   ['Plan de classe','Place les tables','Avant de démarrer ou en pause, ouvre Plan puis Placement libre. Pour déplacer plusieurs tables, touche Îlot, sélectionne-les et glisse l’une d’elles.'],
   ['En direct','Un geste par observation','Choisis Parole, Aide, Rappel ou Réussite, puis touche une place. Balaye les boutons pour passer au type suivant.'],
@@ -81,7 +104,7 @@ function outside750(dlg,panel=()=>dlg){
  const glyphs=el('#intro7').content.querySelectorAll('.orbit7>svg');
  const logo=el('#intro7').content.querySelector('.brand-mark623').outerHTML;
 
- const art=[logo,'<svg viewBox="0 0 64 64"><rect x="5" y="12" width="21" height="14" rx="4"/><rect x="35" y="7" width="21" height="14" rx="4"/><rect x="5" y="39" width="21" height="14" rx="4"/><path d="M37 47h21m-8-8 8 8-8 8"/></svg>',Array.from(glyphs,g=>g.outerHTML).join(''),'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l11 6"/></svg>','<svg viewBox="0 0 64 64"><path d="M8 9v46h48M19 43V31m12 12V19m12 24V27m12 16V10"/></svg>'];
+ const art=[logo,'<svg viewBox="0 0 64 64"><circle cx="23" cy="21" r="10"/><path d="M5 53v-5c0-16 36-16 36 0v5H5ZM41 13a9 9 0 0 1 0 18M47 37c7 1 12 5 12 12v4H49"/></svg>','<svg viewBox="0 0 64 64"><rect x="5" y="12" width="21" height="14" rx="4"/><rect x="35" y="7" width="21" height="14" rx="4"/><rect x="5" y="39" width="21" height="14" rx="4"/><path d="M37 47h21m-8-8 8 8-8 8"/></svg>',Array.from(glyphs,g=>g.outerHTML).join(''),'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l11 6"/></svg>','<svg viewBox="0 0 64 64"><path d="M8 9v46h48M19 43V31m12 12V19m12 24V27m12 16V10"/></svg>'];
  const count=steps.length;
  dlg.innerHTML='<header>'+logo+'<b>Interactions</b><button id="skip7">Passer</button></header>'+
  '<div id="slides7" aria-roledescription="carrousel" role="group" aria-label="Visite guidée">'+steps.map(([k,t,d],i)=>
