@@ -134,7 +134,7 @@ const iconPaths={observer:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z
  redo:'<path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/>',
  calendar51:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M7 14h4m3 0h3m-10 3.5h2m3 0h5"/>',
  session:'<path d="M5 4v16m7-16v16m7-16v16M3 9h4m3 6h4m3-8h4"/>'};
-const icons721={share750:'<path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/>',schedule721:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 3v3M16 3v3M7 14h10M7 17h6"/>',import721:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',subject721:'<path d="M3 4l9 3 9-3v14l-9 3-9-3zM12 7v14"/>',compass721:'<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/>',timer721:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4M18 8l2-2M12 14l3-4"/>'};
+const icons721={project760:'<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M12 16v5m-5 0 5-4 5 4M5 6h14"/>',short760:'<path d="M12 2.8 15 9l6.7 1-4.9 4.7L18 21l-6-3.1L6 21l1.2-6.3L2.3 10 9 9Z"/>',share750:'<path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/>',schedule721:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 3v3M16 3v3M7 14h10M7 17h6"/>',import721:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',subject721:'<path d="M3 4l9 3 9-3v14l-9 3-9-3zM12 7v14"/>',compass721:'<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/>',timer721:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4M18 8l2-2M12 14l3-4"/>'};
 const ic=k=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons721[k]||iconPaths[k]||"")+'</svg>';
 const navMark=(k,t)=>ic(k)+'<span class="nav-label">'+t+'</span>';
 const disclosure=(html)=>'<span class="disclosure-label">'+html+'</span><span class="disclosure-icon" aria-hidden="true">'+ic("chevronDown")+'</span>';
@@ -2694,6 +2694,159 @@ function dashboard721(){
  return '<section class="dash721"><nav><strong>Journal des réussites</strong>'+b("Tout voir","journal38")+'</nav><p>'+list.length+' fiches · '+keys.size+' élèves · toutes les dates</p>'+
  (list.slice(0,3).map(x=>'<div><time>'+esc(prettyDay(x.win638.date))+'</time><strong>'+esc(x.links?.[0]?noteCaption634(x.links[0]):"Classe")+'</strong><span>'+esc(x.win638.criterion||"Repère qualitatif")+'</span></div>').join("")||'<p>La première réussite notée apparaîtra ici.</p>')+'</section>'
 }
+// Les préférences contiennent des identifiants de destination et des lettres.
+// Seules les actions de navigation de cette liste peuvent être appelées.
+const targets760=[
+ ["projection","Projection","project760","project760"],
+ ["plans","Catalogue des plans","layers","catalog731"],
+ ["note","Ajouter une note","pencil","noteQuick634"],
+ ["notes","Mes notes","book","notes634"],
+ ["suivi","Suivi à faire","pin47","suite45"],
+ ["agenda","Emploi du temps","calendar51","planDate68"],
+ ["chercher","Rechercher","search","searchMenu"],
+ ["observer","Observer","observer","tab:observer"],
+ ["bilan","Bilan","bilan","tab:bilan"],
+ ["groupes","Groupes","codes","tab:codes"],
+ ["partager","Partager l’appli","share750","share750"],
+ ["reglages","Réglages","settings","menu"],
+ ["accueil","Accueil","home47","home47"]
+];
+const shortStore760="ix-shortcuts-1:"+new URL(".",location.href).pathname;
+// Touches communes aux dispositions AZERTY et QWERTY. Alt+F, Alt+D et Alt+chiffre sont réservés.
+const letters760="BCGHIJKLNOPRSTUVXY";
+const modifier760=/Mac|iPad|iPhone/.test(navigator.platform||"")?"⌥":"Alt";
+const target760=id=>targets760.find(row=>row[0]===id);
+function cleanShort760(value){
+ const favorites=[],keys={};
+ for(const id of Array.isArray(value?.favorites)?value.favorites:[]){
+  if(favorites.length>=4)break;
+  if(id!=="accueil"&&target760(id)&&!favorites.includes(id))favorites.push(id)
+ }
+ for(const [id] of targets760){
+  const k=value?.keys?.[id];
+  if(typeof k==="string"&&k.length===1&&letters760.includes(k)&&!Object.values(keys).includes(k))keys[id]=k
+ }
+ return {favorites,keys}
+}
+function loadShort760(){
+ try{return cleanShort760(JSON.parse(localStorage.getItem(shortStore760)))}catch{return cleanShort760()}
+}
+let short760=loadShort760();
+function skipKeys760(e){
+ return e.defaultPrevented||e.isComposing||e.repeat||document.hidden||document.documentElement.hasAttribute("data-project760")||
+  edit||attendance||editingRoster!==null||bulkEditing||selecting||groupEditing!==null||
+  !!Object.keys(codeDraft).length||!!Object.keys(metaDraft).length||hasDraft630(profileReturn?.modal)||
+  !!e.target.closest?.('input,textarea,select,[contenteditable],[role="textbox"],[role="combobox"],[role="slider"]')
+}
+function useShort760(id){
+ const row=target760(id);
+ if(!row||document.documentElement.hasAttribute("data-project760")||demoReport631||note634||edit||attendance||
+  modal&&modal.type!=="more47"||pending&&pending.type!=="day"||document.querySelector("dialog[open]"))return;
+ if(modal){modal=null;draw()}
+ dispatch(row[3])
+}
+document.addEventListener("keydown",event=>{
+ if(!event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||!event.code?.startsWith("Key")||
+    modal||pending||skipKeys760(event)||!app.querySelector(".band49,.desk724")||demoReport631||note634||document.querySelector("dialog[open]"))return;
+ const id=Object.keys(short760.keys).find(id=>"Key"+short760.keys[id]===event.code);
+ if(id){event.preventDefault();useShort760(id)}
+});
+function quickBar760(){
+ if(!short760.favorites.length||document.documentElement.hasAttribute("data-project760"))return "";
+ return '<div class="quick760" role="group" aria-label="Raccourcis">'+short760.favorites.map(id=>{
+  const [,name,icon]=target760(id),key=short760.keys[id];
+  return b(ic(icon)+'<span>'+name+'</span>'+(key?'<kbd aria-hidden="true">'+modifier760+' '+key+'</kbd>':""),
+   'go760:'+id,key?'title="'+name+' · '+modifier760+' '+key+'" aria-keyshortcuts="Alt+'+key+'"':"")
+ }).join("")+'</div>'
+}
+function editShort760(){
+ if(document.documentElement.hasAttribute("data-project760")||note634||document.querySelector("dialog[open]"))return;
+ const dlg=document.createElement("dialog");
+ dlg.id="short760";dlg.setAttribute("aria-labelledby","shortTitle760");
+ dlg.innerHTML='<header><h2 id="shortTitle760">Raccourcis</h2><button data-cancel760 aria-label="Annuler et fermer">×</button></header>'+
+ '<nav aria-label="Personnalisation"><button data-tab760="fav">Favoris</button><button data-tab760="keys">Clavier</button></nav>'+
+ '<main></main><p role="status"></p><footer><button data-reset760>Réinitialiser</button><button data-apply760 class="primary">Appliquer</button></footer>';
+ document.body.append(dlg);
+ let mode="fav",draft=cleanShort760(short760);
+ const main=dlg.querySelector("main"),status=dlg.querySelector("[role=status]");
+ const title=id=>target760(id)[1],option=(v,t,attr="")=>'<option value="'+v+'" '+attr+'>'+t+'</option>';
+ function redraw(hint="",focus=""){
+  const fav=mode==="fav",list=draft.favorites;
+  for(const tab of dlg.querySelectorAll("[data-tab760]"))tab.setAttribute("aria-pressed",tab.dataset.tab760===mode);
+  const items=fav?[...list,...targets760.map(t=>t[0]).filter(id=>id!=="accueil"&&!list.includes(id))]:targets760.map(t=>t[0]);
+  const intro=fav?"Choisis jusqu’à quatre accès pour l’accueil et le menu d’Observer. Change leur ordre avec les flèches.":
+   "Utilise Alt (⌥ Option sur Mac) et une lettre. Les lettres grisées sont déjà prises. Pendant la saisie, ces raccourcis sont désactivés.";
+  main.innerHTML='<p>'+intro+'</p>'+items.map(id=>{
+   const [,name,icon]=target760(id),i=list.indexOf(id);
+   if(!fav){
+    const opts=[...letters760].map(key=>{
+     const owner=Object.keys(draft.keys).find(row=>draft.keys[row]===key),busy=owner&&owner!==id;
+     return option(key,modifier760+" + "+key+(busy?" · "+title(owner):""),busy?"disabled":owner?"selected":"");
+    }).join("");
+    return '<label class="line760">'+ic(icon)+'<span>'+name+'</span><select data-key760="'+id+'" aria-label="Touche pour '+name+'">'+option("","Aucune")+opts+'</select></label>'
+   }
+   function move(delta,label,symbol){
+    return '<button data-move760="'+id+'" data-by="'+delta+'" aria-label="'+label+' '+name+'" '+(i+delta<0||i+delta>=list.length?'disabled':'')+'>'+symbol+'</button>'
+   }
+   return '<div class="line760"><button data-fav760="'+id+'" aria-pressed="'+(i>=0)+'">'+ic("short760")+'<span>'+name+'</span></button>'+
+    (i>=0?move(-1,"Monter","↑")+move(1,"Descendre","↓"):"")+'</div>'
+  }).join("")+(!fav?'<p>La recherche reste accessible avec '+shortcut750+' ou /. Sur ordinateur, Alt + 1 à 4 et Alt + F restent réservés.</p>':"");
+  status.textContent=hint||(fav?list.length+" / 4 · Sur cet appareil":"Sur cet appareil uniquement");
+  if(focus){
+   const el=main.querySelector(focus);
+   if(el&&!el.disabled)el.focus({preventScroll:true});
+   el?.scrollIntoView({block:"nearest"})
+  }
+ }
+ function close(){
+  dlg.close();dlg.remove();
+  app.querySelector('[data-a="more47"],.desk724 [data-a="menu"],.gear49')?.focus({preventScroll:true})
+ }
+ dlg.oncancel=e=>{
+  e.preventDefault();
+  if(JSON.stringify(cleanShort760(draft))!==JSON.stringify(short760))status.textContent="Applique tes choix ou ferme avec × pour les annuler.";
+  else close()
+ };
+ outside750(dlg);
+ dlg.onclick=e=>{
+  const btn=e.target.closest("button");if(!btn||btn.disabled)return;
+  const d=btn.dataset,list=draft.favorites;
+  if(d.tab760){mode=d.tab760;redraw();main.scrollTop=0;return}
+  if(d.fav760){
+   const id=d.fav760,i=list.indexOf(id);
+   if(i>=0)list.splice(i,1);
+   else if(list.length<4)list.push(id);
+   else{status.textContent="Retire d’abord un favori pour en ajouter un autre.";return}
+   redraw("",'[data-fav760="'+id+'"]');return
+  }
+  if(d.move760){
+   const i=list.indexOf(d.move760),j=i+Number(d.by);
+   if(i<0||j<0||j>=list.length)return;
+   [list[i],list[j]]=[list[j],list[i]];
+   redraw(title(d.move760)+" · position "+(j+1)+" sur "+list.length,'[data-fav760="'+d.move760+'"]');return
+  }
+  if("cancel760" in d){close();return}
+  if("reset760" in d){draft=cleanShort760();redraw("Appliquer effacera les favoris et les touches.");main.scrollTop=0;return}
+  if("apply760" in d){
+   const next=cleanShort760(draft);
+   try{
+    if(!next.favorites.length&&!Object.keys(next.keys).length)localStorage.removeItem(shortStore760);
+    else localStorage.setItem(shortStore760,JSON.stringify(next))
+   }catch{status.textContent="Enregistrement impossible sur cet appareil.";return}
+   short760=next;close();draw()
+  }
+ };
+ dlg.onchange=e=>{
+  const id=e.target.dataset.key760,key=e.target.value;
+  if(!target760(id))return;
+  const used=Object.keys(draft.keys).find(row=>row!==id&&draft.keys[row]===key);
+  if(used){redraw("Lettre déjà utilisée pour "+title(used)+".");return}
+  if(key)draft.keys[id]=key;else delete draft.keys[id];
+  redraw("",'[data-key760="'+id+'"]')
+ };
+ redraw();dlg.showModal()
+}
+
 function home47(){
  const {total,wins,notes,pending,markers,due}=nextItems47(),active=current(s),stale=s.live&&s.live.day<day();
  const paused=!stale&&!active&&s.live?.windows.length,allowed=canCapture();
@@ -2707,9 +2860,10 @@ function home47(){
  const badges=[[due.length,due.length>1?"groupes à revoir":"groupe à revoir"],[wins.length,wins.length===1?"réussite à revoir":"réussites à revoir"],[notes.length,notes.length===1?"note à lire":"notes à lire"],[pending.length+markers.length,"à compléter"]].filter(x=>x[0]).map(([n,t])=>n+" "+t).join(" · ");
  const lead=stale?["Archiver le "+prettyDay(s.live.day),"Séance de la veille ou antérieure","confirmFinish","file"]:primary;
  const alt=stale?after:!allowed?["Voir le plan",null,"direct47","board"]:other;
- return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
- '<div class="today47"><span>'+esc(date)+'</span><h1>'+esc(name)+'</h1>'+
+ return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("project760"),"project760",'aria-label="Projection" title="Projection"')+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
+ (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span><h1>'+esc(name)+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+'</div>'+
+ (short760.favorites.length?quickBar760()+'</div>':"")+
  '<div class="primary47">'+item(lead[3],lead[0],lead[2])+
  (active&&!stale?item("clock","Mettre en pause","pause"):item(alt[3],alt[0],alt[2],!allowed&&!stale?"Direct fermé":""))+'</div>'+
  '<div class="go47">'+b(ic("pin47")+'<span><strong>Suivi à faire</strong><small>'+esc(badges||"Préparer la prochaine séance")+'</small></span>'+(total?'<b>'+total+'</b>':"")+ic('next47'),"suite45",'class="next47"')+
@@ -2787,7 +2941,7 @@ const initPane726=(()=>{
   if(e.target.id==="find724"&&wide724.matches&&config.list.closed)toggle("list",false)
  });
  document.addEventListener("keydown",e=>{
-  if(wide724.matches&&e.altKey&&e.code==="KeyF"&&!e.ctrlKey&&!e.metaKey&&!modal&&!pending&&!note634&&!document.querySelector("dialog[open]")&&!e.target.closest("input,textarea,select,[contenteditable]")&&app.querySelector(".desk724")?.offsetWidth&&config.list.closed)toggle("list",false)
+  if(!skipKeys760(e)&&wide724.matches&&e.altKey&&e.code==="KeyF"&&!e.ctrlKey&&!e.metaKey&&!modal&&!pending&&!note634&&!document.querySelector("dialog[open]")&&!e.target.closest("input,textarea,select,[contenteditable]")&&app.querySelector(".desk724")?.offsetWidth&&config.list.closed)toggle("list",false)
  },true);
  app.addEventListener("keydown",e=>{
   if(drag&&e.key==="Escape"){e.preventDefault();e.stopPropagation();end(true);return}
@@ -3089,7 +3243,7 @@ function searchButton750(side){
   'class="find750" aria-label="Rechercher dans le carnet" title="Rechercher · '+shortcut750+' ou /" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"')
 }
 document.addEventListener("keydown",ev=>{
- if(ev.isComposing||ev.repeat||ev.defaultPrevented||ev.altKey||(ev.shiftKey&&ev.key!=="/")||document.hidden)return;
+ if(skipKeys760(ev)||ev.isComposing||ev.repeat||ev.defaultPrevented||ev.altKey||(ev.shiftKey&&ev.key!=="/")||document.hidden)return;
  const combo=ev.key.toLowerCase()==="k"&&(ev.ctrlKey!==ev.metaKey);
  if(!combo&&(ev.key!=="/"||ev.ctrlKey||ev.metaKey))return;
  if(ev.target.closest?.('input,textarea,select,[contenteditable],[role="textbox"],[role="combobox"]'))return;
@@ -3101,7 +3255,7 @@ function deskNav724(){
  const link=(k,t,a)=>b(navMark(k,t),a,here===a?'aria-current="page"':'');
  return '<nav class="desk724" aria-label="Navigation principale"><strong>'+logo48()+'Interactions</strong>'+searchButton750(true)+'<small>MON CARNET</small>'+
  link("home47","Accueil","home47")+link("observer","Observer","tab:observer")+link("codes","Élèves","students724")+link("bilan","Bilan","tab:bilan")+link("board","Groupes","tab:codes")+
- '<small>ORGANISATION</small>'+link("book","Mes notes","notes634")+link("pin47","Suivi à faire","suite45")+link("calendar51","Emploi du temps","planDate68")+
+ '<small>ORGANISATION</small>'+link("book","Mes notes","notes634")+link("pin47","Suivi à faire","suite45")+link("calendar51","Emploi du temps","planDate68")+link("project760","Projection","project760")+
  '<hr>'+link("settings","Réglages","menu")+'</nav>'
 }
 function directory724(){
@@ -3166,7 +3320,7 @@ app.addEventListener("input",e=>{
  if(e.target.matches(".size720 input")){width720=+e.target.value;railState720();queueFit611()}
 },true);
 document.addEventListener("keydown",e=>{
- if(!e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal||pending||document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(skipKeys760(e)||!e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal||pending||document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable]"))return;
  const side=app.querySelector(".panel720");if(!side?.offsetWidth&&!app.querySelector(".desk724")?.offsetWidth)return;
  const target={Digit1:"home47",Digit2:"tab:observer",Digit3:"tab:bilan",Digit4:"tab:codes"}[e.code];
  if(target){e.preventDefault();dispatch(target)}
@@ -3297,9 +3451,10 @@ function views47(){
 }
 function more47(){
  const late=navScreen64();
- return '<div class="menu47 options740">'+b(navMark("session",late?"Options du différé":"Options d’observation"),late?"lateOptions623":"settings")+
+ return '<div class="menu47 options740">'+quickBar760()+b(navMark("session",late?"Options du différé":"Options d’observation"),late?"lateOptions623":"settings")+
  (s.live?.windows.length&&!late?b(navMark("file","Gérer la séance"),"session"):"")+
  b(navMark("layers","Organiser l’écran"),"layout730")+b(navMark("settings","Réglages"),"menu")+
+ b(navMark("project760","Projection"),"project760")+
  '<h3>Suivi</h3>'+b(navMark("book","Mes notes"),"notes634")+b(navMark("win47","Réussites et critères"),"menu38")+b(navMark("pin47","Suivi à faire"),"suite45")+
  b(navMark("search","Rechercher"),"searchMenu")+'</div>'
 }
@@ -3383,10 +3538,10 @@ function openFree750(){
  const dlg=document.createElement("dialog");dlg.id="free750";
  dlg.setAttribute("aria-labelledby","title750");
  dlg.innerHTML='<header><div><h2 id="title750">Placement libre</h2><span>'+esc(base.name)+'</span></div>'+
- '<div class="ops750"><button data-undo750 aria-label="Annuler le déplacement" title="Annuler">'+ic("undo")+'</button><button data-redo750 aria-label="Rétablir" title="Rétablir">'+ic("redo")+'</button></div></header>'+
+ '<div class="ops750"><button type="button" data-island760 aria-pressed="false" aria-label="Îlot · sélection multiple" title="Sélectionner et déplacer plusieurs tables">Îlot<b data-count760 aria-hidden="true" hidden></b></button><button data-undo750 aria-label="Annuler le déplacement" title="Annuler">'+ic("undo")+'</button><button data-redo750 aria-label="Rétablir" title="Rétablir">'+ic("redo")+'</button></div></header>'+
  '<div class="workspace750"><section class="canvas750"><div class="wall750" style="order:'+(flip?2:0)+'">Tableau</div>'+
  '<div class="floor750" role="group" aria-label="Tables à déplacer"></div></section>'+
- '<aside><p class="how750">Glisse une table, ou touche-la puis touche sa destination. Touche deux tables pour les échanger.</p>'+
+ '<aside><p class="how750">Glisse une table, ou touche-la puis touche sa destination. Touche deux tables pour les échanger. Avec Îlot, déplace plusieurs tables ensemble.</p>'+
  '<div class="density750"><strong>Taille des tables</strong><div role="group" aria-label="Taille des tables">'+
  [[620,"Petite"],[760,"Moyenne"],[900,"Grande"]].map(([n,l])=>'<button data-size750="'+n+'">'+l+'</button>').join("")+'</div></div>'+
  '<div class="more750"><button data-add750>＋ Table vide</button><button data-del750 hidden>Retirer la table</button>'+
@@ -3397,8 +3552,26 @@ function openFree750(){
  '<footer><p role="status" aria-live="polite"></p><div><button data-cancel750>Annuler</button><button class="primary" data-save750>Enregistrer</button></div></footer>';
  document.body.appendChild(dlg);
  const find=q=>dlg.querySelector(q),floor=find(".floor750"),keep=find("#copy750"),name=find("#name750"),status=find("[role=status]");
+ // Sélection éphémère, indépendante de la sauvegarde et de l’historique.
+ const islandButton=find("[data-island760]"),islandCount=find("[data-count760]");
+ const help=find(".how750"),singleHelp=help.textContent;
+ const guide=document.createElement("span"),issue=document.createElement("span");
+ guide.textContent=singleHelp;issue.className="issue760";issue.setAttribute("aria-live","polite");help.replaceChildren(guide,issue);
+ let island=null;
+ function toggleIsland(){
+  if(touch)return;
+  island=island?null:new Set();picked=-1;
+  guide.textContent=island?"Touche les tables de l’îlot, puis glisse l’une d’elles. Retouche une table pour la retirer. Appuie sur Îlot pour terminer.":singleHelp;
+  warn();render();
+ }
+ islandButton.onclick=toggleIsland;
  const currentDesk=i=>floor.querySelector('[data-desk750="'+i+'"]');
- const warn=(t="",hint=false)=>{status.classList.toggle("hint750",hint);status.textContent=t};
+ const warn=(t="",hint=false,placement=false)=>{
+  // Une collision n’ajoute pas de ligne sous le plan et ne déplace pas sa surface.
+  const inside=!!island&&placement&&!!t;
+  issue.textContent=inside?t:"";guide.style.visibility=inside?"hidden":"";
+  status.classList.toggle("hint750",hint);status.textContent=inside?"":t;
+ };
  const refreshName=()=>{
   name.hidden=!keep.checked;
   find(".warning750").textContent=keep.checked?"":(canCopy?"":"Huit plans déjà créés. ")+"Tu modifies le plan actuel.";
@@ -3406,14 +3579,22 @@ function openFree750(){
  keep.onchange=refreshName;refreshName();
  function render(focus=false){
   const f=draft.free750;
+  if(island){
+   for(const i of island)if(!f.xy[i])island.delete(i);
+   if(!island.has(picked))picked=Array.from(island).at(-1)??-1;
+  }
+  islandButton.setAttribute("aria-pressed",!!island);
+  islandCount.hidden=!island;
+  islandCount.textContent=String(island?.size||0);
+  islandButton.setAttribute("aria-label",island?"Îlot · "+island.size+(island.size===1?" table sélectionnée":" tables sélectionnées"):"Îlot · sélection multiple");
   floor.innerHTML=f.xy.map((p,i)=>{
    if(!p)return "";
    const code=draft.desks[i]?byId(draft.desks[i]).name:"Vide";
-   return '<button data-desk750="'+i+'" style="'+xy750(f,p,flip)+'" aria-label="'+esc(code)+' · déplacer" aria-pressed="'+(i===picked)+'"'+(!draft.desks[i]?' class="empty750"':'')+'>'+esc(code)+'</button>';
+   return '<button data-desk750="'+i+'" style="'+xy750(f,p,flip)+'" aria-label="'+esc(code)+(island?' · sélectionner':' · déplacer')+'" aria-pressed="'+(island?island.has(i):i===picked)+'"'+(!draft.desks[i]?' class="empty750"':'')+'>'+esc(code)+'</button>';
   }).join("");
   for(const el of dlg.querySelectorAll("[data-size750]"))el.setAttribute("aria-pressed",+el.dataset.size750===f.size);
   find("[data-undo750]").disabled=!undo.length;find("[data-redo750]").disabled=!redo.length;
-  find("[data-del750]").hidden=draft.desks[picked]!==0;
+  find("[data-del750]").hidden=!!island||draft.desks[picked]!==0;
   measure();if(focus)currentDesk(picked)?.focus({preventScroll:true});
  }
  function measure(){
@@ -3430,13 +3611,19 @@ function openFree750(){
    if(!validFree750(n))throw Error("Tables trop proches. Écarte-les ou réduis leur taille.");
    if(JSON.stringify(n)!==JSON.stringify(draft)){undo.push(draft);if(undo.length>75)undo.shift();redo.length=0;draft=n}
    warn();picked=selected;render(focus);
-  }catch(err){warn(err.message);render(focus)}
+  }catch(err){warn(err.message,false,true);render(focus)}
  }
  function back(from,to){
   if(touch||!from.length)return;
   to.push(draft);draft=from.pop();picked=-1;warn();render();
  }
  function tap(i,focus=false){
+  if(island){
+   if(island.has(i))island.delete(i);else island.add(i);
+   picked=i;warn();render();
+   if(focus)currentDesk(i)?.focus({preventScroll:true});
+   return;
+  }
   if(picked<0||picked===i){picked=picked===i?-1:i;render(focus);warn(picked<0?"":"Touche un espace libre ou une autre table.",true);return}
   const j=picked;
   change(n=>{const a=n.free750.xy;[a[i],a[j]]=[a[j],a[i]]});
@@ -3450,7 +3637,20 @@ function openFree750(){
   const y=(e.clientY-r.top-gesture.dy)/Math.max(1,r.height-el.offsetHeight);
   return clamp(6000*(flip?1-x:x),(f.rows-1)*1000*(flip?1-y:y));
  }
- function move(i,pt,focus=false){change(n=>n.free750.xy[i]=pt,focus?i:-1,focus)}
+ // Un seul vecteur borné par les extrêmes du groupe : aucune table ne se déforme au bord.
+ function shift760(i,pt){
+  const f=draft.free750,ids=island?[...island]:[i],origin=f.xy[i];
+  const xs=ids.map(j=>f.xy[j][0]),ys=ids.map(j=>f.xy[j][1]);
+  const dx=Math.max(-Math.min(...xs),Math.min(6000-Math.max(...xs),pt[0]-origin[0]));
+  const dy=Math.max(-Math.min(...ys),Math.min((f.rows-1)*1000-Math.max(...ys),pt[1]-origin[1]));
+  return new Map(ids.map((j,m)=>[j,[xs[m]+dx,ys[m]+dy]]));
+ }
+ function move(i,pt,focus=false){
+  if(island&&!island.has(i)){warn("Sélectionne la table avant de la déplacer.",true,true);return}
+  const moved=shift760(i,pt);
+  // change valide la disposition entière et n’ajoute qu’une entrée à Annuler.
+  change(n=>{for(const [j,p] of moved)n.free750.xy[j]=p},focus||island?i:-1,focus);
+ }
  floor.onpointerdown=e=>{
   if(touch||!e.isPrimary||e.button!==0)return;
   const el=e.target.closest("[data-desk750]"),i=el?+el.dataset.desk750:picked;
@@ -3463,11 +3663,16 @@ function openFree750(){
  floor.onpointermove=e=>{
   if(touch?.id!==e.pointerId||!touch.el||!touch.moved&&!far(e))return;
   touch.moved=true;
-  const pt=at(e,touch),el=touch.el;
-  el.style.cssText=xy750(draft.free750,pt,flip);
-  el.classList.add("moving750");
-  const f=draft.free750;
-  el.classList.toggle("invalid750",f.xy.some((p,i)=>p&&i!==touch.i&&Math.abs(pt[0]-p[0])<f.size&&Math.abs(pt[1]-p[1])<f.size));
+  if(island&&!island.has(touch.i))return;
+  const f=draft.free750,moved=shift760(touch.i,at(e,touch));
+  const other=f.xy.filter((p,i)=>p&&!moved.has(i));
+  const invalid=[...moved.values()].some(pt=>other.some(p=>Math.abs(pt[0]-p[0])<f.size&&Math.abs(pt[1]-p[1])<f.size));
+  for(const [j,p] of moved){
+   const el=currentDesk(j);
+   el.style.cssText=xy750(f,p,flip);
+   el.classList.add("moving750");
+   el.classList.toggle("invalid750",invalid);
+  }
  };
  floor.onpointerup=e=>{
   if(touch?.id!==e.pointerId)return;
@@ -3475,7 +3680,7 @@ function openFree750(){
   if(g.el&&!drag)tap(g.i);
   else if(g.el||!drag)move(g.i,at(e,g));
  };
- function interrupt(){if(touch){touch=null;render();warn("Geste interrompu. La table reste en place.")}}
+ function interrupt(){if(touch){touch=null;render();warn("Geste interrompu. Aucun déplacement.",false,true)}}
  floor.onpointercancel=floor.onlostpointercapture=e=>{if(touch?.id===e.pointerId)interrupt()};
  floor.onclick=e=>{const t=e.target.closest("[data-desk750]");if(t&&e.detail===0&&!e.pointerType&&!e.sourceCapabilities?.firesTouchEvents)tap(+t.dataset.desk750,true)};
  floor.onkeydown=e=>{
@@ -3502,7 +3707,7 @@ function openFree750(){
  dlg.addEventListener("pointermove",e=>{if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)origin=null},true);
  dlg.addEventListener("pointercancel",()=>origin=null);
  dlg.addEventListener("click",e=>{if(origin&&outside(e))dismiss();origin=null});
- dlg.oncancel=e=>{e.preventDefault();dismiss()};
+ dlg.oncancel=e=>{e.preventDefault();if(touch)interrupt();else if(island)toggleIsland();else dismiss()};
  find("[data-cancel750]").onclick=close;
  function save(rows){
   if(touch)return;
@@ -5131,7 +5336,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.5.1</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.5.1</summary><p>Avant de démarrer ou en pause, ouvre Plan puis Placement libre pour déplacer les tables. La première fois, tu peux conserver le plan de départ en enregistrant une copie.</p><p>La loupe ouvre la recherche. Au clavier, utilise ⌘ K sur Mac, Ctrl K ou la touche /. Touche le fond pour fermer une fenêtre ou tire les réglages vers le bas.</p><p>Dans le Bilan, la fiche par élève regroupe les matières et les réussites. Les commandes de lecture apparaissent quand le contenu dépasse l’écran.</p><p>Dans Réglages, retrouve la visite guidée et partage le lien de l’application ou son QR code. Le carnet reste sur cet appareil.</p><p>Les boutons de saisie restent en place lors des annulations. La taille de Note est harmonisée sur ordinateur.</p></details></div>'
+ h='<div class="stack"><strong>Version installée · 7.6.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.6.0</summary><p>Dans Plan → Placement libre, touche Îlot puis les tables à réunir. Glisse une des tables choisies pour déplacer tout le groupe. Une seule annulation suffit.</p><p>Ouvre Projection avant de partager ton écran. Choisis ensuite le plan sans codes ou le minuteur. Le rideau masque les deux. Arrête la recopie avant de revenir au carnet.</p><p>Dans Réglages → Raccourcis, choisis jusqu’à quatre favoris et attribue des raccourcis clavier sur cet appareil.</p></details></div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -5143,7 +5348,7 @@ function sheets(){
     (writeAlerts626.length?entry731("file","Écritures à vérifier","writes626"):"")+
     '<div class="status731"><span id="copy721" role="status"></span><span data-ready7>Hors ligne non confirmé</span><span class="offline731">Prêt hors ligne</span></div>'+
     '<div class="main731">'+
-    section731("Application",entry731("layers","Organiser l’écran","layout730")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
+    section731("Application",entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
     section731(trial?"Essai fictif":esc(bookName()),
      (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Sauvegarder et exporter","tab:fichiers"))+
      entry731("board","Catalogue des plans","catalog731")+
@@ -5398,6 +5603,9 @@ function sheets(){
  }else if(modal.type==="removeP693"){
   title="Supprimer ce code du carnet ?";
   h='<p>Cette action retire l’élève de la liste et de ses groupes actuels. Pour seulement changer sa place, annule et glisse sa table.</p>'+b("Supprimer le code","removeP:"+modal.d,'class="danger"');
+ }else if(modal.type==="pauseProjection760"){
+  title="Mettre le Direct en pause ?";
+  h='<p>La saisie sera suspendue pendant la projection. Attends que le carnet soit masqué pour partager ton écran.</p>'+b("Mettre en pause et projeter","pauseProject760",'class="primary"');
  }else if(modal.type==="pauseOrganize692"){
   title="Mettre l’observation en pause ?";
   h='<p>La saisie doit être en pause pour déplacer les tables. Les relevés et les présences déjà saisis restent en place.</p>'+b("Mettre en pause et réorganiser","pauseOrganizeApply692",'class="primary"');
@@ -5458,6 +5666,8 @@ function sheets(){
  return '<div class="veil" data-dismiss-backdrop><section class="sheet'+(after62?' recall-sheet62':"")+(modal.type==="schoolTrial"?" sheet-trial625":"")+(scroll629?" sheet-scroll629":"")+(import637?" sheet637":"")+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="row spread sheet-head"><div class="sheet-heading62">'+(after62?recallBadge62():"")+'<h2 tabindex="-1" class="bf '+(modal.type==="profile"||modal.type==="quickRecall"?"profile-gesture-title":"")+'">'+esc(title)+'</h2>'+(after62?'<small class="recall-book631">Carnet : '+esc(trial?'Essai fictif':bookName())+'</small>':"")+'</div>' +b("Fermer","close")+'</div>'+h+(["profile","reportViews","suite45","labRead48"].includes(modal.type)?b(modal.type==="profile"?"Fermer la fiche":"Fermer","close",'class="close720"'):"")+'</section></div>';
 }
 const searchActions=[
+ ["project760","Projection",{action:"project760"},"afficher tableau écran vidéoprojecteur classe minuteur masquer carnet confidentiel"],
+ ["short760","Raccourcis",{action:"short760"},"accès rapide favoris raccourcis clavier commandes touches préférées alt option"],
  ["share750","Partager l’appli",{action:"share750"},"collègues QR code scanner inviter copier lien public Interactions"],
  ["layout730","Organiser l’écran",{action:"layout730"},"personnaliser déplacer plan ordre modules accueil bandeau boutons"],
  ["catalog731","Catalogue des plans",{action:"catalog731"},"modèles favori dessiner plan libre vierge"],
@@ -6733,7 +6943,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.5.1 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.6.0 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -6870,7 +7080,26 @@ function openOverlapDay67(){
  const d=scope==="seance"&&!archiveSession?(s.live?.day||day()):selectedDay;
  request("day",{d});
 }
+// Le projecteur reçoit seulement des coordonnées, dans l’ordre spatial.
+// Une table libre et une place attribuée sont strictement identiques.
+window.projection760.connect(()=>{
+ const o=navState64(),f=o.free750||seed750(o);
+ return {rows:f.rows,size:f.size,flip:!!o.boardBelow,xy:f.xy.filter(Boolean).map(([x,y])=>[x,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])}
+},()=>{draw();refit723()});
 function command(action){
+ if(document.documentElement.hasAttribute("data-project760"))return;
+ if(action==="project760"||action==="pauseProject760"&&modal?.type==="pauseProjection760"){
+  if(note634||document.querySelector("dialog[open]"))return;
+  if(current(s)){
+   if(action==="project760"){modal={type:"pauseProjection760"};draw();return}
+   mutate(n=>{if(current(n))split(n,Date.now())},false);
+   if(current(s)){draw();return}
+  }
+  if(!window.projection760.open()){msg("","Projection indisponible. Autorise le stockage de cet onglet.");draw();return}
+  modal=null;draw();return
+ }
+ if(action==="short760"){modal=null;draw();editShort760();return}
+ if(action.startsWith("go760:")){useShort760(action.slice(6));return}
  if(action==="free750"){modal=null;edit=attendance=false;draw();openFree750();return}
  if(modal&&["gap637","noGap637","seat637","shuffle45","fill637","seat48","batchMode611","batchAmount611","batchPick611","activitySuggestion"].includes(action.split(":")[0]))edited750.add(modal);
  if(action==="layout730"){modal=null;draw();layoutEditor730();return}

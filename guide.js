@@ -1,4 +1,4 @@
-// Interactions 7.5.0
+// Interactions 7.6.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -42,7 +42,7 @@ function outside750(dlg,panel=()=>dlg){
  const reduced750=matchMedia('(prefers-reduced-motion: reduce)');
  let busy750=false,played750=false;
  function intro750(){
-  if(played750||document.hidden)return;
+  if(document.documentElement.hasAttribute("data-project760")||played750||document.hidden)return;
   played750=true;
   if(seen('noIntro')||reduced750.matches||!el('#fatal7').hidden)return;
   const badge=el('#intro7').content.firstElementChild.cloneNode(true);
@@ -62,7 +62,7 @@ function outside750(dlg,panel=()=>dlg){
 
  const steps=[
   ['Ma classe','Retrouve ta classe','Colle les codes ou importe une sauvegarde JSON. Pour découvrir les outils sans toucher à ton carnet, explore l’année fictive.'],
-  ['Plan de classe','Place les tables','Dans Observer, ouvre Plan puis Placement libre avant de démarrer ou en pause. Glisse les tables et enregistre une copie.'],
+  ['Plan de classe','Place les tables','Avant de démarrer ou en pause, ouvre Plan puis Placement libre. Pour déplacer plusieurs tables, touche Îlot, sélectionne-les et glisse l’une d’elles.'],
   ['En direct','Un geste par observation','Choisis Parole, Aide, Rappel ou Réussite, puis touche une place. Balaye les boutons pour passer au type suivant.'],
   ['Après la séance','Complète à ton rythme','En différé, choisis un élève ou un groupe. Tu peux aussi écrire une note et la rattacher plus tard.'],
   ['Bilan','Relis la séance','Choisis la période à consulter. Pour garder une copie du journal, ouvre Réglages puis Sauvegarder et exporter.']
@@ -129,13 +129,14 @@ function outside750(dlg,panel=()=>dlg){
  outside750(dlg);
  el('#skip7').onclick=()=>dlg.close();
  dlg.onclose=()=>{mark('welcome');schedule()};
- function visit(){hide();sync750();if(!dlg.open){dlg.showModal();go(0,false);mark('welcome')}}
+ function visit(){if(document.documentElement.hasAttribute("data-project760"))return;hide();sync750();if(!dlg.open){dlg.showModal();go(0,false);mark('welcome')}}
  const tip=document.createElement('aside');tip.id='hint7';tip.hidden=true;tip.setAttribute('role','region');tip.setAttribute('aria-label','Conseil');
  tip.innerHTML='<div aria-live="polite"><strong></strong><p></p></div><footer><button>Arrêter les astuces</button><button>Compris</button></footer>';document.body.append(tip);
  function hide(){tip.hidden=true;point=null}
  tip.querySelector('button').onclick=()=>{mark('stop');hide()};
  tip.querySelector('button:last-child').onclick=hide;
  function scan(){
+  if(document.documentElement.hasAttribute("data-project760"))return hide();
   if(dlg.open||document.hidden||!el('#fatal7').hidden||el('dialog[open]')||el('#welcome644'))return hide();
   if(!seen('welcome')){if(!busy750&&!el('.veil,input:focus,textarea:focus,#preview7:not([hidden])'))visit();return}
   if(seen('stop')||point||el('input:focus,textarea:focus,[contenteditable]:focus,#welcome7 details[open],#preview7:not([hidden])'))return;

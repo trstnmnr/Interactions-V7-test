@@ -1,5 +1,7 @@
 'use strict';
 (async()=>{
+// Interactions 7.6.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
 let db,version=0,files=new Map(),dirty=new Set(),temp='',pendingWrite=false,again=false,failed=false,doneJob=null,store,trial,catalog,route;
