@@ -270,7 +270,7 @@ function positionUndo48(){
  const top=tab==="observer"&&!list;
  const homeTitle=q.home&&app.querySelector(".today47")?.getBoundingClientRect();
  const y=window.visualViewport?.offsetTop||0;
- t.style.top=top?(y+Math.max(BOOT.native?74:8,parseInt(getComputedStyle(app).paddingTop)||0,homeTitle&&homeTitle.bottom<vh-58?Math.round(homeTitle.top+(homeTitle.height-54)/2)-y:0))+"px":"auto";
+ t.style.top=top?(y+Math.max(8,parseInt(getComputedStyle(app).paddingTop)||0,homeTitle&&homeTitle.bottom<vh-58?Math.round(homeTitle.top+(homeTitle.height-54)/2)-y:0))+"px":"auto";
  t.style.bottom=top?"auto":"max(env(safe-area-inset-bottom), "+Math.max(10,innerHeight-y-vh+8,list?innerHeight-list.getBoundingClientRect().top+14:0)+"px)";
 }
 function showUndo48(q=undoTicket48){
@@ -676,7 +676,7 @@ function panel38(page="menu",entry=null,event=null){
  function resize640(){
  const h=vp640?.height||innerHeight;
  if(page==="form"&&!dlg.classList.contains('big640'))grow636(query("#memo640"));
- const top48=BOOT.native?76:12;
+ const top48=12;
  dlg.style.setProperty('--high640',Math.max(60,h-top48-8)+'px');
  dlg.style.setProperty('--top640',((vp640?.offsetTop||0)+Math.max(top48,(h-dlg.offsetHeight)/2))+'px');
  }
@@ -1280,7 +1280,7 @@ function position636(){
   veil.style.setProperty("--top641",(vp?.offsetTop||0)+"px");veil.style.setProperty("--height641",h+"px");
   const side=!!BOOT.native&&h<220&&(vp?.width||innerWidth)>510;
   veil.classList.toggle("side644",side);
-  veil.style.setProperty("--reserve644",BOOT.native&&!side?"64px":"4px");
+  veil.style.setProperty("--reserve644",side?"4px":"8px");
   sheet641.classList.toggle("short641",h-(side?0:64)<225)
  }
  for(const el of document.querySelectorAll(".pad636.wide636")){
@@ -3988,7 +3988,7 @@ function sheets(){
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.1 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -4621,7 +4621,7 @@ function fitObserver611(){
   }
   // Résoudre d’abord la largeur réelle de chaque place, puis répartir les pixels libres.
   const seatWidth=view.querySelector(".seat-card")?.offsetWidth||44;
-  const maxSeat=plan?Math.min(80,Math.max(39,Math.round(seatWidth*1.07))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
+  const maxSeat=plan?Math.min(80,Math.max(39,Math.round(seatWidth*1.26))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
   let gap=budget<fixed+rows*41+gapLines*4?2:Math.min(10,Math.max(4,Math.round(budget/rows*.10)));
   const minSeat=34;
   let target=Math.max(minSeat,Math.min(maxSeat,Math.floor((budget-fixed-gapLines*gap-1)/rows)));
@@ -5346,7 +5346,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.1 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
