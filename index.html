@@ -11,11 +11,30 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./interface.css">
 <script defer src="./offline.js"></script><script defer src="./engine.js"></script><script defer src="./local.js"></script>
-<script defer src="./guide.js"></script></head><body>
+<script defer src="./guide.js"></script><style>
+#welcome644{background:radial-gradient(ellipse at 50% 46%,#173b43,#10212c 65%);overflow:hidden}
+#welcome644 .orbit7>svg{animation:greet7 2.45s ease both;animation-delay:.45s}
+#welcome644 .orbit7>svg:nth-child(3){animation-delay:.65s}
+#welcome644 .orbit7>svg:nth-child(4){animation-delay:.85s}
+#welcome644 .orbit7>svg:nth-child(5){animation-delay:1.05s}
+#welcome644 .brand-mark623 svg>:is(path:first-child,g){animation:meet7 2.5s .44s ease-in-out}
+#welcome644 .brand-mark623 svg>path+path{animation:reply7 2.25s 1.1s ease-in-out}
+#welcome644 .brand-mark623 circle{animation:voice7 .68s 2s ease-in-out both;transform-box:fill-box;transform-origin:center}
+#welcome644 .brand-mark623 circle:nth-child(2){animation-delay:2.24s}
+#welcome644 .brand-mark623 circle:nth-child(3){animation-delay:2.48s}
+@keyframes voice7{0%{opacity:.22}50%{fill:#fff0b3;transform:scale(1.38)}100%{opacity:1}}
+#welcome644 .light7{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);margin:calc(var(--size) / -2);border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor;pointer-events:none;animation:light7 2.7s var(--lag) ease-in-out both}
+@keyframes light7{
+0%{opacity:0;transform:rotate(var(--a)) translateY(-39vmin) scale(.25)}
+24%{opacity:1;transform:rotate(calc(var(--a) + 10deg)) translateY(var(--r))}
+55%{opacity:.65;transform:rotate(calc(var(--a) + 27deg)) translateY(-112px) scale(.8)}
+100%{opacity:0;transform:rotate(calc(var(--a) + 65deg)) translateY(-45px) scale(.35)}}
+</style>
+</head><body>
 <template id="intro7"><div id="welcome644" aria-hidden="true"><div class="orbit7"><span class="brand-mark623" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><path d="M37 9H19A12 12 0 0 0 7 21v5a12 12 0 0 0 9 12v8l11-8h10a12 12 0 0 0 12-12v-5A12 12 0 0 0 37 9Z" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round"/><path d="M53 30a10 10 0 0 1 4 8v3a10 10 0 0 1-7 10v7l-10-7h-5a10 10 0 0 1-10-8" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><g class="ix-mark-detail625" fill="currentColor"><circle cx="18" cy="23.5" r="2.7"/><circle cx="28" cy="23.5" r="2.7"/><circle cx="38" cy="23.5" r="2.7"/></g></svg></span><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-6 4v-4h-1a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z"/><g stroke="none" fill="currentColor"><circle class="talk47" cx="11" cy="16" r="1.5"/><circle class="talk47" cx="16" cy="16" r="1.5"/><circle class="talk47" cx="21" cy="16" r="1.5"/></g></svg><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><g class="lift47"><path stroke-width="2.7" d="M16 5v10M11 10h10"/></g><path d="M5 19h5l4 2h5a2 2 0 0 0-2-3h-2l-5-2-5 1M5 23l10 3 11-7q1-3-2-2l-4 2"/></svg><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><g class="chime47"><path d="M8 21h16l-2-3v-4a6 6 0 0 0-12 0v4zM16 6v2m-2 16q2 3 4 0"/><path stroke-width="1.6" d="M6 13q0-4 3-6m14 0q3 2 3 6" stroke="var(--gleam47)"/></g></svg><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path class="star47" stroke="var(--gleam47)" fill="var(--gleam47)" d="m16 5 3.2 6.7 7.3 1-5.3 5.2 1.3 7.4-6.5-3.6-6.5 3.6 1.3-7.4-5.3-5.2 7.3-1Z"/></svg></div><strong>Interactions</strong></div></template>
 <div id="fatal7" role="alert" hidden></div>
 <main id="welcome7">
-<section><header><img src="./apple-touch-icon.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.1.4</small></header>
+<section><header><img src="./apple-touch-icon.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.1.5</small></header>
 <div id="choices7" hidden>
 <h1>Reprendre ma classe</h1>
 <p>Choisis ta sauvegarde Interactions ou ta liste de codes. Tu pourras vérifier la classe avant de l’ouvrir.</p>

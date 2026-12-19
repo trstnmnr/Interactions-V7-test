@@ -15,8 +15,16 @@
  box.onclick=()=>leave(true);
  box.onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();leave(true)}};
  window.readyIntro7=()=>{try{localStorage.setItem(key,day)}catch{}};
+ const orbit=box.querySelector('.orbit7');
+ for(let i=0;i<23;i++){
+  const dot=document.createElement('span');
+  dot.className='light7';
+  dot.setAttribute('aria-hidden','true');
+  dot.style.cssText='--a:'+i*360/23+'deg;--size:'+(3+i%3)+'px;--r:-'+(118+i*13%27)+'px;--lag:'+(i%5*175+i%3*35)+'ms;color:'+(i%3?'#98e6dc':'#ffe19a');
+  orbit.append(dot);
+ }
  document.body.append(box);
- setTimeout(()=>leave(),1730);
+ setTimeout(()=>leave(),3660);
  }catch{}
 })();
 (async()=>{
