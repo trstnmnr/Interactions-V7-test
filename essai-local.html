@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Interactions · Essai de liaison</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:680px;padding:24px 16px 70px;background:#edf4f3;color:#132f35;font:16px/1.5 system-ui}header{font-weight:700;color:#11605e;display:flex;justify-content:space-between;align-items:center}h1{font-size:clamp(24px,5vw,36px);line-height:1.15;letter-spacing:-.04em}section{background:white;border:1px solid #c9dedb;padding:18px;border-radius:16px;margin:16px 0}h2{font-size:19px;margin:0 0 8px}p{margin:8px 0 14px}small{font-size:14px}button,textarea{font:inherit;border:1px solid #a4c7c4;padding:11px 14px;border-radius:10px;color:inherit;background:#f1f8f6;margin:4px 0;cursor:pointer}button{font-weight:600}button:first-of-type,#sync{background:#105e60;color:white}button:disabled{opacity:.5}textarea{width:100%;height:72px;resize:vertical;font:16px monospace;cursor:text}#status{border-left:4px solid #26796f;padding:6px 12px;font-weight:600}#choice{background:#fff1d2;padding:14px;border-radius:10px}summary{cursor:pointer}strong{color:#145c58}button:hover{filter:brightness(.93)}#reset{font-size:13px;background:transparent;color:#145c58;padding:6px 10px}
+</style>
+<header>Interactions · Laboratoire<button id="reset">Recommencer</button></header>
+<h1>Relier le Mac et l’iPhone</h1>
+<p>Essai sur le même réseau, avec des exemples fictifs uniquement. Aucun accès aux carnets. Fermer cette page efface l’essai.</p>
+<div id="status" role="status">Ouvre cette page sur les deux appareils et garde-les éveillés.</div>
+<section id="roles"><h2>Sur quel appareil es-tu ?</h2>
+<button id="mac">Sur le Mac</button> <button id="phone">Sur l’iPhone</button>
+<p>Commence sur le Mac. Copie son invitation sur l’iPhone, puis rapporte la réponse sur le Mac. Utilise le presse-papiers universel Apple si disponible.</p>
+<small>Ces codes temporaires contiennent des informations réseau. Échange-les uniquement entre tes deux appareils. Ne colle aucune sauvegarde.</small></section>
+<section hidden id="pair">
+<div id="out" hidden><h2 id="outTitle"></h2><textarea id="code" readonly aria-label="Code à copier" spellcheck="false"></textarea><button id="copy">Copier le code</button></div>
+<div id="incoming" hidden><h2 id="inTitle"></h2><textarea maxlength="16000" id="input" placeholder="Colle le code ici" aria-label="Code reçu" autocomplete="off" spellcheck="false"></textarea><button id="accept">Valider le code</button></div>
+</section>
+<section id="demo" hidden>
+<h2 id="device"></h2><p>Ajoute un relevé fictif sur chaque appareil, puis appuie sur « Synchroniser » sur un seul des deux.</p>
+<button id="add">+ 1 relevé fictif</button>
+<p id="counts"></p><h2>Note fictive commune</h2>
+<p id="note"></p>
+<button id="edit">Modifier la note ici</button>
+<p><small>Pour créer un conflit, modifie la note sur les deux écrans avant de synchroniser.</small></p>
+<div hidden id="choice"><strong>Deux versions conservées</strong><p id="versions"></p><button id="keepMac">Choisir Mac</button> <button id="keepPhone">Choisir iPhone</button></div>
+<button id="sync">Synchroniser</button>
+</section>
+<details><summary>Si la liaison ne se fait pas</summary>
+<p>Vérifie que le Mac est connecté au réseau partagé de l’iPhone ou que les deux appareils utilisent le même Wi-Fi. Si une demande d’accès au réseau local apparaît, vérifie son origine avant de décider. Garde les deux pages ouvertes. Si la connexion échoue, recommence les deux côtés avec de nouveaux codes. Un réseau isolé ou un navigateur qui masque les adresses locales peut empêcher ce test.</p>
+<p>Le site fournit cette page. La liaison utilise WebRTC sans serveur de découverte ni de relais configuré. L’association est temporaire. Ce test ne valide ni la conservation des données ni une association permanente.</p></details>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),statusText=t=>$('status').textContent=t;
+let pc,channel,role,timeout;
+const labels=['Lire à deux','Relire la phrase','Repérer le verbe'],states=['Mac','iPhone'];
+let counts=[0,0],note=0,base=0,conflict=null,busy=false;
+$('reset').onclick=()=>location.reload();
+function fail(){clearTimeout(timeout);$('demo').hidden=true;$('pair').hidden=true;statusText('Liaison interrompue ou impossible. Recommence sur les deux appareils.');pc?.close()}
+function render(){
+ $('counts').textContent='Mac · '+counts[0]+'     /     iPhone · '+counts[1];
+ $('note').textContent=labels[note]+(base!==note?' · modifiée ici':'');
+ $('choice').hidden=!conflict;
+ if(conflict)$('versions').textContent='Mac — '+labels[conflict[0]]+' / iPhone — '+labels[conflict[1]];
+ for(const k of ['sync','edit','add'])$(k).disabled=busy||!!conflict;
+}
+function send(data){if(channel.readyState!=='open')return fail();channel.send(JSON.stringify(data))}
+function sync(){
+ busy=true;render();statusText('Échange en cours…');
+ send({type:'request',count:counts[role],note,base})
+}
+function commit(n){
+ note=base=n;conflict=null;busy=false;render();statusText('Synchronisé · les deux appareils ont confirmé l’échange.')
+}
+function bind(dc){
+ channel=dc;dc.onerror=dc.onclose=fail;
+ dc.onopen=()=>{clearTimeout(timeout);$('pair').hidden=true;$('demo').hidden=false;$('device').textContent='Essai sur '+states[role];statusText('Liaison directe établie.');render()};
+ dc.onmessage=({data})=>{
+ try{
+ if(typeof data!=='string'||data.length>256)throw Error();
+ const m=JSON.parse(data);
+ if(![0,1,2].includes(m.note))throw Error();
+ if(m.type==='request'||m.type==='reply'){
+ if(!Number.isSafeInteger(m.count)||m.count<counts[1-role]||m.count>100000||m.base!==base)throw Error();
+ if(m.type==='request'&&busy&&role===0)return;
+ counts[1-role]=m.count;busy=true;
+ if(m.type==='request')send({type:'reply',count:counts[role],note,base});
+ if(m.note!==note&&m.note!==base&&note!==base){
+ conflict=role?[m.note,note]:[note,m.note];render();statusText('Choix nécessaire sur le Mac. Les deux versions sont affichées.');
+ $('keepMac').hidden=$('keepPhone').hidden=role===1;
+ }else if(m.type==='reply')send({type:'agree',note:note===base?m.note:note});
+ render()
+ }else if(m.type==='agree'&&busy){send({type:'ack',note:m.note});commit(m.note)}
+ else if(m.type==='ack'&&busy)commit(m.note);
+ else throw Error()
+ }catch{fail()}
+ }
+}
+$('keepMac').onclick=()=>resolve(0);$('keepPhone').onclick=()=>resolve(1);
+function resolve(index){if(role||!conflict)return;send({type:'agree',note:conflict[index]});$('keepMac').hidden=$('keepPhone').hidden=true}
+$('add').onclick=()=>{counts[role]++;render();statusText('Relevé ajouté ici. Synchronise pour le transmettre.')};
+$('edit').onclick=()=>{note=(base+role+1)%3;render();statusText('Note modifiée sur cet appareil.')};
+$('sync').onclick=sync;
+async function generate(){
+ statusText('Préparation du code…');
+ await pc.setLocalDescription(role?await pc.createAnswer():await pc.createOffer());
+ await new Promise(ok=>{const check=()=>{if(pc.iceGatheringState==='complete')ok()};pc.onicegatheringstatechange=check;check();setTimeout(ok,4500)});
+ const sdp=pc.localDescription.sdp;
+ if(!sdp.includes('a=candidate:'))return fail();
+ $('code').value='IX1-'+btoa(sdp);
+ $('outTitle').textContent=role?'2 · Copie la réponse vers le Mac':'1 · Copie cette invitation vers l’iPhone';
+ $('out').hidden=false;statusText(role?'Valide la réponse sur le Mac.':'Sur l’iPhone, choisis « Sur l’iPhone » puis colle cette invitation.');
+}
+async function start(r){
+ role=r;$('roles').hidden=true;$('pair').hidden=false;
+ try{
+ pc=new RTCPeerConnection({iceServers:[]});
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')fail()};
+ if(role){pc.ondatachannel=e=>bind(e.channel);statusText('Attends le code du Mac.')}
+ else{bind(pc.createDataChannel('essai'));await generate()}
+ $('inTitle').textContent=role?'1 · Invitation reçue du Mac':'2 · Réponse reçue de l’iPhone';
+ $('incoming').hidden=false
+ }catch{fail()}
+}
+$('mac').onclick=()=>start(0);$('phone').onclick=()=>start(1);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copy').textContent='Code copié'}catch{$('code').select();statusText('Copie la sélection manuellement.')}};
+$('accept').onclick=async()=>{
+ const raw=$('input').value.trim();
+ if(!/^IX1-[a-zA-Z0-9+/]+=*$/.test(raw))return statusText('Code incorrect. Copie le code complet qui commence par IX1-.');
+ try{
+ const sdp=atob(raw.slice(4));
+ if(!sdp.includes('m=application')||/m=(audio|video)/.test(sdp))throw Error();
+ $('incoming').hidden=true;
+ await pc.setRemoteDescription({type:role?'offer':'answer',sdp});
+ if(role)await generate();
+ else if(channel.readyState!=='open'){statusText('Connexion directe en cours…');timeout=setTimeout(fail,25000)}
+ }catch{fail()}
+};
+addEventListener('pagehide',()=>pc?.close())
+</script></html>
