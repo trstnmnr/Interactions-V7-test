@@ -2348,7 +2348,7 @@ Object.assign(iconPaths,{
  next47:'<path d="m9 6 6 6-6 6"/>',
  add47:'<path d="M12 5v14M5 12h14"/>'
 });
-function logo48(){return '<span class="brand-mark623" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="back76" d="M23 21H52Q60 21 60 30V41Q60 46 56 48Q54 49 55 51L56 54Q56 57 54 55L50 51Q48 49 45 49H23Q14 49 14 41V30Q14 21 23 21Z" fill="#4189ff" stroke="#102938" stroke-width="2"/><path class="front76" d="M13 10H40Q49 10 49 19V30Q49 39 40 39H17Q14 39 12 41L8 45Q6 46 7 43L8 39Q8.4 38 7 37Q4 35 4 30V19Q4 10 13 10Z" fill="#22f1c8" fill-opacity="1" stroke="#102938" stroke-width="2.6"/><g class="ix-mark-detail625" fill="#072336"><circle cx="15" cy="24" r="3.85"/><circle cx="26.5" cy="24" r="3.85"/><circle cx="38" cy="24" r="3.85"/></g><path class="spark78" fill="#fff5c3" d="M47 31Q47.8 37.2 54 38Q47.8 38.8 47 45Q46.2 38.8 40 38Q46.2 37.2 47 31Z"/></svg></span>'}
+function logo48(){return '<span class="brand-mark623 ix720" aria-hidden="true"><i></i><i></i><i></i></span>'}
 // Le carnet garde la composition. Les vues de préparation ne posent aucun relevé.
 const panes48=new Map();
 let draft48=null,loadedAim48=null;
@@ -2596,9 +2596,39 @@ function home47(){
  (active&&!stale?item("clock","Mettre en pause","pause"):item(alt[3],alt[0],alt[2],!allowed&&!stale?"Direct fermé":""))+'</div>'+
  '<div class="go47">'+b(ic("pin47")+'<span><strong>La suite</strong><small>'+esc(badges||"Préparer la prochaine séance")+'</small></span>'+(total?'<b>'+total+'</b>':"")+ic('next47'),"suite45",'class="next47"')+
  (trial&&BOOT.native&&!s.annual48?item("bilan","Année fictive","trialRequest","5 périodes"):"")+(availableLab48()?item("flask","Labo de l’année","lab48","5 périodes"):"")+item("bilan","Bilan","tab:bilan")+item("codes","Élèves et groupes","tab:codes",count+" élèves")+'</div>'+
- '<div class="pen47">'+b(ic("book")+" Mes notes","notes634")+b(ic("pencil")+" Ajouter une note","noteQuick634")+'</div></section>'
+ '<div class="pen47">'+b(ic("book")+" Mes notes","notes634")+b(ic("pencil")+" Ajouter une note","noteQuick634")+'</div><details class="fic719" open><summary>Fiches élèves</summary><div>'+s.codes.map(c=>b(esc(c.name),"profile:"+c.id)).join("")+'</div></details></section>' 
 }
 // Le premier emplacement ne se dédouble que dans Observer. Les deux autres restent cliquables.
+
+let rail720=true, width720=218;
+function panel720(){
+ const link=(a,label)=>b(label,a);
+ return '<aside class="panel720" aria-label="Accès rapides"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Interactions</strong>'+
+ link("home47","Accueil")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Groupes")+link("noteQuick634","Ajouter une note")+
+ '<label>Fiches élèves<input type="search" class="filter720" placeholder="Filtrer par code" autocomplete="off"></label><div class="codes720">'+s.codes.map(c=>link("profile:"+c.id,esc(c.name))).join("")+'</div><label class="size720">Largeur<input aria-label="Largeur du panneau" type="range" min="184" max="300" value="'+width720+'"></label></div></aside>'
+}
+function railState720(){
+ app.classList.toggle("folded720",!rail720);
+ app.style.setProperty("--rail720",width720+"px");
+}
+app.addEventListener("click",e=>{
+ const btn=e.target.closest(".fold720");if(!btn)return;
+ rail720=!rail720;railState720();btn.setAttribute("aria-expanded",String(rail720));queueFit611();
+},true);
+app.addEventListener("input",e=>{
+ if(e.target.matches(".filter720")){
+ const q=e.target.value.toLocaleLowerCase().trim();
+ app.querySelectorAll(".codes720 button").forEach(x=>x.hidden=!x.textContent.toLocaleLowerCase().includes(q))
+ }
+ if(e.target.matches(".size720 input")){width720=+e.target.value;railState720();queueFit611()}
+},true);
+document.addEventListener("keydown",e=>{
+ if(!e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal||pending||document.querySelector("dialog[open]")||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ const side=app.querySelector(".panel720");if(!side?.offsetWidth)return;
+ const target={Digit1:"home47",Digit2:"tab:observer",Digit3:"tab:bilan",Digit4:"tab:codes"}[e.code];
+ if(target){e.preventDefault();dispatch(target)}
+ if(e.code==="KeyF"){e.preventDefault();if(!rail720)side.querySelector(".fold720").click();side.querySelector("input").focus()}
+});
 function navigation49(){
  const open=tab==="observer",late=navScreen64(),mode=open?(late?"late":"direct"):tab;
  const armed=!!current(s);
@@ -3985,7 +4015,7 @@ function sheets(){
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("book","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.8 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.0 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -4285,7 +4315,7 @@ function sheets(){
  h='<div class="sheet-body629">'+h.slice(0,-apply639.length)+'</div><div class="save639">'+apply639+'</div>';
 }else if(scroll629)h='<div class="sheet-body629">'+h+'</div>';
  if(import637)h+='<div class="submit637">'+(modal.type==="model637"?b("Créer le plan","saveModel637",'class="primary" '+(validDesks(modal.desks,activeCodes(s))?"":"disabled")):modal.type==="gaps637"?b(modal.from?"Revenir au placement":"Appliquer au plan","applyGap637",'class="primary"'):b("Créer et ouvrir le carnet","create637",'class="primary"'))+'</div>';
- return '<div class="veil"'+(dismissibleSheet()?' data-dismiss-backdrop':"")+'><section class="sheet'+(after62?' recall-sheet62':"")+(modal.type==="schoolTrial"?" sheet-trial625":"")+(scroll629?" sheet-scroll629":"")+(import637?" sheet637":"")+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="row spread sheet-head"><div class="sheet-heading62">'+(after62?recallBadge62():"")+'<h2 tabindex="-1" class="bf '+(modal.type==="profile"||modal.type==="quickRecall"?"profile-gesture-title":"")+'">'+esc(title)+'</h2>'+(after62?'<small class="recall-book631">Carnet : '+esc(trial?'Essai fictif':bookName())+'</small>':"")+'</div>'+b("Fermer","close")+'</div>'+h+'</section></div>';
+ return '<div class="veil"'+(dismissibleSheet()?' data-dismiss-backdrop':"")+'><section class="sheet'+(after62?' recall-sheet62':"")+(modal.type==="schoolTrial"?" sheet-trial625":"")+(scroll629?" sheet-scroll629":"")+(import637?" sheet637":"")+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="row spread sheet-head"><div class="sheet-heading62">'+(after62?recallBadge62():"")+'<h2 tabindex="-1" class="bf '+(modal.type==="profile"||modal.type==="quickRecall"?"profile-gesture-title":"")+'">'+esc(title)+'</h2>'+(after62?'<small class="recall-book631">Carnet : '+esc(trial?'Essai fictif':bookName())+'</small>':"")+'</div>' +b("Fermer","close")+'</div>'+h+(modal.type==="profile"?b("Fermer la fiche","close",'class="close720"'):"")+'</section></div>';
 }
 const searchActions=[
  ["plans","Plans du carnet",{action:"plans624"},"EPS terrain relais équipes ateliers chorale plan de classe tables places disposition rangées allées modèles îlots autobus binômes conseil en U"],
@@ -5343,8 +5373,12 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.8 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.0 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
+ const surface720=app.querySelector('.app-surface');
+ if(surface720?.querySelector(':scope > .band49')&&!edit&&!attendance&&!demoReport631&&!surface720.querySelector('.panel720')){
+ surface720.insertAdjacentHTML("beforeend",panel720());railState720()
+ }
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
  writeStatus630();if(next==="eps46")preview46();
