@@ -2348,7 +2348,7 @@ Object.assign(iconPaths,{
  next47:'<path d="m9 6 6 6-6 6"/>',
  add47:'<path d="M12 5v14M5 12h14"/>'
 });
-function logo48(){return '<span class="brand-mark623" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="back76" d="M22 21H52Q60 21 60 29V42Q60 48 55 49L57 56L47 49H23Q15 49 15 41V29Q15 21 22 21Z" fill="#679afa" stroke="#102938" stroke-width="2"/><path class="front76" d="M12 9H41Q49 9 49 17V31Q49 39 41 39H16L6 46L8 38Q4 36 4 31V17Q4 9 12 9Z" fill="#20d7c1" fill-opacity="1" stroke="#102938" stroke-width="2.6"/><g class="ix-mark-detail625" fill="#072336"><circle cx="15" cy="24" r="3.85"/><circle cx="26.5" cy="24" r="3.85"/><circle cx="38" cy="24" r="3.85"/></g></svg></span>'}
+function logo48(){return '<span class="brand-mark623" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="back76" d="M23 21H52Q60 21 60 30V41Q60 46 56 48Q54 49 55 51L56 54Q56 57 54 55L50 51Q48 49 45 49H23Q14 49 14 41V30Q14 21 23 21Z" fill="#4189ff" stroke="#102938" stroke-width="2"/><path class="front76" d="M13 10H40Q49 10 49 19V30Q49 39 40 39H17Q14 39 12 41L8 45Q6 46 7 43L8 39Q8.4 38 7 37Q4 35 4 30V19Q4 10 13 10Z" fill="#22f1c8" fill-opacity="1" stroke="#102938" stroke-width="2.6"/><g class="ix-mark-detail625" fill="#072336"><circle cx="15" cy="24" r="3.85"/><circle cx="26.5" cy="24" r="3.85"/><circle cx="38" cy="24" r="3.85"/></g><path class="spark78" fill="#fff5c3" d="M47 31Q47.8 37.2 54 38Q47.8 38.8 47 45Q46.2 38.8 40 38Q46.2 37.2 47 31Z"/></svg></span>'}
 // Le carnet garde la composition. Les vues de préparation ne posent aucun relevé.
 const panes48=new Map();
 let draft48=null,loadedAim48=null;
@@ -3985,7 +3985,7 @@ function sheets(){
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("book","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.7 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.8 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5343,7 +5343,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.7 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.8 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
