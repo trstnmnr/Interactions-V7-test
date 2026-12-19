@@ -4033,13 +4033,13 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.2.2</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.2.2</summary><p>Navigation commune dès l’accueil, boutons de saisie agrandis et contrôle des mises à jour.</p></details></div>'
+ h='<div class="stack"><strong>Version installée · 7.2.3</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+'<details><summary>Voir les nouveautés de la 7.2.3</summary><p>Navigation commune dès l’accueil, boutons de saisie agrandis et contrôle des mises à jour.</p></details></div>'
  }else if(modal.type==="mainMenu"){
   title="Réglages";
-  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.2 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
+  h='<div class="state721"><span id="copy721"></span><span data-ready7>V7.2.3 · local</span></div><div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+b(navMark("compass721","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("download","Mises à jour"),"update722")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("schedule721","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("timer721","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.2 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("flask","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.2.3 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -4673,7 +4673,7 @@ function fitObserver611(){
   }
   // Résoudre d’abord la largeur réelle de chaque place, puis répartir les pixels libres.
   const seatWidth=view.querySelector(".seat-card")?.offsetWidth||44;
-  const maxSeat=plan?Math.min(80,Math.max(39,Math.round(seatWidth*1.26))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
+  const maxSeat=plan?Math.min(80,Math.max(39,Math.round(seatWidth*(Math.min(window.innerWidth,window.innerHeight)<=480?1.06:1.26)))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
   let gap=budget<fixed+rows*41+gapLines*4?2:Math.min(10,Math.max(4,Math.round(budget/rows*.10)));
   const minSeat=34;
   let target=Math.max(minSeat,Math.min(maxSeat,Math.floor((budget-fixed-gapLines*gap-1)/rows)));
@@ -4720,14 +4720,27 @@ function queueFit611(){if(note634)return;
  });
 }
 window.addEventListener?.("resize",()=>{
- queueFit611();
+ refit723();
  const body=app.querySelector(".sheet-body629");if(body)window.requestAnimationFrame(()=>{
   body.dispatchEvent(new Event("scroll"));
   if(body.contains(document.activeElement))document.activeElement.scrollIntoView({block:"nearest"});
  });
 });
-window.visualViewport?.addEventListener?.("resize",queueFit611);
-window.addEventListener?.("orientationchange",queueFit611);
+// Après rotation, Safari peut stabiliser la hauteur visible après le dernier resize.
+let lateFit723=[];
+function refit723(){
+ queueFit611();
+ lateFit723.forEach(id=>clearTimeout(id));
+ lateFit723=[];
+ if(tab!=="observer"||document.hidden)return;
+ lateFit723=[120,420,850].map(ms=>setTimeout(()=>{
+  if(tab==="observer"&&!document.hidden)queueFit611();
+ },ms));
+}
+window.visualViewport?.addEventListener?.("resize",refit723);
+window.addEventListener?.("orientationchange",refit723);
+window.addEventListener?.("pageshow",refit723);
+document.addEventListener("visibilitychange",refit723);
 // La hauteur de la barre d’état et le chargement de la police peuvent changer après le premier rendu.
 let resizeWatch48=null;
 function watchRoom48(board){
@@ -5344,7 +5357,7 @@ function sideTools50(){
  const owner=landscape50.matches?tools:board;
  if(line.parentNode!==owner)owner.prepend(line);
 }
-landscape50.addEventListener?.("change",()=>{sideTools50();queueFit611()});
+landscape50.addEventListener?.("change",()=>{sideTools50();refit723()});
 function moves50(){
  return !document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof Element.prototype.animate==="function"
 }
@@ -5435,7 +5448,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.2 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.2.3 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  const surface720=app.querySelector('.app-surface');
  if(surface720?.querySelector(':scope > .band49')&&!edit&&!attendance&&!demoReport631&&!surface720.querySelector('.panel720')){
