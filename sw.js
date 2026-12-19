@@ -1,4 +1,4 @@
-const root=self.registration.scope,cacheName='ix7-'+root+'-v7-724a';
+const root=self.registration.scope,cacheName='ix7-'+root+'-v7-725a';
 const files=['index.html','offline.js','guide.js','interface.css','engine.js','local.js','interface.js','manifest.webmanifest','touch-720.png','icon192.png','icon512.png','icon180.png'].map(f=>new URL(f,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);
@@ -12,6 +12,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
  const r=e.request;
  if(!r.url.startsWith(root)||r.method!=='GET')return;
+ if(new URL(r.url).pathname===new URL('essai-local.html',root).pathname)return;
  const path=r.mode==='navigate'?files[0]:r.url;
  if(!files.includes(path))return;
  e.respondWith((async()=>{
@@ -26,7 +27,7 @@ self.addEventListener('message',e=>e.waitUntil((async()=>{
  if(e.data==='version722'){e.ports[0].postMessage(release722);return}
  e.ports[0]?.postMessage((await Promise.all(files.map(f=>c.match(f)))).every(Boolean)?'ix71':false)
 })()));
-const release722="7.2.4";
+const release722="7.2.5";
 self.addEventListener("message",e=>{
  if(e.data?.ix!=="activate722")return;
  e.waitUntil((async()=>{
