@@ -1,3 +1,22 @@
+(()=>{
+ try{
+ const key='ix-matin:'+new URL('.',location.href).pathname,day=new Date().toDateString();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||localStorage.getItem(key)===day)return;
+ const box=document.getElementById('intro7').content.firstElementChild.cloneNode(true);
+ let out=false;
+ const retire=()=>{
+ if(out)return;
+ out=true;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('exit644')));
+ document.documentElement.classList.add('arrive7');
+ setTimeout(()=>box.remove(),515);
+ setTimeout(()=>document.documentElement.classList.remove('arrive7'),850);
+ };
+ window.readyIntro7=()=>{retire();try{localStorage.setItem(key,day)}catch{}};
+ setTimeout(retire,2300);
+ document.body.append(box);
+ }catch{}
+})();
 (async()=>{
  try{
  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});

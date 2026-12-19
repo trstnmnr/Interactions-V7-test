@@ -4202,7 +4202,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.1";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.2";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -4221,4 +4221,26 @@ html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.1.1";font-size:
  #app.native[data-task47]:not([data-full640]) .observer-actions611 .actions button{min-height:52px;font-size:14px}
  #app.native[data-task47]:not([data-full640]) .observer-actions611 .actions{margin-top:10px}
  #app.native[data-task47]:not([data-full640]) .observer-tools611 .scenes{margin-block:6px}
+}
+#app.native[data-home47] .home47 .primary47 .item47:first-child{color:var(--sea47);font-weight:680}
+@media(min-height:350px) and (min-width:640px),(min-height:635px) and (min-width:365px){
+ #app.native[data-home47] .home47 .primary47 button.item47{min-height:64px;font-size:16px}
+}
+#welcome644{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:14px;z-index:2147483645;background:#12212c;color:#f1f6fa;pointer-events:none;transition:opacity .46s ease-in}
+#welcome644.exit644{opacity:0}
+#welcome644 strong{font:650 26px/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.7px}
+.orbit7{position:relative;width:min(192px,55vw,47vh);aspect-ratio:1;display:grid;place-items:center}
+.orbit7 .brand-mark623,.orbit7 .brand-mark623 svg{width:100%;height:100%;color:#96ded6;overflow:visible}
+.orbit7 .brand-mark623{width:49%;height:auto;aspect-ratio:1}
+.orbit7>svg{position:absolute;width:15%;color:#acc1d1;--gleam47:currentColor;animation:greet7 .52s ease-out both}
+.orbit7>svg:nth-child(2){left:8%;top:6%}
+.orbit7>svg:nth-child(3){right:8%;top:6%}
+.orbit7>svg:nth-child(4){left:8%;bottom:6%}
+.orbit7>svg:nth-child(5){right:8%;bottom:6%}
+@keyframes greet7{0%{opacity:.55;transform:scale(.88)}45%{opacity:.95;transform:scale(1)}100%{opacity:0}}
+@keyframes meet7{0%,100%{transform:none}38%{transform:translate(-5px,-4px)}}
+@keyframes reply7{0%,100%{transform:none}38%{transform:translate(5px,4px)}}
+@media(prefers-reduced-motion:no-preference){
+ :is(.orbit7,.arrive7 .home47 header) .brand-mark623 svg>:is(path:first-child,g){animation:meet7 .43s ease-in-out}
+ :is(.orbit7,.arrive7 .home47 header) .brand-mark623 svg>path+path{animation:reply7 .43s ease-in-out}
 }

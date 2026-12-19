@@ -2349,9 +2349,6 @@ Object.assign(iconPaths,{
  add47:'<path d="M12 5v14M5 12h14"/>'
 });
 function logo48(){ const mark='<span class="brand-mark623" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false"><path d="M37 9H19A12 12 0 0 0 7 21v5a12 12 0 0 0 9 12v8l11-8h10a12 12 0 0 0 12-12v-5A12 12 0 0 0 37 9Z" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round"/><path d="M53 30a10 10 0 0 1 4 8v3a10 10 0 0 1-7 10v7l-10-7h-5a10 10 0 0 1-10-8" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><g class="ix-mark-detail625" fill="currentColor"><circle cx="18" cy="23.5" r="2.7"/><circle cx="28" cy="23.5" r="2.7"/><circle cx="38" cy="23.5" r="2.7"/></g></svg></span>';return mark}
-function spark47(){
- return '<svg class="sky47" viewBox="0 0 124 120" aria-hidden="true"><g fill="none" stroke="#bce8ff" stroke-width=".8"><circle cx="87" cy="64" r="52" opacity=".17"/><circle cx="87" cy="64" r="39" opacity=".24"/><circle cx="87" cy="64" r="26" opacity=".32"/></g><path d="M0 94Q22 73 42 79T83 51T134 39" fill="none" stroke="#a3e6ee" stroke-opacity=".56" stroke-width="1.5"/><g fill="#98e5de"><circle cx="28" cy="78" r="4"/><circle cx="93" cy="42" r="6"/><circle cx="109" cy="94" r="3"/></g><g fill="#ffda8f"><circle cx="61" cy="75" r="7"/><path d="M54 23q1 10 10 11-9 1-10 11-2-10-11-11 9-1 11-11"/></g><g fill="white"><circle cx="83" cy="97" r="1.5"/><circle cx="35" cy="54" r="1.6"/><circle cx="104" cy="22" r="1.8"/></g></svg>'
-}
 // Le carnet garde la composition. Les vues de préparation ne posent aucun relevé.
 const panes48=new Map();
 let draft48=null,loadedAim48=null;
@@ -2595,7 +2592,7 @@ function home47(){
  return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+b(ic("settings"),"menu",'aria-label="Réglages et carnets"')+'</header>'+
  '<div class="today47"><span>'+esc(date)+'</span><h1>'+esc(name)+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+'</div>'+
- '<div class="primary47">'+b(spark47()+'<small>'+ic(lead[3])+esc(stale?"Séance à clore":lead[1])+'</small><strong>'+esc(lead[0])+'</strong>'+ic("arrow47"),lead[2],'class="lead47'+(late&&!stale?" late47":"")+'"')+
+ '<div class="primary47">'+item(lead[3],lead[0],lead[2])+
  (active&&!stale?item("clock","Mettre en pause","pause"):item(alt[3],alt[0],alt[2],!allowed&&!stale?"Direct fermé":""))+'</div>'+
  '<div class="go47">'+b(ic("pin47")+'<span><strong>La suite</strong><small>'+esc(badges||"Préparer la prochaine séance")+'</small></span>'+(total?'<b>'+total+'</b>':"")+ic('next47'),"suite45",'class="next47"')+
  (trial&&BOOT.native&&!s.annual48?item("bilan","Année fictive","trialRequest","5 périodes"):"")+(availableLab48()?item("flask","Labo de l’année","lab48","5 périodes"):"")+item("bilan","Bilan","tab:bilan")+item("codes","Élèves et groupes","tab:codes",count+" élèves")+'</div>'+
@@ -3988,7 +3985,7 @@ function sheets(){
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
     b(navMark("book","Mes notes"),"notes634")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.1 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.2 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5346,7 +5343,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.1 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.2 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
@@ -6419,7 +6416,7 @@ function motion642(el,frames,duration,delay=0){
 }
 function nav642(){
  const icon=app.querySelector('.chrome625 [aria-current=page] svg');
- const frames=tab==="observer"?["none","scaleY(.08)","none"]:tab==="bilan"?["scaleY(.15)","scaleY(1.15)","none"]:["translateX(-4px)","translateX(3px)","none"];
+ const frames=tab==="observer"?["none","translateY(-1px)","none"]:tab==="bilan"?["scaleY(.15)","scaleY(1.15)","none"]:["translateX(-4px)","translateX(3px)","none"];
  if(icon){icon.style.transformOrigin=tab==="bilan"?"50% 95%":"center";motion642(icon,frames.map(transform=>({transform})),560,110)}
  app.querySelectorAll(".ix-mark-detail625 circle").forEach((el,i)=>motion642(el,[{transform:"none"},{transform:"translateY(-10px)"},{transform:"none"}],550,220+i*130))
 }

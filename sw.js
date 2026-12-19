@@ -1,4 +1,4 @@
-const root=self.registration.scope,cacheName='ix7-'+root+'-v7-1102';
+const root=self.registration.scope,cacheName='ix7-'+root+'-v7-1103';
 const files=['index.html','offline.js','interface.css','engine.js','local.js','interface.js','manifest.webmanifest','apple-touch-icon.png','icon192.png','icon512.png','icon180.png'].map(f=>new URL(f,root).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);

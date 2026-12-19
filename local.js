@@ -40,7 +40,7 @@ async function flush(){
  })
 }
 function stop(e){
- failed=true;const a=el('fatal7');a.hidden=false;
+ document.getElementById('welcome644')?.remove();failed=true;const a=el('fatal7');a.hidden=false;
  a.textContent='Enregistrement non confirmé. '+e.message+' Ferme les autres fenêtres puis rouvre Interactions.';
 }
 const Data={fromString:s=>s};
@@ -323,7 +323,7 @@ async function start(){
  js.onerror=()=>stop(Error('Interface indisponible.'));
  js.onload=()=>{
  if(!window.__l4Ready)return stop(Error(window.__l4StartupError||'Échec du démarrage.'));
- launch628.total=Math.round(performance.now());launch628.interface=launch628.total-launch628.local;
+ window.readyIntro7?.();launch628.total=Math.round(performance.now());launch628.interface=launch628.total-launch628.local;
  pump();setInterval(()=>{if(!document.hidden&&!pendingWrite)pump()},3500);
  document.addEventListener('visibilitychange',pump);window.addEventListener('pagehide',pump);
  };
@@ -389,7 +389,7 @@ try{
  store=trial?route.resume():catalog.store();if(!store)throw Error('Carnet non disponible.');
  await start()
  }else{
- info('');el('choices7').hidden=false;
+ info('');el('choices7').hidden=false;window.readyIntro7?.();
  el('demo7').onclick=()=>create(null,null,'annual48');
  el('import7').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
