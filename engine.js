@@ -1,3 +1,4 @@
+// Interactions 7.5.0
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -284,7 +285,7 @@ function validNotes634(notes){
 
 function valid(s){
  if(s&&(!checkBar638(s)||!validNotes634(s.notes634)))return false;
- return !!s&&s.version===4&&(s.metadataRecovery625===undefined||s.metadataRecovery625===true)&&(s.archiveGaps621===undefined||validArchiveGaps621(s.archiveGaps621))&&(s.rosterUndo616===undefined||validRosterUndo616(s.rosterUndo616))&&(s.exceptions68===undefined||validExceptions68(s.exceptions68))&&(s.opening65===undefined||validOpening65(s.opening65))&&(s.agenda63===undefined||agendaValid63(s.agenda63))&&count(s.rev,0,1e9)&&safeId(s.run)&&typeof s.v3==="boolean"&&validCodes(s.codes)&&(s.plans624===undefined||validPlans624(s))&&s.codes.every(c=>count(s.next,c.id+1,1e8))&&validDesks(s.desks,activeCodes(s))&&validGaps637(s)&&Array.isArray(s.absent)&&uniq(s.absent)&&s.absent.every(i=>activeCodes(s).includes(i))&&K.includes(s.scene)&&validSubject54(s.discipline)&&validMoment55(s.moment)&&validClass55(s.classContext)&&(["tous","CE1","CE2"].includes(s.cohort)||groupList(s).some(g=>g.id===s.cohort))&&(s.groups===undefined||validGroups(s.groups,activeCodes(s)))&&L.includes(s.place)&&count(s.phase,0,PH.length-1)&&typeof s.locked==="boolean"&&(s.activity===undefined||validActivity(s.activity))&&(s.activityRecent===undefined||(Array.isArray(s.activityRecent)&&s.activityRecent.length<=8&&uniq(s.activityRecent)&&s.activityRecent.every(v=>v&&validActivity(v))))&&(s.boardBelow===undefined||typeof s.boardBelow==="boolean")&&(s.aisleAfter61===undefined||count(s.aisleAfter61,1,6))&&(s.aisleRow69===undefined||count(s.aisleRow69,1,s.desks.length/7-1))&&(s.activityPresets===undefined||(Array.isArray(s.activityPresets)&&s.activityPresets.length<=8&&s.activityPresets.every(isActivityPreset)))&&["plan","grille"].includes(s.mode)&&(s.live===null||validSession(s.live)&&s.live.end===null);
+ return !!s&&s.version===4&&(s.metadataRecovery625===undefined||s.metadataRecovery625===true)&&(s.archiveGaps621===undefined||validArchiveGaps621(s.archiveGaps621))&&(s.rosterUndo616===undefined||validRosterUndo616(s.rosterUndo616))&&(s.exceptions68===undefined||validExceptions68(s.exceptions68))&&(s.opening65===undefined||validOpening65(s.opening65))&&(s.agenda63===undefined||agendaValid63(s.agenda63))&&count(s.rev,0,1e9)&&safeId(s.run)&&typeof s.v3==="boolean"&&validCodes(s.codes)&&(s.plans624===undefined||validPlans624(s))&&s.codes.every(c=>count(s.next,c.id+1,1e8))&&validDesks(s.desks,activeCodes(s))&&validGaps637(s)&&validFree750(s)&&Array.isArray(s.absent)&&uniq(s.absent)&&s.absent.every(i=>activeCodes(s).includes(i))&&K.includes(s.scene)&&validSubject54(s.discipline)&&validMoment55(s.moment)&&validClass55(s.classContext)&&(["tous","CE1","CE2"].includes(s.cohort)||groupList(s).some(g=>g.id===s.cohort))&&(s.groups===undefined||validGroups(s.groups,activeCodes(s)))&&L.includes(s.place)&&count(s.phase,0,PH.length-1)&&typeof s.locked==="boolean"&&(s.activity===undefined||validActivity(s.activity))&&(s.activityRecent===undefined||(Array.isArray(s.activityRecent)&&s.activityRecent.length<=8&&uniq(s.activityRecent)&&s.activityRecent.every(v=>v&&validActivity(v))))&&(s.boardBelow===undefined||typeof s.boardBelow==="boolean")&&(s.aisleAfter61===undefined||count(s.aisleAfter61,1,6))&&(s.aisleRow69===undefined||count(s.aisleRow69,1,s.desks.length/7-1))&&(s.activityPresets===undefined||(Array.isArray(s.activityPresets)&&s.activityPresets.length<=8&&s.activityPresets.every(isActivityPreset)))&&["plan","grille"].includes(s.mode)&&(s.live===null||validSession(s.live)&&s.live.end===null);
 }
 function tick(s,t=Date.now()){
  const x=s.live,w=x&&x.windows[x.windows.length-1],e=x&&x.events[x.events.length-1];
@@ -374,6 +375,7 @@ function fromThree(s,o){
  if(!o||o.version!==3||!Array.isArray(o.codes)||!Array.isArray(o.desks))throw Error("Plan V3 introuvable.");
  const codes=o.codes.map(c=>({id:c.id,name:c.name,level:"",group:""}));
  const next={...s,next:o.next,codes,desks:o.desks.slice(),absent:[],v3:true};
+ delete next.free750;
  if(!valid(next))throw Error("Plan V3 invalide.");
  const legacy=Array.isArray(o.archive)?o.archive.filter(a=>time(a?.at)&&Array.isArray(a.present)&&Array.isArray(a.counts)).slice(0,3).map(a=>({day:day(a.at),present:a.present.length,voices:a.counts.filter(x=>Array.isArray(x)&&x[1]>0).length,total:a.counts.reduce((n,x)=>n+(Array.isArray(x)&&count(x[1],1,9999)?x[1]:0),0)})):[];
  return {next,legacy};
@@ -665,7 +667,52 @@ const CLASS_PLAN624="classe-624";
 const planSet624=s=>s.plans624||{id:CLASS_PLAN624,name:"Plan de classe",others:[]};
 const planName624=v=>typeof v==="string"&&v===v.trim()&&v.length>=1&&v.length<=36&&!/[\x00-\x1f\x7f]/.test(v);
 const planKey624=v=>v.normalize("NFC").toLocaleLowerCase("fr");
-const planFields624=["boardBelow","aisleAfter61","aisleRow69","gaps637"];
+const planFields624=["boardBelow","aisleAfter61","aisleRow69","gaps637","free750"];
+// Les indices de desks demeurent les identifiants de place des observations.
+// Les coordonnées d'un plan libre sont indépendantes de la vue du tableau.
+function validFree750(p){
+ if(!p||!Array.isArray(p.desks))return false;
+ const f=p.free750;
+ if(f===undefined)return true;
+ if(!f||Object.keys(f).length!==3||!count(f.rows,5,12)||![900,760,620].includes(f.size)||
+    !Array.isArray(f.xy)||f.xy.length!==p.desks.length||f.xy.length>84)return false;
+ for(let i=0;i<f.xy.length;i++){
+  const a=f.xy[i];
+  if(p.desks[i]===-1){if(a!==null)return false;continue}
+  if(!Array.isArray(a)||a.length!==2||!count(a[0],0,6000)||!count(a[1],0,(f.rows-1)*1000))return false;
+  for(let j=0;j<i;j++){
+   const b=f.xy[j];
+   if(b&&Math.abs(a[0]-b[0])<f.size&&Math.abs(a[1]-b[1])<f.size)return false;
+  }
+ }
+ return true;
+}
+
+// Chercher une place sans jamais déplacer les tables déjà installées.
+function addFreeDesk750(p,id=0){
+ const f=p.free750;
+ let i=p.desks.indexOf(-1);
+ if(!f||i<0&&p.desks.length>=84)throw Error("Aucune table ne peut être ajoutée à ce plan.");
+ const points=f.xy.filter(Boolean);
+ const place=(x,y,rows,size)=>{
+  if(i<0){i=p.desks.length;p.desks.push(...Array(7).fill(-1));f.xy.push(...Array(7).fill(null))}
+  p.desks[i]=id;f.xy[i]=[x,y];f.rows=rows;f.size=size;
+  return i;
+ };
+ for(const size of [900,760,620]){
+  if(size>f.size)continue;
+  const fits=(x,y)=>points.every(([a,b])=>Math.abs(x-a)>=size||Math.abs(y-b)>=size);
+  for(let y=0;y<f.rows*1000;y+=1000)for(let x=0;x<=6000;x+=1000)
+   if(fits(x,y))return place(x,y,f.rows,size);
+  // La première place possible commence sur un bord du plan ou d'une zone occupée.
+  const edges=(axis,max)=>[0,...points.map(a=>a[axis]+size).filter(v=>v<=max)].sort((a,b)=>a-b);
+  const xs=edges(0,6000),ys=edges(1,(f.rows-1)*1000);
+  for(const y of ys)for(const x of xs)if(fits(x,y))return place(x,y,f.rows,size);
+  if(f.rows<12)return place(0,f.rows*1000,f.rows+1,size);
+ }
+ throw Error("Libère de la place dans « "+(p.name||"ce plan")+" » avant d’ajouter une table.");
+}
+
 function validGaps637(p){
  if(p.gaps637===undefined)return true;
  const check=(a,max)=>Array.isArray(a)&&a.length<max&&a.every((x,i)=>count(x,1,max-1)&&(!i||a[i-1]<x));
@@ -678,11 +725,11 @@ function validPlans624(s){
  if(!planRef624(p)||!Array.isArray(p.others)||p.others.length>7)return false;
  const ids=activeCodes(s),all=[p,...p.others];
  return all.every(planRef624)&&all.some(x=>x.id===CLASS_PLAN624)&&uniq(all.map(x=>x.id))&&uniq(all.map(x=>planKey624(x.name)))&&
- p.others.every(q=>validDesks(q.desks,ids)&&validGaps637(q)&&(q.boardBelow===undefined||typeof q.boardBelow==="boolean")&&
+ p.others.every(q=>validDesks(q.desks,ids)&&validGaps637(q)&&validFree750(q)&&(q.boardBelow===undefined||typeof q.boardBelow==="boolean")&&
  (q.aisleAfter61===undefined||count(q.aisleAfter61,1,6))&&(q.aisleRow69===undefined||count(q.aisleRow69,1,q.desks.length/7-1)));
 }
 function planGeom624(s,p=planSet624(s)){
- return {id:p.id,name:p.name,desks:s.desks.slice(),...Object.fromEntries(planFields624.filter(k=>s[k]!==undefined).map(k=>[k,s[k]]))};
+ return {id:p.id,name:p.name,desks:s.desks.slice(),...Object.fromEntries(planFields624.filter(k=>s[k]!==undefined).map(k=>[k,copy(s[k])]))};
 }
 function plansAvailable624(s){
  const p=planSet624(s);return [planGeom624(s,p),...p.others].sort((a,b)=>a.id===CLASS_PLAN624?-1:b.id===CLASS_PLAN624?1:a.name.localeCompare(b.name,"fr"));
@@ -704,7 +751,7 @@ function choosePlan624(s,id){
  const q=p.others.find(z=>z.id===id);if(!q)throw Error("Plan introuvable.");
  const old=planGeom624(s,p);
  s.desks=q.desks.slice();
- for(const k of planFields624){if(q[k]===undefined)delete s[k];else s[k]=q[k];}
+ for(const k of planFields624){if(q[k]===undefined)delete s[k];else s[k]=copy(q[k]);}
  s.plans624={id:q.id,name:q.name,others:[...p.others.filter(x=>x.id!==id),old]};
 }
 function renamePlan624(s,raw){
@@ -721,6 +768,7 @@ function removePlan624(s,id){
 function addToOtherPlans624(s,id){
  for(const p of planSet624(s).others){
   let j=p.desks.indexOf(0);
+  if(j===-1&&p.free750){addFreeDesk750(p,id);continue}
   if(j===-1){
    if(p.desks.length>=84)throw Error("Libère d’abord une place dans « "+p.name+" ». Aucun code n’a été ajouté.");
    j=p.desks.length;p.desks.push(...Array(7).fill(-1));
@@ -1124,7 +1172,7 @@ function classSeed637(data,levels,which){
  if(which!=="none"){
   if(!Array.isArray(data.plans)||!count(data.plans.length,1,8)||data.plans[0]?.id!==CLASS_PLAN624)throw Error("Plan de classe introuvable.");
   const plans=(which==="all"?data.plans:data.plans.slice(0,1)).map(q=>{
-   if(!planRef624(q)||!validDesks(q.desks,[...ids.keys()]))throw Error("Les places ne correspondent pas aux codes.");
+   if(!planRef624(q)||!validDesks(q.desks,[...ids.keys()])||!validFree750(q))throw Error("Les places ne correspondent pas aux codes.");
    const p=planGeom624(q,q);
    p.desks=p.desks.map(x=>x>0?ids.get(x):x);
    return p;

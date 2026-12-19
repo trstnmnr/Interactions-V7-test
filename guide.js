@@ -1,16 +1,74 @@
+// Interactions 7.5.0
 (()=>{
+
+// Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
+// envoyer le clic tactile à une commande de l’écran sous-jacent.
+function outside750(dlg,panel=()=>dlg){
+ let start=null,ready=false;
+ function outside(e){
+  if(e.target!==dlg||!dlg.open)return false;
+  const r=panel()?.getBoundingClientRect();
+  return !!r&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)
+ }
+ function reset(){start=null;ready=false}
+ dlg.addEventListener("pointerdown",e=>{
+  reset();
+  if(e.isPrimary&&e.button===0&&!e.ctrlKey&&outside(e))start={x:e.clientX,y:e.clientY,id:e.pointerId}
+ },true);
+ function track(e){
+  if(start&&(e.pointerId!==start.id||Math.hypot(e.clientX-start.x,e.clientY-start.y)>10||!outside(e)))reset()
+ }
+ dlg.addEventListener("pointermove",track,true);
+ dlg.addEventListener("pointercancel",reset,true);
+ dlg.addEventListener("contextmenu",reset,true);
+ dlg.addEventListener("close",reset);
+ dlg.addEventListener("pointerup",e=>{track(e);ready=!!start;start=null},true);
+ dlg.addEventListener("click",e=>{
+  const dismiss=ready&&outside(e);
+  reset();
+  if(!dismiss)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  // Réutiliser les contrôles de brouillon et le retour d’un seul niveau.
+  if(dlg.dispatchEvent(new Event("cancel",{cancelable:true})))dlg.close()
+ },true)
+}
  const root=document,el=s=>root.querySelector(s),key='ix-guide:'+new URL('.',location.href).pathname+':';
  const memory=new Set();
  function seen(id){try{return memory.has(id)||localStorage.getItem(key+id)==='1'}catch{return memory.has(id)}}
  function mark(id,val=true){if(val)memory.add(id);else memory.delete(id);try{if(val)localStorage.setItem(key+id,'1');else localStorage.removeItem(key+id)}catch{}}
+
+ // La visite est automatique à la première ouverture. Si la personne commence
+ // déjà à travailler, ne pas l’interrompre avec une fenêtre tardive.
+ const reduced750=matchMedia('(prefers-reduced-motion: reduce)');
+ let busy750=false,played750=false;
+ function intro750(){
+  if(played750||document.hidden)return;
+  played750=true;
+  if(seen('noIntro')||reduced750.matches||!el('#fatal7').hidden)return;
+  const badge=el('#intro7').content.firstElementChild.cloneNode(true);
+  document.body.append(badge);
+  function finish(){
+   badge.remove();
+   clearTimeout(fallback);
+   for(const event of ['pointerdown','keydown','wheel'])document.removeEventListener(event,finish,true);
+   if(!seen('welcome'))scan()
+  }
+  const fallback=setTimeout(finish,1650);
+  badge.onanimationend=e=>{if(e.target===badge)finish()};
+  for(const event of ['pointerdown','keydown','wheel'])document.addEventListener(event,finish,{capture:true,passive:true})
+ }
+ for(const event of ['pointerdown','keydown','input'])document.addEventListener(event,()=>{busy750=true},{once:true,capture:true});
+ document.addEventListener('visibilitychange',intro750);
+
  const steps=[
- ['Ma classe','Retrouve ton plan','Importe le fichier JSON de « Sauvegarder le journal » ou colle tes codes. Pour essayer sans fichier, explore l’année fictive.'],
- ['En direct','Un geste par observation','Choisis Parole, Aide ou Rappel, puis touche un élève. Un appui long ouvre sa fiche sans ajouter de relevé.'],
- ['Après la séance','Complète à ton rythme','En différé, choisis un élève ou un groupe. Tu peux aussi écrire une note et la rattacher plus tard.'],
- ['Bilan','Relis la séance','Choisis une période pour comparer les observations ou retrouver un élève. Pense à sauvegarder ton journal dans Fichiers.']
+  ['Ma classe','Retrouve ta classe','Colle les codes ou importe une sauvegarde JSON. Pour découvrir les outils sans toucher à ton carnet, explore l’année fictive.'],
+  ['Plan de classe','Place les tables','Dans Observer, ouvre Plan puis Placement libre avant de démarrer ou en pause. Glisse les tables et enregistre une copie.'],
+  ['En direct','Un geste par observation','Choisis Parole, Aide, Rappel ou Réussite, puis touche une place. Balaye les boutons pour passer au type suivant.'],
+  ['Après la séance','Complète à ton rythme','En différé, choisis un élève ou un groupe. Tu peux aussi écrire une note et la rattacher plus tard.'],
+  ['Bilan','Relis la séance','Choisis la période à consulter. Pour garder une copie du journal, ouvre Réglages puis Sauvegarder et exporter.']
  ];
  const tips=[
- ['import','#welcome7 label:has(#import7)','Importer ma classe','Choisis le JSON de « Sauvegarder le journal ». Vérifie les codes dans l’aperçu avant de confirmer.'],
+ ['import','#import7','Importer ma classe','Choisis le JSON de « Sauvegarder le journal ». Vérifie les codes dans l’aperçu avant de confirmer.'],
  ['home','.home47 .primary47','Observer','En direct pour noter au fil de la séance, en différé pour compléter après.'],
  ['direct','[data-a="scene:aide"]','Sur le plan','Choisis un geste, puis touche un élève. Maintiens le doigt sur sa place pour ouvrir sa fiche.'],
  ['late','[data-a="recallMenu"]','Noter le groupe','Utilise ce bouton pour le groupe entier. Pour un seul élève, touche sa place.'],
@@ -22,19 +80,56 @@
  const dlg=document.createElement('dialog');dlg.id='visit7';dlg.setAttribute('aria-label','Découvrir Interactions');
  const glyphs=el('#intro7').content.querySelectorAll('.orbit7>svg');
  const logo=el('#intro7').content.querySelector('.brand-mark623').outerHTML;
- dlg.innerHTML='<header>'+logo+'<b>Interactions</b><button id="skip7">Passer</button></header><div id="slides7">'+steps.map(([k,t,d],i)=>'<section aria-label="'+(i+1)+' sur 4"><div class="art7" aria-hidden="true">'+[logo,Array.from(glyphs,g=>g.outerHTML).join(''),'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l11 6"/></svg>','<svg viewBox="0 0 64 64"><path d="M8 9v46h48M19 43V31m12 12V19m12 24V27m12 16V10"/></svg>'][i]+'</div><div><small>'+k+'</small><h2>'+t+'</h2><p>'+d+'</p></div></section>').join('')+'</div><footer><div id="dots7">'+steps.map((x,i)=>'<button aria-label="Étape '+(i+1)+' sur 4"></button>').join('')+'</div><button id="next7">Suivant</button></footer>';
+
+ const art=[logo,'<svg viewBox="0 0 64 64"><rect x="5" y="12" width="21" height="14" rx="4"/><rect x="35" y="7" width="21" height="14" rx="4"/><rect x="5" y="39" width="21" height="14" rx="4"/><path d="M37 47h21m-8-8 8 8-8 8"/></svg>',Array.from(glyphs,g=>g.outerHTML).join(''),'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l11 6"/></svg>','<svg viewBox="0 0 64 64"><path d="M8 9v46h48M19 43V31m12 12V19m12 24V27m12 16V10"/></svg>'];
+ const count=steps.length;
+ dlg.innerHTML='<header>'+logo+'<b>Interactions</b><button id="skip7">Passer</button></header>'+
+ '<div id="slides7" aria-roledescription="carrousel" role="group" aria-label="Visite guidée">'+steps.map(([k,t,d],i)=>
+ '<section aria-label="'+(i+1)+' sur '+count+'"><div class="art7" aria-hidden="true">'+art[i]+'</div><div><small>'+k+'</small><h2>'+t+'</h2><p>'+d+'</p></div></section>').join('')+'</div>'+
+ '<label class="launch750"><input type="checkbox" id="animate750"><span></span></label>'+
+ '<footer><button id="prev750" aria-label="Étape précédente">‹</button><div id="dots7">'+steps.map(([k],i)=>
+ '<button aria-label="'+(i+1)+' sur '+count+' · '+k+'"></button>').join('')+'</div><button id="next7">Suivant</button></footer>'+
+ '<span class="sr750" aria-live="polite"></span>';
  document.body.append(dlg);
- const rail=el('#slides7'),next=el('#next7'),dots=[...el('#dots7').children];
+ const rail=el('#slides7'),next=el('#next7'),prev=el('#prev750'),dots=[...el('#dots7').children];
+ const toggle=el('#animate750');
+ function sync750(){
+  toggle.checked=!seen('noIntro')&&!reduced750.matches;
+  toggle.disabled=reduced750.matches;
+  toggle.nextElementSibling.textContent=toggle.disabled?'Animations réduites par le système':'Animation au démarrage'
+ }
+ toggle.onchange=()=>mark('noIntro',!toggle.checked);
+ reduced750.addEventListener?.('change',sync750);
  let page=0,timer,point=null;
- const show=i=>{page=i;dots.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));next.textContent=i===3?'Commencer':'Suivant'};
- function go(i,smooth=true){show(Math.max(0,Math.min(3,i)));rail.scrollTo({left:rail.clientWidth*page,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})}
- rail.onscroll=()=>{if(rail.clientWidth)show(Math.round(rail.scrollLeft/rail.clientWidth))};
+ function show(i){
+  page=i;
+  dots.forEach((b,j)=>{
+   b.setAttribute('aria-current',j===i?'step':'false');
+   rail.children[j].setAttribute('aria-hidden',String(j!==i))
+  });
+  next.textContent=i===count-1?'Terminer':'Suivant';
+  prev.disabled=i===0;
+  dlg.querySelector('.sr750').textContent=(i+1)+' sur '+count+' · '+steps[i][1]
+ }
+ function go(i,smooth=true){
+  if(Math.abs(i-page)>1)smooth=false;
+  show(Math.max(0,Math.min(count-1,i)));
+  rail.scrollTo({left:rail.clientWidth*page,behavior:smooth&&!reduced750.matches?'smooth':'instant'})
+ }
+ rail.onscroll=()=>{
+  if(!rail.clientWidth)return;
+  const v=rail.scrollLeft/rail.clientWidth,i=Math.round(v);
+  if(i>=0&&i<count&&i!==page&&Math.abs(v-i)<.02)show(i)
+ };
  dots.forEach((b,i)=>b.onclick=()=>go(i));
  dlg.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1))}};
- next.onclick=()=>page===3?dlg.close():go(page+1);
+ next.onclick=()=>page===count-1?dlg.close():go(page+1);
+ prev.onclick=()=>go(page-1);
+ el('#openGuide750').onclick=()=>visit();
+ outside750(dlg);
  el('#skip7').onclick=()=>dlg.close();
  dlg.onclose=()=>{mark('welcome');schedule()};
- function visit(){hide();if(!dlg.open){dlg.showModal();go(0,false);mark('welcome')}}
+ function visit(){hide();sync750();if(!dlg.open){dlg.showModal();go(0,false);mark('welcome')}}
  const tip=document.createElement('aside');tip.id='hint7';tip.hidden=true;tip.setAttribute('role','region');tip.setAttribute('aria-label','Conseil');
  tip.innerHTML='<div aria-live="polite"><strong></strong><p></p></div><footer><button>Arrêter les astuces</button><button>Compris</button></footer>';document.body.append(tip);
  function hide(){tip.hidden=true;point=null}
@@ -42,7 +137,7 @@
  tip.querySelector('button:last-child').onclick=hide;
  function scan(){
   if(dlg.open||document.hidden||!el('#fatal7').hidden||el('dialog[open]')||el('#welcome644'))return hide();
-  if(!seen('welcome'))return visit();
+  if(!seen('welcome')){if(!busy750&&!el('.veil,input:focus,textarea:focus,#preview7:not([hidden])'))visit();return}
   if(seen('stop')||point||el('input:focus,textarea:focus,[contenteditable]:focus,#welcome7 details[open],#preview7:not([hidden])'))return;
   for(const [id,sel,name,text] of tips){
    if(seen(id))continue;
@@ -68,5 +163,6 @@
  document.addEventListener('visibilitychange',schedule);window.addEventListener('introEnd7',schedule);
  const watch=new MutationObserver(schedule);
  for(const id of ['#app','#welcome7'])watch.observe(el(id),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- schedule()
+ intro750();
+ if(!seen("welcome")&&!el("#welcome644"))scan();else schedule()
 })();
