@@ -3983,9 +3983,9 @@ function sheets(){
  }else if(modal.type==="mainMenu"){
   title="Réglages";
   h='<div class="stack sheet-nav">'+b(navMark("search","Rechercher…"),"searchMenu",'class="primary settings-entry"')+
-    b(navMark("book","Mes notes"),"notes634")+
+    b(navMark("book","Mes notes"),"notes634")+b(navMark("book","Revoir la visite et les astuces"),"guide7")+
     (writeAlerts626.length?b(navMark("file","Écritures à vérifier"),"writes626"):"")+b(navMark("sun","Apparence"),"displayMenu")+b(navMark("clock","Horaires d’ouverture"),"opening65")+(BOOT.native?b(navMark("clock","Temps d’ouverture"),"launchDetails628"):"")+b(navMark("calendar51","Emploi du temps"),"planDate68")+
-    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.2 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
+    (trial?b(navMark("school","Retour à ma classe"),"returnClass")+b(navMark("bilan","Carnets fictifs"),"trialRequest"):'<p class="book-info muted">'+esc(bookName())+' · V7.1.3 · carnet local</p>'+b(navMark("school","Changer de classe"),"booksMenu")+b(navMark("file","Sauvegarder et exporter"),"tab:fichiers")+b(navMark("flask","Essai fictif"),"trialRequest"))+
     '</div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5343,7 +5343,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?home47():tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.2 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.1.3 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(pending&&pending.type!=="day") app.querySelectorAll("button,select,input,textarea").forEach(e=>e.disabled=true);
  if(["profile","quickRecall"].includes(next))pads636(app);sync635();retainBoard630?.();
@@ -5634,6 +5634,7 @@ if(a==="home47"&&!demoReport631){
    if(reportView==="profil"&&range69){request("day",{d:range69.to});return;}
    if(reportView==="profil"||reportView==="compare60"){attendance=edit=false;modal=null;openProfileDate59(latestDay59());return;}
   }attendance=edit=false;modal=null;if(frozenY57!==null)frozenY57=0;window.scrollTo?.(0,0);if(tab==="bilan"&&range69&&readsRange632(reportView)){request("day",{d:range69.to});return;}if(tab==="bilan"&&reportView==="deferred"){openOverlapDay67();return;}if(tab==="bilan"&&(scope==="jour"||archiveSession)){request("day",{d:selectedDay});return;}}
+ else if(a==="guide7"){modal=null;setTimeout(()=>window.guide7?.(),80)}
  else if(a==="menu"){modal={type:"mainMenu"};}
  else if(a==="searchMenu"){globalQuery="";modal={type:"globalSearch",facet:"all",max:10};draw();if(!compactPhone47())app.querySelector("#global-search")?.focus({preventScroll:true});return;}
  else if(a==="facet47"&&modal?.type==="globalSearch"){modal.facet=v;modal.max=10;refreshFinder47(false);return}
