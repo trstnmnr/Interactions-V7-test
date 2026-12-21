@@ -1,4 +1,4 @@
-// Interactions 7.7.0
+// Interactions 7.8.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -110,7 +110,7 @@ function outside750(dlg,panel=()=>dlg){
 
  const art=[logo,'<svg viewBox="0 0 64 64"><circle cx="23" cy="21" r="10"/><path d="M5 53v-5c0-16 36-16 36 0v5H5ZM41 13a9 9 0 0 1 0 18M47 37c7 1 12 5 12 12v4H49"/></svg>','<svg viewBox="0 0 64 64"><rect x="5" y="12" width="21" height="14" rx="4"/><rect x="35" y="7" width="21" height="14" rx="4"/><rect x="5" y="39" width="21" height="14" rx="4"/><path d="M37 47h21m-8-8 8 8-8 8"/></svg>',Array.from(glyphs,g=>g.outerHTML).join(''),'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="23"/><path d="M32 17v16l11 6"/></svg>','<svg viewBox="0 0 64 64"><path d="M8 9v46h48M19 43V31m12 12V19m12 24V27m12 16V10"/></svg>'];
  const count=steps.length;
- dlg.innerHTML='<header>'+logo+'<b>Interactions</b><button id="skip7">Passer</button></header>'+
+ dlg.innerHTML='<header>'+logo+'<b>Visite guidée</b><button id="skip7">Passer</button></header>'+
  '<div id="slides7" aria-roledescription="carrousel" role="group" aria-label="Visite guidée">'+steps.map(([k,t,d],i)=>
  '<section aria-label="'+(i+1)+' sur '+count+'"><div class="art7" aria-hidden="true">'+art[i]+'</div><div><small>'+k+'</small><h2>'+t+'</h2><p>'+d+'</p></div></section>').join('')+'</div>'+
  '<label class="launch750"><input type="checkbox" id="animate750"><span></span></label>'+
@@ -169,14 +169,11 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Plus de précision en classe</h3>
- <p>Pause reste en place. Les flèches annulent ou rétablissent un relevé. Touche le nombre de présents pour signaler une absence.</p></section>
- <section><h3>Moins de trajets du pouce</h3>
- <p>Touche à nouveau Bilan pour changer de vue, ou Groupes pour voir les élèves. Dans Différé, les commandes restent en bas.</p></section>
- <section><h3>À ta main</h3>
- <p>Choisis ta main dans « Organiser l’écran » › « Observer ». Le plan agrandi garde sa position.</p></section>
- <section><h3>Un avis, une idée ?</h3>
- <p>« Faire un retour » dans les réglages permet de copier ou partager un message sans joindre le carnet.</p></section>
+ <section><h3>Plan et rotation</h3><p>Le plan agrandi se réajuste quand tu tournes l’écran. Dans Organiser l’écran → Observer, choisis l’espacement des rangées du plan.</p></section>
+ <section><h3>Bilan par élève</h3><p>Le radar s’adapte à la hauteur disponible. Les flèches en bas de la fiche permettent de passer à l’élève voisin.</p></section>
+ <section><h3>Visite guidée</h3><p>Les conseils sont repérables à leur cadre ambré. Retrouve la visite depuis les réglages.</p></section>
+ <section><h3>Faire un retour</h3><p>Dans les réglages, écris en privé via Framaforms ou échange sur le mur public Digipad. Ne partage aucune information sur les élèves.</p></section>
+ <section><h3>Téléphone, tablette et ordinateur</h3><p>Chaque appareil permet de saisir et d’organiser. Les données restent séparées. Une sauvegarde ne fusionne pas deux carnets.</p></section>
  </main>
  <footer><button id="tourNews770">Voir la visite</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;

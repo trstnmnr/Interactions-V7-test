@@ -3082,7 +3082,7 @@ const validOrder730=(order,keys)=>Array.isArray(order)&&order.length===keys.leng
 function readLayout730(){
  let value;
  try{value=JSON.parse(localStorage.getItem(layoutKey730))}catch{}
- return {observe:validOrder730(value?.observe,defaults730.observe)?value.observe:null,home:validOrder730(value?.home,defaults730.home)?value.home:null,left:value?.left===true,hand:["left","right"].includes(value?.hand)?value.hand:"auto"};
+ return {observe:validOrder730(value?.observe,defaults730.observe)?value.observe:null,home:validOrder730(value?.home,defaults730.home)?value.home:null,left:value?.left===true,spacing780:["tight","normal","wide"].includes(value?.spacing780)?value.spacing780:"auto",hand:["left","right"].includes(value?.hand)?value.hand:"auto"};
 }
 let layout730=readLayout730();
 function syncHand770(){
@@ -3153,6 +3153,7 @@ function layoutEditor730(page="observe"){
   }).join("");
   extra.innerHTML=bar?preview():page==="observe"?'<div class="side730"><span>Plan en paysage <small>Sur téléphone</small></span><div>'+["Gauche","Droite"].map((t,i)=>'<button data-side="'+i+'" aria-pressed="'+(draft.left===(i===0))+'">'+t+'</button>').join("")+'</div></div>':"";
   if(page==="observe")extra.insertAdjacentHTML("beforeend",'<div class="side730 hand770"><span>Main préférée <small>Sur téléphone, en vertical</small></span><div role="group" aria-label="Main préférée">'+[["auto","Standard"],["left","Gauche"],["right","Droite"]].map(([k,t])=>'<button data-hand770="'+k+'" aria-pressed="'+(draft.hand===k)+'">'+t+'</button>').join("")+'</div></div>');
+  if(page==="observe")extra.insertAdjacentHTML("beforeend",'<div class="side730 hand770 spacing780"><span>Rangées du plan <small>Hors placement libre</small></span><div role="group" aria-label="Rangées du plan">'+[["auto","Auto"],["tight","Serré"],["normal","Moyen"],["wide","Aéré"]].map(([k,t])=>'<button data-spacing780="'+k+'" aria-pressed="'+(draft.spacing780===k)+'">'+t+'</button>').join("")+'</div></div>');
   q(".hint730").textContent=bar?"Coche les types visibles. Le balayage du plan suit cet ordre. Réussite et le type en cours restent visibles. Les gestes sur un élève gardent leur direction.":page==="observe"?"Sur cet appareil, en direct et en différé. En paysage sur téléphone, les commandes restent à côté du plan.":"Sur cet appareil, les blocs se lisent de haut en bas, puis par rangées sur grand écran.";
   q("[data-reset]").setAttribute("aria-label","Réinitialiser seulement l’onglet "+names[page]);
  }
@@ -3245,17 +3246,18 @@ function layoutEditor730(page="observe"){
   if("cancel" in a)return close();
   if(a.page){page=a.page;render();scroller.scrollTop=0;return}
   if(a.move)return move(id,order().indexOf(id)+Number(a.move),true);
+  if(a.spacing780){draft.spacing780=a.spacing780;render();q('[data-spacing780="'+a.spacing780+'"]').focus({preventScroll:true});return}
   if(a.hand770){draft.hand=a.hand770;render();q('[data-hand770="'+a.hand770+'"]').focus({preventScroll:true});return}
   if(a.side){draft.left=a.side==="0";render();q('[data-side="'+a.side+'"]').focus({preventScroll:true});return}
   if("reset" in a){
    if(page==="bar"){draft.bar=[...defaults730.bar];draft.hide=[]}
-   else{draft[page]=null;if(page==="observe"){draft.left=false;draft.hand="auto"}}
+   else{draft[page]=null;if(page==="observe"){draft.left=false;draft.hand="auto";draft.spacing780="auto"}}
    render();feedback.textContent=names[page]+" · ordre initial";return
   }
   if(!("apply" in a))return;
   try{
    if(s.run!==run||trial!==isTrial||book!==catalog.active)throw Error("Le carnet a changé. Rouvre les réglages.");
-   const pref={observe:draft.observe,home:draft.home,left:draft.left,hand:draft.hand},bar={order:draft.bar,hide:draft.hide};
+   const pref={observe:draft.observe,home:draft.home,left:draft.left,spacing780:draft.spacing780,hand:draft.hand},bar={order:draft.bar,hide:draft.hide};
    const barChanged=JSON.stringify(bar)!==JSON.stringify(bar0),layoutChanged=JSON.stringify(pref)!==before;
    if(barChanged&&(blocked||suspended634()||pendingWrites626()||pending&&pending.type!=="day"))throw Error("Le carnet est indisponible. Réessaie après l’enregistrement.");
    if(layoutChanged){
@@ -5405,7 +5407,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.7.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
+ h='<div class="stack"><strong>Version installée · 7.8.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -6091,6 +6093,16 @@ function fitObserver611(){
   let target=Math.max(minSeat,Math.min(maxSeat,Math.floor((budget-fixed-gapLines*gap-1)/rows)));
   const spare=budget-fixed-target*rows;
   if(spare>0&&gapLines)gap=Math.max(2,Math.min(plan?(vertical761?Math.min(42,Math.round(budget/rows*.27)):largePlan731?32:20):16,Math.floor(spare/(gapLines+1.35))));
+  if(plan&&gapLines>0){
+   const want=({tight:4,normal:9,wide:16})[layout730.spacing780]??Math.max(gap,landscape?9:10);
+   // Les allées explicites font partie du coût fixe. Préserver les cibles quand il reste peu de place.
+   const feasible=Math.floor((budget-fixed-1-rows*44)/gapLines);
+   if(feasible>=2){
+    gap=Math.min(feasible,want);
+    target=Math.max(44,Math.min(maxSeat,Math.floor((budget-fixed-1-gapLines*gap)/rows)));
+   }
+   board.toggleAttribute("data-dense780",gap<5);
+  }else board.removeAttribute("data-dense780");
   const resolve=()=>{
    board.style.setProperty("--seat615",target+"px");
    view.style.setProperty("--row-gap617",gap+"px");
@@ -6137,7 +6149,7 @@ function queueFit611(){if(note634)return;
  fitFrame611=window.requestAnimationFrame(()=>{
   const y=window.scrollY, wasLandscape=fitLandscape611;
   fitObserver611();
-  if(y&&!modal&&!restoring636&&!note634&&tab==="observer"&&wasLandscape===fitLandscape611&&Math.abs(window.scrollY-y)>0.5)window.scrollTo(0,y);
+  if(y&&!app.hasAttribute("data-full640")&&!modal&&!restoring636&&!note634&&tab==="observer"&&wasLandscape===fitLandscape611&&Math.abs(window.scrollY-y)>0.5)window.scrollTo(0,y);
  });
 }
 window.addEventListener?.("resize",()=>{
@@ -6148,8 +6160,36 @@ window.addEventListener?.("resize",()=>{
  });
 });
 // Après rotation, Safari peut stabiliser la hauteur visible après le dernier resize.
-let lateFit723=[];
-function refit723(){
+let lateFit723=[],lastAxis780=innerWidth>innerHeight,stable780=0;
+function settle780(){
+ if(stable780)cancelAnimationFrame(stable780);
+ let prev="",same=0,steps=0;
+ function step(){
+  stable780=0;
+  if(document.hidden||modal||note634||tab!=="observer"||!app.hasAttribute("data-full640"))return;
+  const vp=window.visualViewport;
+  const key=[innerWidth,innerHeight,vp?.width,vp?.height,vp?.offsetTop].join("/");
+  same=key===prev?same+1:0;prev=key;
+  if(same<2&&++steps<18){stable780=requestAnimationFrame(step);return}
+  if(Math.abs((vp?.scale||1)-1)>.02)return;
+  layout441();sideTools50();fitNow750();
+ }
+ stable780=requestAnimationFrame(step)
+}
+function refit723(event){
+ const axis=innerWidth>innerHeight,turned=axis!==lastAxis780||event?.type==="orientationchange";
+ lastAxis780=axis;
+ if(tab==="observer"&&!modal&&!edit&&!attendance&&!note634){
+  if(turned){
+   boardStop50();stop722();cancelPress632();
+   if(app.hasAttribute("data-full640")){
+    const view=app.querySelector("[data-board-scroll611]");
+    if(view){view.style.top="";view.style.removeProperty("--board-fit611");view.removeAttribute("data-overflow611")}
+    if(Math.abs((window.visualViewport?.scale||1)-1)<.02)window.scrollTo(0,0);
+   }
+  }
+  if(app.hasAttribute("data-full640"))settle780()
+ }
  layout441();
  // Ne jamais attendre la fin d’une série de resize pour replacer les commandes du plein écran.
  if(!note634&&!modal&&tab==="observer"&&!edit&&!attendance&&app.hasAttribute("data-task47"))fitNow750();
@@ -7040,6 +7080,17 @@ function setup751(previous){
  function measure(){
   frame=0;if(!body.isConnected)return;
   fold();
+  const plot=body.querySelector(".radar-axis-wrap:not(.radar-all-plot610)");
+  if(plot){
+   // La hauteur hors graphique inclut les rubriques et les commandes fixes.
+   const narrow=small.matches&&innerWidth<=520&&innerHeight>=innerWidth;
+   if(narrow&&!body.querySelector("details[open]")){
+    const base=body.scrollHeight-plot.offsetHeight;
+    const available=Math.max(139,Math.min(169,body.clientHeight-base-3));
+    const width=Math.floor(available*264/232)+"px";
+    if(plot.style.width!==width)plot.style.width=width;
+   }else if(plot.style.width)plot.style.removeProperty("width");
+  }
   const gap=body.scrollHeight-body.clientHeight;
   const show=small.matches&&body.clientHeight+roll.offsetHeight>135&&(adjacent||gap>roll.offsetHeight+1);
   if(adjacent)roll.classList.toggle("page770",gap>1);
@@ -7126,7 +7177,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.7.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.8.0 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -10094,17 +10145,17 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.7.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.8.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
   '<button type="button" class="close770" aria-label="Fermer">×</button></header>'+
-  '<div class="edit770"><div class="kind770" role="group" aria-label="Type de retour">'+
+  '<div class="edit770"><div class="links780"></div><p class="web780">Sites externes · Internet requis. Aucun texte transmis automatiquement. Sur le mur, les messages sont publics.</p><div class="kind770" role="group" aria-label="Type de retour">'+
   ["Problème","Idée","Autre"].map((kind,i)=>'<button data-kind770="'+i+'" aria-pressed="'+(i===0)+'">'+kind+'</button>').join("")+'</div>'+
-  '<label for="text770">Ton message <span class="count770"></span></label>'+
+  '<label for="text770">Brouillon facultatif <span class="count770"></span></label>'+
   '<p id="privacy770">Aucun nom, code ou détail sur un élève.</p>'+
   '<textarea id="text770" aria-describedby="privacy770" maxlength="600" rows="4" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>'+
-  '<p class="hint770">Choisis l’auteur ou la personne qui t’a transmis l’appli. Aucun envoi automatique.</p>'+
+  '<p class="hint770">Tu peux préparer ton message ici puis le copier et le coller sur le site choisi.</p>'+
   '<p role="status"></p></div>'+
   '<footer><button data-copy770 class="'+(native?"":"primary")+'">Copier</button>'+
   (native?'<button data-share770 class="primary">Partager…</button>':"")+
@@ -10115,6 +10166,14 @@ function openFeedback770(){
   '<textarea id="selected770" readonly rows="5" spellcheck="false" autocomplete="off"></textarea>'+
   '<button data-back770>Retour au message</button></section>';
  const get=sel=>dlg.querySelector(sel);
+ // Liens publics uniquement. Ne jamais mettre le texte ou des données du carnet dans une URL.
+ const channels780=[["Retour privé · Framaforms","https://framaforms.org/interactions-retour-prive-1797867004"],["Échanges publics · Digipad","https://digipad.app/p/2057242/29a86e75e73fe8"]];
+ for(const [label,url] of channels780){
+  if(!url)continue;
+  const link=document.createElement("a");
+  link.textContent=label+" ↗";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.referrerPolicy="no-referrer";
+  get(".links780").append(link)
+ }
  const field=get("#text770"),status=get("[role=status]"),counter=get(".count770"),copy=get("[data-copy770]"),send=get("[data-share770]");
  const confirm=get(".confirm770"),manual=get(".manual770"),selected=get("#selected770"),edit=get(".edit770"),footer=get("footer");
  let kind=0,shared="",busy=false;
