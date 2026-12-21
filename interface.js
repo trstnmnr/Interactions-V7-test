@@ -2884,7 +2884,7 @@ function home47(){
  const lead=stale?["Archiver le "+prettyDay(s.live.day),"Séance de la veille ou antérieure","confirmFinish","file"]:primary;
  const alt=stale?after:!allowed?["Voir le plan",null,"direct47","board"]:other;
  return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("project760"),"project760",'aria-label="Projection" title="Projection"')+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
- (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span><h1>'+esc(name)+'</h1>'+
+ (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span><h1>'+b(esc(name)+' ▾',"select710",'class="select710" aria-haspopup="dialog"')+(trial?b("Retour à ma classe","returnClass",'class="back710"'):"")+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+'</div>'+
  (short760.favorites.length?quickBar760()+'</div>':"")+
  '<div class="primary47">'+item(lead[3],lead[0],lead[2])+
@@ -3396,7 +3396,7 @@ function navigation49(){
  const first=open?'<div class="observe-mode64" role="group" aria-current="page" aria-label="Observer">'+
    choice("saisie","play","Direct",!late)+choice("navigation","clock","Différé",late)+'<span aria-hidden="true" class="under49"></span></div>':eye;
  return '<header data-nav49="'+mode+'" class="navigation chrome625 band49'+(open?' top47':'')+(late?' late47':'')+'">'+
- b('<span class="brand49">'+ic("home47")+'</span>',"home47",'class="homeKey49" aria-label="Accueil"'+(home?' aria-current="page"':'')+' ')+
+ b('<span class="brand49">'+(trial?'<span class="trial710">'+ic("home47")+'<small>Essai</small></span>':ic("home47"))+'</span>',"home47",'class="homeKey49" aria-label="'+(trial?"Accueil de l’essai fictif":"Accueil")+'"'+(home?' aria-current="page"':'')+' ')+
  '<nav aria-label="Rubriques" class="rail49">'+first+dest("bilan","Bilan",tab==="bilan"?"Bilan, ouvrir les vues":"Bilan")+dest("codes","Groupes","Élèves et groupes"+(tab==="codes"&&otherPane770()?(otherPane770()==="g"?", afficher les groupes":", afficher les élèves"):""))+'</nav>'+
  b(ic("settings"),open?"more47":"menu",'class="gear49" aria-label="'+(open?"Options d’observation et réglages":"Réglages et carnets")+'" aria-haspopup="dialog" aria-expanded="'+(modal?.type===(open?"more47":"mainMenu"))+'"')+'</header>'
 }
@@ -5407,7 +5407,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.9.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
+ h='<div class="stack"><strong>Version installée · 7.10.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -5419,15 +5419,15 @@ function sheets(){
     (writeAlerts626.length?entry731("file","Écritures à vérifier","writes626"):"")+
     '<div class="status731"><span id="copy721" role="status"></span><span data-ready7>Hors ligne non confirmé</span><span class="offline731">Prêt hors ligne</span></div>'+
     '<div class="main731">'+
-    section731("Application",entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("feedback770","Faire un retour","feedback770")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
+    section731("Application",entry731("book","En savoir plus","about710")+entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("feedback770","Faire un retour","feedback770")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
     section731(trial?"Essai fictif":esc(bookName()),
      (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Mes données","tab:fichiers"))+
-     entry731("file","Fiches, journal et contrôles","work79")+entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
+     entry731("flask","Année fictive et carnets","select710")+entry731("school","Observateur invité","guest710")+entry731("file","Fiches, journal et contrôles","work79")+entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
      (trial?entry731("flask","Carnets fictifs","trialRequest"):entry731("school","Changer de classe","booksMenu")))+'</div>'+
     '<div class="extra731">'+
     fold731("Horaires et emploi du temps",entry731("schedule721","Horaires du direct","opening65")+entry731("calendar51","Emploi du temps","planDate68"))+
     fold731("Aide et diagnostic",
-      (trial?"":entry731("flask","Essai fictif","trialRequest"))+(BOOT.native?entry731("timer721","Temps de démarrage","launchDetails628"):""))+
+      (BOOT.native?entry731("timer721","Temps de démarrage","launchDetails628"):""))+
     '</div></div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
@@ -5577,6 +5577,10 @@ function sheets(){
    '<details><summary>Voir les données du fichier</summary>'+previewClass637(modal.source637)+'<div class="codes637">'+codes.map(c=>'<span><strong>'+esc(c.name)+'</strong> '+esc(c.level||"—")+'</span>').join("")+'</div></details>'+
    '<p class="muted">Le journal sera vide. Les notes, groupes, absences et autres réglages ne sont pas importés.</p>'+
    '<p>« '+esc(bookName())+' » sera conservé.'+(current(s)?' Le direct en cours sera mis en pause.':'')+'</p>'+'</div>';
+ }else if(modal.type==="select710"){
+  title="Choisir un carnet";
+  h='<div class="stack"><h3>Mes classes</h3>'+(trial?b("Retour à ma classe","returnClass"):catalog.books.map(x=>b((catalog.active===x.id?"✓ ":"")+esc(x.name),"openBook:"+x.id,catalog.active===x.id?"disabled":"")).join("")+b("Nouveau carnet…","newBookMenu")+b("Gérer mes classes","booksMenu"))+
+  '<h3>Essais séparés</h3>'+b("Année fictive · 5 périodes","annual710",'class="primary"')+'<p class="muted">24 élèves inventés. Le direct en cours sera mis en pause.</p>'+b("Carnet d’essai vide","trial:empty")+b("Autres essais","trialRequest")+'</div>';
  }else if(modal.type==="books"){
   title="Choisir une classe";
   h='<p class="settings-note">Un carnet par classe ou année ; les groupes se créent dans le carnet actif. Changer de carnet met sa séance en pause.</p>'+
@@ -5746,7 +5750,9 @@ const searchActions=[
  ["settings","Réglages",{action:"menu"},"paramètres préférences options configuration"],
  ["display","Apparence et repères",{action:"displayMenu"},"clair sombre auto thème couleur forme plan légende contraste affichage niveau genre"],
  ["books","Carnets",{action:"booksMenu"},"carnet classe effectif cahier"],
- ["trial","Essai fictif",{action:"trialRequest"},"tester essai essai demo fictif test personnel"],
+ ["trial","Année fictive",{action:"select710"},"tester essai démo fictif test personnel année fictive carnets"],
+ ["guest710","Observateur invité",{action:"guest710"},"collègue invitation comparer groupe"],
+ ["about710","En savoir plus",{action:"about710"},"historique avenir données projet"],
  ["work79","Fiches, journal et contrôles",{action:"work79"},"papier fiche collègue journal historique observation mode essentiel sauvegarde vérifier"],
  ["files","Mes données",{action:"tab:fichiers"},"fichier fichiers importer restaurer sauvegarde backup exporter export csv json partager"],
  ["observer","Observer",{action:"tab:observer"},"saisie plan grille parole aide rappel"],
@@ -7178,7 +7184,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.9.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.10.0 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -7342,6 +7348,10 @@ function command(action){
  if(action==="free750"){modal=null;edit=attendance=false;draw();openFree750();return}
  if(modal&&["gap637","noGap637","seat637","shuffle45","fill637","seat48","batchMode611","batchAmount611","batchPick611","activitySuggestion"].includes(action.split(":")[0]))edited750.add(modal);
  if(action==="layout730"){modal=null;draw();layoutEditor730();return}
+ if(action==="select710"){modal={type:"select710"};draw();return}
+ if(action==="about710"){window.open("./projet.html","_blank","noopener");return}
+ if(action==="guest710"){modal=null;draw();guest710();return}
+ if(action==="annual710"){if(trial&&s.annual48){modal=null;draw();return}if(current(s)&&!confirm("Mettre le direct en pause et ouvrir l’année fictive ?"))return;command("trial:annual48");return}
  if(action==="work79"){modal=null;draw();work79();return}
  if(action==="feedback770"){openFeedback770();return}
  if(action==="share750"){modal={type:"share750"};draw();return}
@@ -8924,7 +8934,7 @@ window.L4={
    clearTimeout(jobTimer632);jobTimer632=null;
    document.getElementById("jobWait632")?.remove();
   }
-  if(pending.pack?.paper79)window.done79?.(d);
+  if(pending.pack?.paper79?.source==="invite")window.done710?.(d);else if(pending.pack?.paper79)window.done79?.(d);
   if(d.s){clearTimeout(writeTimer632);writeTimer632=null;}
   if(d.error&&(pending.type==="renameBook"||pending.type==="newBook")&&!modal){
    modal={type:pending.type,name632:pending.name,size632:String(pending.count??"")};
@@ -10148,7 +10158,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.9.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.10.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
@@ -10255,7 +10265,7 @@ function essential79(){return pref79("essential")==="1"}
 function prompts79(){return ["Ce que j’ai remarqué","Une question","À essayer"]}
 function reviewForm79(){return '<div class="ixFields"><label>Observation <select id="quality79"><option value="">Non renseignée</option><option>Suivie</option><option>Avec interruptions</option><option>Très partielle</option></select></label><details><summary>Journal facultatif</summary>'+prompts79().map((t,i)=>'<label>'+t+'<textarea id="j79'+i+'" maxlength="300" rows="2"></textarea></label>').join("")+'</details></div>'}
 function reviewRead79(){return {quality:document.querySelector("#quality79")?.value||"",notes:prompts79().map((_,i)=>document.querySelector("#j79"+i)?.value.trim()||"")}}
-function source79(d){let p=d.paper79;return p?" · "+(p.peer?"Collègue":"Moi")+" · "+(p.source==="papier"?"Fiche ":"Mémoire ")+esc(p.ref):" · Différé"}
+function source79(d){let p=d.paper79;return p?" · "+(p.peer?"Collègue":"Moi")+" · "+(p.source==="papier"?"Fiche ":p.source==="invite"?"Invitation ":"Mémoire ")+esc(p.ref):" · Différé"}
 function map79(p,codes){
  const names=new Map(codes.map(c=>[c.id,c.name])),board="<small>TABLEAU</small>",rows=p.free750?.rows||Math.ceil(p.desks.length/7);
  return '<div class="map79">'+(p.boardBelow?"":board)+'<div style="aspect-ratio:7/'+rows+'">'+p.desks.map((v,i)=>{
@@ -10338,4 +10348,90 @@ function work79(){
   }
  };
  q("paper").click();dlg.showModal()
+}
+
+function purge710(){
+ try{const prefix="invite710:"+location.pathname.replace(/index[.]html$/,"")+":";
+ for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefix)))if(JSON.parse(localStorage.getItem(k)).expires<Date.now())localStorage.removeItem(k)}catch{}
+}
+purge710();
+window.try710=()=>{if(trial&&s.annual48)dispatch("lab48");else dispatch("annual710")};
+function guest710(){
+ const {read,download,validate,validateReturn,check,labels}=window.exchange710;
+ const dlg=document.createElement("dialog");dlg.id="guest710";dlg.className="ixFields";dlg.setAttribute("aria-label","Observateur invité");
+ const q=id=>dlg.querySelector("#"+id),cohorts=["tous","CE1","CE2",...groupList(s).map(g=>g.id)].filter(cohort=>selectedCodes({...s,cohort}).length);
+ const run=s.run,book=s.ix79?.book,prefix="invite710:"+location.pathname.replace(/index[.]html$/,"")+":";
+ let busy=false;
+ function clean(){
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+   try{if(JSON.parse(localStorage.getItem(key)).expires<Date.now())localStorage.removeItem(key)}catch{}
+  }
+ }
+ dlg.innerHTML='<header><b>Observateur invité · bêta</b><button id="leave710">Fermer</button></header><p>'+(trial?'Essai fictif · ':'')+'Transmets une invitation par un canal adapté. Le collègue ouvre <a target="_blank" rel="noopener" href="./invite.html">la page invité</a> sur son appareil, choisit le fichier puis te rend les totaux.</p><button id="url710">Copier le lien invité</button><details id="make710"><summary>Créer une invitation</summary><label>Classe ou groupe<select id="team710">'+cohorts.map(g=>'<option value="'+esc(g)+'" '+(g===s.cohort?'selected':'')+'>'+esc(cohortTitle({...s,cohort:g}))+'</option>').join("")+'</select></label><p id="codes710"></p>'+K.map(k=>'<label><input id="g'+k+'" type="checkbox" '+(s.scene===k?'checked':'')+'> '+labels[k]+'</label>').join("")+'<label>Date<input type="date" id="day710" value="'+day()+'"></label><label>Début<input type="time" id="from710"></label><label>Fin<input type="time" id="to710"></label><p>Entre 8 h et 17 h. Le fichier contient ces codes, les indicateurs cochés, le créneau et une référence. Aucun profil ni journal. Le retour est accepté ici pendant 14 jours après la séance. Les références expirées sont purgées à la prochaine utilisation. Les fichiers téléchargés restent à supprimer manuellement.</p><button class="primary" id="create710">Télécharger l’invitation</button></details><details id="receive710"><summary>Comparer et intégrer un retour</summary><p>Depuis le même carnet et le même navigateur, après la séance. Vérifie la provenance du fichier auprès du collègue.</p><input type="file" id="file710" accept=".json"><div id="preview710"></div></details><p role="alert" id="msg710"></p>';
+ document.body.append(dlg);const alert=t=>q("msg710").textContent=t;
+ q("leave710").onclick=()=>{if(!busy)dlg.close()};dlg.oncancel=e=>{if(busy)e.preventDefault()};dlg.onclose=()=>{dlg.remove();window.done710=null};
+ q("url710").onclick=async()=>{const url=new URL("./invite.html",location.href).href;try{await navigator.clipboard.writeText(url);alert("Lien copié. Envoie séparément le fichier Invitation.")}catch{alert(url)}};
+ const roster=()=>s.codes.filter(c=>selectedCodes({...s,cohort:q("team710").value}).includes(c.id));
+ (q("team710").onchange=()=>q("codes710").textContent=roster().map(c=>c.name).join(" · "))();
+ function ready(){
+  check(book&&book===s.ix79?.book&&s.run===run&&!pending&&!writeError&&acked===s.rev&&!blocked&&!demoReport631,"Attends la sauvegarde et rouvre ce carnet.");
+  clean();return [...window.read79(run,s.rev),...s.live?[s.live]:[]]
+ }
+ q("create710").onclick=()=>{try{
+  ready();const team=q("team710").value,people=roster(),date=q("day710").value,from=q("from710").value,to=q("to710").value,scenes=K.filter(k=>q("g"+k).checked);
+  check(agendaDate63(date)&&from>="08:00"&&from<to&&to<="17:00"&&scenes.length,"Choisis un indicateur et un créneau entre 8 h et 17 h.");
+  const expires=+new Date(date+"T"+to)+14*86400000;check(expires>Date.now(),"Créneau trop ancien.");
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+  const m=validate({type:"ix-invite-1",token,date,from,to,scenes,codes:people.map(c=>c.name)});
+  const ids=people.map(c=>s.ix79.ids[c.id]);check(ids.every(Boolean));
+  localStorage.setItem(prefix+token,JSON.stringify({book,ids,team,expires,date,from,to,scenes,trial}));
+  download("Invitation",m);alert("Téléchargement lancé · "+token.slice(0,8)+". Vérifie le fichier.")
+ }catch(e){alert(e.message)}};
+ const preview=q("preview710");
+ let generation=0;
+ q("file710").onchange=async e=>{
+  const seq=++generation;preview.replaceChildren();alert("");
+  try{
+   const r=await read(e.target.files[0]);if(seq!==generation||!dlg.open)return;
+   const records=ready();check(typeof r.token==="string"&&/^[a-f0-9]{32}$/.test(r.token));
+   const a=JSON.parse(localStorage.getItem(prefix+r.token));check(a&&a.book===book&&a.trial===trial,"Invitation absente, expirée ou associée à un autre carnet.");
+   const people=a.ids.map(uid=>s.codes.find(c=>s.ix79.ids[c.id]===uid));check(people.every(Boolean),"Un élève a quitté le carnet. Vérifie les codes avec le collègue.");
+   validateReturn(r,{token:r.token,codes:people,scenes:a.scenes});
+   const from=+new Date(a.date+"T"+a.from),to=+new Date(a.date+"T"+a.to),ref=r.token.toUpperCase(),d=a.date;
+   const paper79={ref,peer:true,source:"invite",group:groupList(s).find(g=>g.id===a.team)?.name||(["CE1","CE2","tous"].includes(a.team)?cohortTitle({...s,cohort:a.team}):"Groupe invité"),absent:people.filter((c,i)=>r.rows[i]==="A").map(c=>c.id)};
+   let lines="",excluded=0;const conflicts=new Set();
+   const items=a.scenes.map((scene,j)=>{
+    const values=[];
+    people.forEach((c,i)=>{
+     const n=r.rows[i]==="A"?"A":r.rows[i][j];if(n===null)return;
+     let total=0,overlap=false,partial=false;
+     for(const x of records.filter(x=>x.day===d)){
+      for(const w of x.windows)if(w.scene===scene&&w.present.includes(c.id)&&w.start<to&&(w.end??Infinity)>from){
+       overlap=true;if(w.start>from||(w.end??Infinity)<to)partial=true;
+       total+=x.events.filter(v=>v.w===w.id&&v.kind==="observation"&&!v.cancel&&v.p===c.id&&v.at>=from&&v.at<to).length
+      }
+      for(const v of x.deferred||[])if(v.scene===scene&&v.from<to&&v.to>from){
+       const pair=v.values.find(y=>y[0]===c.id);if(pair){overlap=true;if(v.from!==from||v.to!==to)partial=true;total+=pair[1]}
+      }
+     }
+     if(overlap){excluded++;if(n==="A")conflicts.add(c.id)}else if(n!=="A")values.push([c.id,n]);
+     lines+='<tr><td>'+esc(c.name)+' · '+labels[scene]+'</td><td>'+n+'</td><td>'+(overlap?(partial?"Partiel":total):"—")+'</td><td>'+(overlap?"Exclu":n==="A"?"Absent":"Ajouter")+'</td></tr>'
+    });return {scene,values}
+   }).filter(x=>x.values.length);
+   const pack={d,from,to,items,activity:"Observation invitée",paper79};
+   paper79.absent=paper79.absent.filter(id=>!conflicts.has(id));
+   preview.innerHTML='<p>'+esc(d+' · '+a.from+' – '+a.to+' · '+r.token.slice(0,8))+'</p><table><tr><th>Code actuel</th><th>Invité</th><th>Ici</th><th>Choix</th></tr>'+lines+'</table><p>'+excluded+' chevauchement(s) exclu(s). « Partiel » indique des créneaux différents. Les absences restent propres au retour. Vérifie les codes en cas de renommage.</p>';
+   checkPaper79(pack,records);check(items.length,"Comparaison seule. Aucun compteur nouveau à intégrer.");
+   check(to<=Date.now(),"Attends la fin du créneau puis rouvre le retour.");
+   const rev=s.rev,apply=document.createElement("button");apply.textContent="Intégrer les compteurs nouveaux";apply.className="primary";preview.append(apply);
+   apply.onclick=()=>{try{
+    if(busy)return;check(rev===s.rev&&!current(s),"Mets le Direct en pause et rouvre le retour.");
+    checkPaper79(pack,ready());check(Date.now()<=a.expires,"Invitation expirée.");
+    if(!confirm("Ajouter les valeurs indiquées au bilan, sans modifier les observations existantes ?"))return;
+    busy=true;q("file710").disabled=true;request(d<day()?"savePastRecall65":"saveTodayRecall617",{pack,run,rev})
+   }catch(x){busy=false;q("file710").disabled=false;alert(x.message)}}
+  }catch(x){alert(x.message)}finally{q("file710").value=""}
+ };
+ window.done710=d=>{busy=false;q("file710").disabled=false;if(d.error||!d.recallSaved65)alert(d.error||"Vérifie le journal.");else dlg.close()};
+ dlg.showModal()
 }

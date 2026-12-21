@@ -1,4 +1,4 @@
-// Interactions 7.9.0
+// Interactions 7.10.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -87,12 +87,12 @@ function outside750(dlg,panel=()=>dlg){
  document.addEventListener('visibilitychange',intro750);
 
  const steps=[
-  ['Carnet d’observation','Qui participe en classe ?','Avec Interactions, note les prises de parole, les aides, les rappels et les réussites. Le bilan montre quels élèves tu as peu observés.'],
+  ['Carnet d’observation','Qui participe en classe ?','Compte les prises de parole, aides et rappels. Essaie avec 24 élèves inventés sur cinq périodes. Tes saisies restent dans ce navigateur, séparées de ta classe.'],
   ['Ma classe','Un code par élève','Indique le nombre d’élèves pour créer les codes, ou colle ta liste sans prénoms. Tu as déjà un carnet ? Choisis « Importer une sauvegarde ou une liste ».'],
   ['Plan de classe','Retrouve ta salle','Dans Plan, choisis une disposition proche de ta classe. Avant la séance ou en pause, utilise Placement libre pour déplacer les tables.'],
   ['En direct','Un appui pour compter','Touche Démarrer, puis une place pour compter. Maintiens le doigt pour lire la fiche sans compter. Glisse sur le bandeau pour changer de catégorie.'],
   ['Après la séance','Un oubli ?','Dans Différé, choisis un élève ou un groupe. Ajoute les horaires pour compter le relevé dans le bilan. Tu peux aussi garder une simple note.'],
-  ['Bilan','Prépare la suite','Dans Bilan, compare les observations par élève. Pour garder une copie du carnet, ouvre la roue dentée puis « Sauvegarder et exporter ».']
+  ['Bilan','Prépare la suite','Dans Bilan, compare les observations par élève. Pour garder une copie du carnet, ouvre la roue dentée puis « Mes données ».']
  ];
  const tips=[
  ['import','#import7','Reprendre ma classe','Choisis une sauvegarde d’Interactions ou une liste de codes. Vérifie l’aperçu avant de confirmer.'],
@@ -169,12 +169,11 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Observer sur papier ou à deux</h3><p>Dans les réglages, ouvre Fiches, journal et contrôles. Imprime les codes utiles et reprends les totaux avec la référence de la feuille.</p></section>
- <section><h3>Relire une séance</h3><p>À la fermeture, précise la qualité du suivi ou note une piste. Retrouve aussi les plans des nouvelles plages en classe dans le journal.</p></section>
- <section><h3>Mes données</h3><p>Vérifie une sauvegarde sans la restaurer. Les appareils restent indépendants. Pour préparer un deuxième appareil, pars d’une sauvegarde complète créée en V7.9.</p></section>
- <section><h3>Mode essentiel</h3><p>Dans Fiches, journal et contrôles, essaie une barre simplifiée pour le Direct. Tu peux revenir à tes réglages à tout moment.</p></section>
+ <section><h3>Changer de carnet</h3><p>Touche le nom de ta classe sur l’accueil pour ouvrir l’année fictive. Ses données sont séparées.</p></section>
+ <section><h3>Observateur invité · bêta</h3><p>Dans les réglages, prépare une invitation limitée à certains codes et indicateurs. Compare les résultats avant de les intégrer.</p></section>
+ <section><h3>Suivre le projet</h3><p>Retrouve les principes, l’historique et les pistes de développement dans En savoir plus.</p></section>
  </main>
- <footer><button id="tourNews770">Voir la visite</button><button id="closeNews770" autofocus>Compris</button></footer>`;
+ <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;
  document.body.append(news);
  outside750(news);
@@ -185,7 +184,7 @@ function outside750(dlg,panel=()=>dlg){
  window.news770=openNews770;
  news.onclose=markWelcome770;
  el('#closeNews770').onclick=()=>news.close();
- el('#tourNews770').onclick=()=>{news.close();visit()};
+ el('#tourNews770').onclick=()=>{news.close();window.try710()};
  function scan(){
   if(document.documentElement.hasAttribute("data-project760"))return hide();
   if(dlg.open||document.hidden||!el('#fatal7').hidden||el('dialog[open]')||el('#welcome644'))return hide();

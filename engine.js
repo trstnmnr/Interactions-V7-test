@@ -1,4 +1,4 @@
-// Interactions 7.9.0
+// Interactions 7.10.0
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -1680,7 +1680,7 @@ function snapshot79(n){
  x.windows[x.windows.length-1].planIndex79=i
 }
 function reviewOK79(r){return r&&["","Suivie","Avec interruptions","Très partielle"].includes(r.quality)&&Array.isArray(r.notes)&&r.notes.length===3&&r.notes.every(t=>typeof t==="string"&&t.length<=300)}
-function paperOK79(p){return p&&typeof p.ref==="string"&&/^[A-Z0-9-]{5,32}$/.test(p.ref)&&typeof p.peer==="boolean"&&typeof p.group==="string"&&p.group.length<=100&&Array.isArray(p.absent)&&p.absent.every(i=>count(i,1,1e8))&&["papier","memoire"].includes(p.source)}
+function paperOK79(p){return p&&typeof p.ref==="string"&&/^[A-Z0-9-]{5,32}$/.test(p.ref)&&typeof p.peer==="boolean"&&typeof p.group==="string"&&p.group.length<=100&&Array.isArray(p.absent)&&p.absent.every(i=>count(i,1,1e8))&&["papier","memoire","invite"].includes(p.source)}
 function validExtra79(x){
  return (x.review79===undefined||reviewOK79(x.review79))&&
  (x.plans79===undefined||Array.isArray(x.plans79)&&x.plans79.length<=350&&x.plans79.every(p=>p&&typeof p.name==="string"&&Array.isArray(p.desks)&&p.desks.length<=1000&&p.desks.every(Number.isInteger)&&validFree750(p)))&&
