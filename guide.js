@@ -1,4 +1,4 @@
-// Interactions 7.8.0
+// Interactions 7.9.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,11 +169,10 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Plan et rotation</h3><p>Le plan agrandi se réajuste quand tu tournes l’écran. Dans Organiser l’écran → Observer, choisis l’espacement des rangées du plan.</p></section>
- <section><h3>Bilan par élève</h3><p>Le radar s’adapte à la hauteur disponible. Les flèches en bas de la fiche permettent de passer à l’élève voisin.</p></section>
- <section><h3>Visite guidée</h3><p>Les conseils sont repérables à leur cadre ambré. Retrouve la visite depuis les réglages.</p></section>
- <section><h3>Faire un retour</h3><p>Dans les réglages, écris en privé via Framaforms ou échange sur le mur public Digipad. Ne partage aucune information sur les élèves.</p></section>
- <section><h3>Téléphone, tablette et ordinateur</h3><p>Chaque appareil permet de saisir et d’organiser. Les données restent séparées. Une sauvegarde ne fusionne pas deux carnets.</p></section>
+ <section><h3>Observer sur papier ou à deux</h3><p>Dans les réglages, ouvre Fiches, journal et contrôles. Imprime les codes utiles et reprends les totaux avec la référence de la feuille.</p></section>
+ <section><h3>Relire une séance</h3><p>À la fermeture, précise la qualité du suivi ou note une piste. Retrouve aussi les plans des nouvelles plages en classe dans le journal.</p></section>
+ <section><h3>Mes données</h3><p>Vérifie une sauvegarde sans la restaurer. Les appareils restent indépendants. Pour préparer un deuxième appareil, pars d’une sauvegarde complète créée en V7.9.</p></section>
+ <section><h3>Mode essentiel</h3><p>Dans Fiches, journal et contrôles, essaie une barre simplifiée pour le Direct. Tu peux revenir à tes réglages à tout moment.</p></section>
  </main>
  <footer><button id="tourNews770">Voir la visite</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;

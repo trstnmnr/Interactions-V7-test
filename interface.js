@@ -365,7 +365,7 @@ function mutate(fn,redraw=true,skipSchool=false){
  if(blocked)throw Error("Restaure une sauvegarde dans Fichiers avant de saisir.");
  if(pendingWrites626())throw Error("Consulte l’écriture en attente dans Réglages avant de saisir.");
  if(pending&&pending.type!=="day")throw Error("Attends la fin de l’action en cours.");
- const n=copy(s),rosterBefore48=n.rosterUndo616;if(!skipSchool&&schoolGuard()&&schoolWindowExpired(n))expiredClose60(n);fn(n);if(n.activity&&["activity","cohort","place","phase","mode","scene","discipline"].some(k=>n[k]!==s[k]))rememberActivity(n);n.rev=s.rev+1;if(!valid(n))throw Error("Cette modification est incohérente.");prepareUndo48(s,n,rosterBefore48);s=n;
+ const n=copy(s),rosterBefore48=n.rosterUndo616;if(!skipSchool&&schoolGuard()&&schoolWindowExpired(n))expiredClose60(n);fn(n);if(n.activity&&["activity","cohort","place","phase","mode","scene","discipline"].some(k=>n[k]!==s[k]))rememberActivity(n);n.rev=s.rev+1;stamp79(n,s);if(!valid(n))throw Error("Cette modification est incohérente.");prepareUndo48(s,n,rosterBefore48);s=n;
  if(nav64||rosterFilter.startsWith("g-")||selecting||editingRoster!==null)reconcileRoster630();
  if(!BOOT.native)acked=s.rev;else{watchWrite632();ixNotify634();}
  if(redraw)draw();
@@ -852,7 +852,7 @@ function panel38(page="menu",entry=null,event=null){
 }
 
 function scenes(){
- const active=active38(),kinds=(s.bar638?.order||[...K,"win"]).filter(k=>k===s.scene||!s.bar638?.hide.includes(k));
+ const active=active38(),kinds=essential79()&&!active?[...K]:(s.bar638?.order||[...K,"win"]).filter(k=>k===s.scene||!s.bar638?.hide.includes(k));
  return '<div class="scenes'+(ready642()?' arrows642':'')+'" style="--nk:'+kinds.length+'" role="group" aria-label="Type de relevé">'+kinds.map(k=>b((ready642()?'<span class="arr642">'+({win:"↑",parole:"↓",aide:"←",rappel:"→"})[k]+'</span>':"")+ic(({win:"win47",parole:"speech",aide:"palm47",rappel:"bell"})[k])+(k==="win"?"Réussite":LABEL[k]),k==="win"?"win38":"scene:"+k,'aria-pressed="'+(k==="win"?active:!active&&s.scene===k)+'" '+(s.locked&&s.scene!==k?"disabled":""))).join("")+'</div>';
 }
 function arrange(s,ids,order,subject=""){
@@ -5407,7 +5407,7 @@ function sheets(){
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.8.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
+ h='<div class="stack"><strong>Version installée · 7.9.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -5421,8 +5421,8 @@ function sheets(){
     '<div class="main731">'+
     section731("Application",entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("feedback770","Faire un retour","feedback770")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
     section731(trial?"Essai fictif":esc(bookName()),
-     (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Sauvegarder et exporter","tab:fichiers"))+
-     entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
+     (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Mes données","tab:fichiers"))+
+     entry731("file","Fiches, journal et contrôles","work79")+entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
      (trial?entry731("flask","Carnets fictifs","trialRequest"):entry731("school","Changer de classe","booksMenu")))+'</div>'+
     '<div class="extra731">'+
     fold731("Horaires et emploi du temps",entry731("schedule721","Horaires du direct","opening65")+entry731("calendar51","Emploi du temps","planDate68"))+
@@ -5647,7 +5647,7 @@ function sheets(){
   h='<div class="stack">'+(w?b("Marquer la plage comme partielle","partial"):"")+b("Archiver et repartir","confirmFinish",'class="primary" '+(!s.live?"disabled":""))+(s.live?'<p class="muted">Les absences restent cochées jusqu’à ce que tu les changes.</p>':'<p class="muted">Aucune séance en cours.</p>')+'</div>';
  }else if(modal.type==="finish"){
   title=s.live&&s.live.day<day()?"Archiver le "+prettyDay(s.live.day)+" ?":"Clore cette séance ?";
-  h='<p>Le journal rejoindra le bilan de la journée. Tu pourras démarrer une autre séance sans ressaisir les absences.</p>'+b("Archiver la séance","finish",'class="primary"');
+  h='<p>Le journal rejoindra le bilan de la journée. Tu pourras démarrer une autre séance sans ressaisir les absences.</p>'+reviewForm79()+b("Archiver la séance","finish",'class="primary"');
  }else if(modal.type==="import3"){
   title="Reprendre la V3 ?";
   h='<p>Le plan, les codes et jusqu’à trois bilans agrégés seront repris. Les anciens horaires ne sont pas inventés et la V3 reste intacte.</p>'+b("Reprendre les données V3","doImport3",'class="primary"');
@@ -5747,7 +5747,8 @@ const searchActions=[
  ["display","Apparence et repères",{action:"displayMenu"},"clair sombre auto thème couleur forme plan légende contraste affichage niveau genre"],
  ["books","Carnets",{action:"booksMenu"},"carnet classe effectif cahier"],
  ["trial","Essai fictif",{action:"trialRequest"},"tester essai essai demo fictif test personnel"],
- ["files","Sauvegarder et exporter",{action:"tab:fichiers"},"fichier fichiers importer restaurer sauvegarde backup exporter export csv json partager"],
+ ["work79","Fiches, journal et contrôles",{action:"work79"},"papier fiche collègue journal historique observation mode essentiel sauvegarde vérifier"],
+ ["files","Mes données",{action:"tab:fichiers"},"fichier fichiers importer restaurer sauvegarde backup exporter export csv json partager"],
  ["observer","Observer",{action:"tab:observer"},"saisie plan grille parole aide rappel"],
  ["codes","Élèves et groupes",{action:"tab:codes"},"code profil niveau effectif élève filles garçons liste groupe"],
  ["groups","Groupes de travail",{action:"groupsMenu"},"matière groupe groupes classe ce1 ce2 niveau"],
@@ -7177,7 +7178,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.8.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.9.0 · local</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -7341,6 +7342,7 @@ function command(action){
  if(action==="free750"){modal=null;edit=attendance=false;draw();openFree750();return}
  if(modal&&["gap637","noGap637","seat637","shuffle45","fill637","seat48","batchMode611","batchAmount611","batchPick611","activitySuggestion"].includes(action.split(":")[0]))edited750.add(modal);
  if(action==="layout730"){modal=null;draw();layoutEditor730();return}
+ if(action==="work79"){modal=null;draw();work79();return}
  if(action==="feedback770"){openFeedback770();return}
  if(action==="share750"){modal={type:"share750"};draw();return}
  if((action==="copyApp750"||action==="sendApp750")&&modal?.type==="share750"){sendApp750(action==="sendApp750");return}
@@ -8124,7 +8126,7 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
  else if(a==="session")modal={type:"session"};
  else if(a==="partial"){mutate(n=>{const w=current(n);if(w)w.partial=true;},false);modal=null;msg("Plage marquée comme partielle.");}
  else if(a==="confirmFinish")modal={type:"finish"};
- else if(a==="finish"){modal=null;lastTouch=null;request("finish");return;}
+ else if(a==="finish"){const review79=reviewRead79();modal=null;lastTouch=null;request("finish",{review79});return;}
  else if(a==="import3")modal={type:"import3"};
  else if(a==="doImport3"){modal=null;request("import3");return;}
  else if(a==="writes626")modal={type:"writes626"};
@@ -8871,7 +8873,7 @@ window.L4={
  poll(){
   if(demoReport631)return JSON.stringify({state:null,job:null});
   if(schoolGuard()&&!blocked&&!suspended634()&&schoolWindowExpired(s)){
-   const n=copy(s);if(expiredClose60(n)){n.rev++;if(valid(n)){s=n;watchWrite632();draw();}}
+   const n=copy(s);if(expiredClose60(n)){n.rev++;stamp79(n,s);if(valid(n)){s=n;watchWrite632();draw();}}
   }
   if(!document.hidden)lastVisiblePoll60=Date.now();
   if(tab==="observer"&&!modal){const livePlan=JSON.stringify(agendaNow63());if(shownCanCapture!==canCapture()||shownAgenda63!==livePlan)draw();}
@@ -8922,6 +8924,7 @@ window.L4={
    clearTimeout(jobTimer632);jobTimer632=null;
    document.getElementById("jobWait632")?.remove();
   }
+  if(pending.pack?.paper79)window.done79?.(d);
   if(d.s){clearTimeout(writeTimer632);writeTimer632=null;}
   if(d.error&&(pending.type==="renameBook"||pending.type==="newBook")&&!modal){
    modal={type:pending.type,name632:pending.name,size632:String(pending.count??"")};
@@ -10001,7 +10004,7 @@ function bilan(){
   const relevant=overlapIndex67(wide?a:[...a,...dated]);
   const items=list.slice(-journalLimit).reverse().map(({d,codes,record})=>{
    const rows=overlapRows67(d,relevant),label=rows.some(x=>x.late>0)?"Recouvrement possible":"Écart à relire";
-   return '<details class="report-details" '+(recentRecallEdit626===d.id?'open':'')+'><summary>'+(wide?prettyDay(day(d.from)).slice(0,5)+' · ':'')+timeTxt(d.from)+'–'+timeTxt(d.to)+' · '+esc(obsName(d.scene))+(d.activity?' · '+esc(d.activity):"")+
+   return '<details class="report-details" '+(recentRecallEdit626===d.id?'open':'')+'><summary>'+(wide?prettyDay(day(d.from)).slice(0,5)+' · ':'')+timeTxt(d.from)+'–'+timeTxt(d.to)+' · '+esc(obsName(d.scene))+source79(d)+(d.activity?' · '+esc(d.activity):"")+
     (rows.length?'<span class="overlap-badge67">'+label+'</span>':"")+'</summary>'+
     '<p class="muted">Renseigné à '+timeTxt(d.at)+(day(d.at)!==day(d.from)?' le '+prettyDay(day(d.at)):'')+' · créneau estimé par toi, sans heure par interaction.</p>'+
     overlapMarkup67(rows,codes)+(rows.length?'<p class="muted">Saisie différée complète :</p>':"")+
@@ -10128,7 +10131,7 @@ function gapsNote621(){
 }
 function filesView(){
  if(trial)return '<section class="panel"><h2 class="bf">Essai fictif</h2><p>Les fichiers ne mélangent pas les observations de test et le carnet de classe.</p>'+b("Carnets fictifs","trialRequest",'class="primary"')+'</section>';
- return '<section class="panel files-priority"><h2 class="bf">Sauvegarder le carnet</h2>'+gapsNote621()+'<p class="muted">La sauvegarde de « '+esc(bookName())+' » contient les codes, les profils et les observations. Garde cette copie privée.</p><div class="stack filebuttons">'+
+ return '<section class="panel files-priority">'+b("Fiches, journal et contrôles","work79")+'<h2 class="bf">Sauvegarder le carnet</h2>'+gapsNote621()+'<p class="muted">La sauvegarde de « '+esc(bookName())+' » contient les codes, les profils et les observations. Garde cette copie privée.</p><div class="stack filebuttons">'+
  b(navMark("shieldSave","Sauvegarder le journal"),"private",'class="primary settings-entry" '+(blocked?'disabled':''))+(!blocked&&!BOOT.catalogBroken?b(navMark("school","Reprendre la classe sans les observations…"),"pick637",'class="settings-entry"'):"")+b("Importer une sauvegarde complète…","restore")+(writeAlerts626.length?b("Écritures à vérifier","writes626"):"")+
  (BOOT.old&&!s.v3&&!blocked&&!s.live&&!days.length?b("Reprendre mon plan et mes bilans V3…","import3"):"")+'</div></section>'+
  '<section class="panel"><h2 class="bf">Exporter des relevés</h2><div class="stack filebuttons">'+b(navMark("download","Relevé privé du direct · CSV"),"privateCSVMenu")+(canShare625()?b(navMark("overview","Voir la synthèse avant export"),"preview"):'<p class="muted">Synthèse à partager indisponible : carnet récupéré ou incomplet.</p>')+'</div>'+
@@ -10145,18 +10148,18 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.8.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.9.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
   '<button type="button" class="close770" aria-label="Fermer">×</button></header>'+
-  '<div class="edit770"><div class="links780"></div><p class="web780">Sites externes · Internet requis. Aucun texte transmis automatiquement. Sur le mur, les messages sont publics.</p><div class="kind770" role="group" aria-label="Type de retour">'+
+  '<div class="edit770"><div class="links780"></div><p class="web780">Sites externes · Internet requis. Aucun texte transmis automatiquement. Sur le mur, les messages sont publics.</p><p>Ne partage aucune information sur tes élèves.</p><details id="draft79"><summary>Préparer un brouillon hors ligne</summary><p>Copie-le avant de fermer. Il ne sera pas conservé.</p><div class="kind770" role="group" aria-label="Type de retour">'+
   ["Problème","Idée","Autre"].map((kind,i)=>'<button data-kind770="'+i+'" aria-pressed="'+(i===0)+'">'+kind+'</button>').join("")+'</div>'+
   '<label for="text770">Brouillon facultatif <span class="count770"></span></label>'+
   '<p id="privacy770">Aucun nom, code ou détail sur un élève.</p>'+
   '<textarea id="text770" aria-describedby="privacy770" maxlength="600" rows="4" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>'+
   '<p class="hint770">Tu peux préparer ton message ici puis le copier et le coller sur le site choisi.</p>'+
-  '<p role="status"></p></div>'+
+  '</details><p role="status"></p></div>'+
   '<footer><button data-copy770 class="'+(native?"":"primary")+'">Copier</button>'+
   (native?'<button data-share770 class="primary">Partager…</button>':"")+
   '<button data-done770>Terminé</button></footer>'+
@@ -10246,4 +10249,93 @@ function openFeedback770(){
  window.visualViewport?.addEventListener("resize",layout);
  window.addEventListener("beforeunload",onLeave);
  document.body.append(dlg);update();layout();dlg.showModal()
+}
+
+function essential79(){return pref79("essential")==="1"}
+function prompts79(){return ["Ce que j’ai remarqué","Une question","À essayer"]}
+function reviewForm79(){return '<div class="ixFields"><label>Observation <select id="quality79"><option value="">Non renseignée</option><option>Suivie</option><option>Avec interruptions</option><option>Très partielle</option></select></label><details><summary>Journal facultatif</summary>'+prompts79().map((t,i)=>'<label>'+t+'<textarea id="j79'+i+'" maxlength="300" rows="2"></textarea></label>').join("")+'</details></div>'}
+function reviewRead79(){return {quality:document.querySelector("#quality79")?.value||"",notes:prompts79().map((_,i)=>document.querySelector("#j79"+i)?.value.trim()||"")}}
+function source79(d){let p=d.paper79;return p?" · "+(p.peer?"Collègue":"Moi")+" · "+(p.source==="papier"?"Fiche ":"Mémoire ")+esc(p.ref):" · Différé"}
+function map79(p,codes){
+ const names=new Map(codes.map(c=>[c.id,c.name])),board="<small>TABLEAU</small>",rows=p.free750?.rows||Math.ceil(p.desks.length/7);
+ return '<div class="map79">'+(p.boardBelow?"":board)+'<div style="aspect-ratio:7/'+rows+'">'+p.desks.map((v,i)=>{
+  if(!names.has(v))return "";
+  const [x,y]=p.free750?.xy[i]||[i%7*1000,Math.floor(i/7)*1000],size=p.free750?.size||960;
+  return '<span style="left:'+x/70+'%;top:'+y/(rows*10)+'%;width:'+size/70+'%;height:'+size/(rows*10)+'%">'+esc(names.get(v))+'</span>'
+ }).join("")+'</div>'+(p.boardBelow?board:"")+'</div>'
+}
+function log79(x){
+ const r=x.review79;
+ return '<details><summary>'+esc(prettyDay(x.day))+' · '+timeTxt(x.start)+' · '+esc(r?.quality||"Suivi non précisé")+'</summary>'+
+ (r?.notes||[]).map((v,i)=>v?'<p><b>'+prompts79()[i]+'</b> '+esc(v)+'</p>':"").join("")+
+ x.windows.map(w=>{const p=x.plans79?.[w.planIndex79];return '<details><summary>Direct · '+timeTxt(w.start)+' · '+esc(obsName(w.scene))+' · '+esc(p?.name||"Sans plan enregistré")+'</summary>'+(p?map79(p,x.codes):"")+'</details>'}).join("")+
+ (x.deferred||[]).map(e=>'<p>'+timeTxt(e.from)+' – '+timeTxt(e.to)+' · '+esc(obsName(e.scene))+source79(e)+' · '+esc(e.paper79?.group)+' · '+esc(e.activity)+' · '+e.values.length+' codes · total '+e.values.reduce((t,v)=>t+v[1],0)+(e.paper79?.absent.length?' · absents '+esc(x.codes.filter(c=>e.paper79.absent.includes(c.id)).map(c=>c.name).join(", ")):"")+'<br>Totaux sans chronologie</p>').join("")+'</details>'
+}
+function work79(){
+ const dlg=document.createElement("dialog");dlg.id="work79";dlg.className="ixFields";dlg.setAttribute("aria-label","Fiches, journal et contrôles");
+ const q=a=>dlg.querySelector("#"+a),val=a=>q(a).value,records=()=>[...window.read79(s.run,s.rev),...s.live?[s.live]:[]];
+ dlg.innerHTML='<header><b>Mon carnet'+(trial?" · Essai":"")+'</b><button id="leave79">Fermer</button></header><nav><button id="paper">Fiches</button><button id="history79">Journal</button><button id="health">Contrôles</button></nav><section id="zone79"></section><p role="alert" id="err79"></p>';
+ document.body.append(dlg);const zone=q("zone79"),err=q("err79");
+ let dirty=false,busy=false;
+ const clear=()=>{if(busy||dirty&&!confirm("Quitter cette saisie sans l’enregistrer ?"))return false;dirty=false;err.textContent="";return true};
+ dlg.oncancel=e=>{e.preventDefault();q("leave79").click()};q("leave79").onclick=()=>{if(clear())dlg.close()};
+ dlg.onclose=()=>{document.getElementById("print79")?.remove();dlg.remove();window.done79=null};
+ window.done79=d=>{busy=false;if(d.error||!d.recallSaved65){err.textContent=d.error||"Vérifie le journal avant de recommencer.";return}dirty=false;dlg.close()};
+ q("history79").onclick=()=>{
+  if(!clear())return;
+  try{const a=records().sort((a,b)=>b.start-a.start);zone.innerHTML='<h3>Journal des séances</h3><div id="rows79"></div><button id="more79">Voir la suite</button>';
+  (q("more79").onclick=()=>{q("rows79").insertAdjacentHTML("beforeend",a.splice(0,15).map(log79).join("")||"Aucune séance.");q("more79").hidden=!a.length})()
+  }catch(e){err.textContent=e.message}
+ };
+ q("health").onclick=()=>{
+  if(!clear())return;
+  try{
+   const a=records(),m=s.ix79,ids=a.flatMap(x=>[x.id,...x.windows.map(w=>w.id),...x.events.map(e=>e.id),...(x.deferred||[]).map(e=>e.id)]),key=m?.book;
+   zone.innerHTML='<h3>État local</h3><p>'+s.codes.length+' codes · '+a.length+' séances, en cours comprise · '+(m&&s.codes.every(c=>m.ids[c.id])?'identifiants élèves présents':'identifiants à initialiser')+'</p><p>'+(!s.archiveGaps621&&a.every(validSession)&&uniq(ids)?'Archives lisibles, aucun identifiant de relevé répété.':'Contrôle incomplet ou doublon. Conserve une copie avant toute restauration.')+'</p><p>Dernier export lancé · '+esc(pref79("out"+key)||"inconnu")+'<br>Copie de cette révision vérifiée · '+esc(m&&pref79("check"+key)===m.revision?"oui":"non")+'</p><label>Vérifier un fichier sans le restaurer<input type="file" id="check79" accept=".json"></label><p role="status" id="answer79"></p><hr><label><input id="essential79" type="checkbox" '+(essential79()?"checked":"")+'> Mode essentiel sur cet appareil</label><p>En Direct, afficher les trois indicateurs sans le raccourci Réussite. Les réglages personnalisés sont conservés.</p>';
+   q("essential79").onchange=e=>{pref79("essential",e.target.checked?"1":"0");draw()};
+   q("check79").onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>maxBackupBytes621)throw Error("Fichier trop volumineux.");
+    const d=parse4(await file.text()),same=m&&m.book===d.state.ix79?.book,match=same&&JSON.stringify(d.state)===JSON.stringify(s)&&JSON.stringify(d.legacy)===JSON.stringify(window.legacy79(s.run,s.rev))&&JSON.stringify(d.sessions)===JSON.stringify(window.read79(s.run,s.rev))&&!d.state.archiveGaps621;
+    if(match)pref79("check"+key,m.revision);
+    q("answer79").textContent=(d.state.archiveGaps621?"Copie partielle":"Format valide")+" · "+d.sessions.length+" archives · "+(match?"État et séances identiques.":same?"Même carnet, contenu différent.":d.state.ix79?"Autre carnet.":"Ancienne copie sans identifiant de carnet.")
+   }catch(e){if(q("answer79"))q("answer79").textContent=e.message}}
+  }catch(e){err.textContent=e.message}
+ };
+ q("paper").onclick=()=>{
+  if(!clear())return;
+  const groups=["tous","CE1","CE2",...groupList(s).map(g=>g.id)].filter(cohort=>selectedCodes({...s,cohort}).length);
+  zone.innerHTML='<h3>Observer seul ou à deux</h3><p>Confie uniquement la feuille au collègue. Récupère-la après la séance. Vérifie que les codes correspondent toujours aux mêmes élèves.</p><div class="pair79"><label>Périmètre<select id="team79">'+groups.map(g=>'<option value="'+esc(g)+'" '+(g===s.cohort?'selected':'')+'>'+esc(cohortTitle({...s,cohort:g}))+'</option>').join("")+'</select></label><label>Observateur<select id="who79"><option>Moi</option><option>Collègue</option></select></label></div><div class="pair79"><label>Date<input type="date" id="date79" max="'+day()+'" value="'+day()+'"></label><label>Activité<input id="activity79" maxlength="42"></label><label>Début<input type="time" id="from79"></label><label>Fin<input type="time" id="to79"></label><label>Source<select id="origin79"><option value="papier">Papier</option><option value="memoire">Mémoire</option></select></label><label>Référence<input id="ref79" maxlength="32" value="'+uid79().slice(0,8).toUpperCase()+'"></label></div><p>Pour une reprise, recopie la référence imprimée. Une référence par feuille.</p><button id="list79">Imprimer la liste</button> <button id="plan79">Avec plan</button> <button id="newref79">Nouvelle référence</button><h3>Reprendre les totaux</h3><p>A = absent · 0 = observé sans occurrence · vide = inconnu. Ces totaux rejoignent le bilan sans créer de chronologie.</p><div id="grid79"></div><button class="primary" id="submit79">Vérifier et enregistrer</button>';
+  q("newref79").onclick=()=>{q("ref79").value=uid79().replace(/-/g,"").slice(-10).toUpperCase()};
+  q("newref79").click();
+  const people=()=>s.codes.filter(c=>selectedCodes({...s,cohort:val("team79")}).includes(c.id)),ref=()=>val("ref79").trim().toUpperCase();
+  let team=val("team79");
+  const table=print=>'<table><thead><tr><th>Code</th><th>A</th><th>Parole</th><th>Aide</th><th>Rappel</th></tr></thead><tbody>'+people().map(c=>'<tr><th>'+esc(c.name)+'</th>'+["a",...K].map(k=>'<td>'+(print?"":'<input aria-label="'+esc(c.name)+' '+k+'" id="'+k+c.id+'" '+(k==="a"?'type="checkbox"':'inputmode="numeric" maxlength="2"')+'>')+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+  q("grid79").innerHTML=table(false);
+  q("team79").onchange=()=>{if(dirty&&!confirm("Changer de groupe efface les compteurs en cours. Continuer ?")){q("team79").value=team;return}team=val("team79");q("grid79").innerHTML=table(false);dirty=false};
+  zone.oninput=e=>{if(e.target.id!=="team79"&&q("grid79"))dirty=true};
+  for(const id of ["list79","plan79"])q(id).onclick=()=>{
+   if(val("origin79")!=="papier"){err.textContent="Sélectionne Papier pour imprimer.";return}
+   if(!/^[A-Z0-9-]{5,32}$/.test(ref())){err.textContent="Référence de 5 à 32 lettres, chiffres ou tirets.";return}
+   const node=document.createElement("article");node.id="print79";
+   node.innerHTML='<h2>Interactions · '+esc(ref())+' · '+esc(val("who79"))+' · '+people().length+' élèves</h2><p>'+esc(val("date79")||"________")+' · '+esc(val("from79")||"__:__")+' – '+esc(val("to79")||"__:__")+' · '+esc(val("activity79")||"Activité ___________________")+'</p><p>A = absent · 0 = observé sans occurrence · vide = inconnu. Restituer la feuille après observation.</p>'+table(true)+(id==="plan79"?'<div style="break-before:page"><h2>Plan · '+esc(ref())+'</h2>'+map79(s,people())+'</div>':"");
+   document.getElementById("print79")?.remove();document.body.append(node);
+   window.addEventListener("afterprint",()=>node.remove(),{once:true});window.print()
+  };
+  q("submit79").onclick=()=>{
+   if(busy)return;
+   try{
+    if(pending||demoReport631||current(s)||writeError||acked<s.rev)throw Error("Mets le Direct en pause et attends la fin de l’enregistrement.");
+    const d=val("date79"),ms=k=>new Date(d+"T"+val(k)).getTime(),from=ms("from79"),to=ms("to79");
+    if(!isDay(d)||!(from<to&&to<=Date.now()))throw Error("Indique la date et les heures d’une observation terminée.");
+    const absent=people().filter(c=>q("a"+c.id).checked).map(c=>c.id);
+    const items=K.map(scene=>({scene,values:people().flatMap(c=>{const v=val(scene+c.id).trim();if(!v)return [];if(absent.includes(c.id)||!/^\d{1,2}$/.test(v))throw Error("Vérifie "+c.name+" · de 0 à 99, aucune valeur si absent.");return [[c.id,+v]]})})).filter(i=>i.values.length);
+    if(!items.length)throw Error("Renseigne au moins un compteur, même égal à zéro.");
+    const pack={d,from,to,activity:val("activity79").trim(),items,paper79:{ref:ref(),source:val("origin79"),peer:val("who79")==="Collègue",absent,group:cohortTitle({...s,cohort:team})}};
+    const a=records();checkPaper79(pack,a);
+    (d<day()?pastRecall65:todayRecall617)(s,a.filter(x=>x!==s.live),pack,Date.now(),!trial);
+    if(!confirm([d,val("who79"),ref(),...items.map(i=>obsName(i.scene)+" · "+i.values.reduce((t,v)=>t+v[1],0))].join(" / ")+" — Ajouter au bilan ?"))return;
+    busy=true;request(d<day()?"savePastRecall65":"saveTodayRecall617",{pack,run:s.run,rev:s.rev});
+   }catch(e){busy=false;err.textContent=e.message}
+  }
+ };
+ q("paper").click();dlg.showModal()
 }

@@ -9,7 +9,7 @@
  }catch{document.querySelectorAll('[data-ready7]').forEach(x=>x.textContent='Hors ligne non confirmé')}
 })();
 (()=>{
- const installed="7.8.0",sw=navigator.serviceWorker;
+ const installed="7.9.0",sw=navigator.serviceWorker;
  let message="Vérification en cours…",ready=null,version="",busy=false,applying=false;
  function paint(){
   const blocked=window.ixBlock722?.()||"";

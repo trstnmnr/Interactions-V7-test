@@ -1,6 +1,6 @@
 'use strict';
 (async()=>{
-// Interactions 7.8.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.9.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
@@ -85,6 +85,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
   try{
    route.check();catalog.checkCurrent637();
    if(trial&&["private","privateCSV","restore","preview","share","import3","renameBook","newBook","books","resetBook57","resetBackup57","speechPreview58","speechApply58","speechBackup58"].includes(j.type))throw Error("Quitte l’essai avant de gérer les carnets ou les fichiers.");
+   if(j.pack?.paper79)checkPaper79(j.pack,[...window.read79(j.run,j.rev),...store.state.live?[store.state.live]:[]]);
    if(j.type==="launchDetails628")x.launchDetails628={...launch628};
    else if(j.type==="exportPending626"||j.type==="shelvePending626"){
     if(!["carnet","reglages"].includes(j.source))throw Error("Écriture en attente introuvable.");
@@ -193,7 +194,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
     const p=await DocumentPicker.exportData(Data.fromString(store.exportReset57()),"Interactions-AVANT-REMISE-A-ZERO-PRIVE.json");
     x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
    }else if(j.type==="finish"){
-    const d=store.state.live?.day||day();x=payload({id:j.id,s:store.finish(Date.now()),past:store.day(d),selectedDay:d,msg:"Séance archivée."});
+    const d=store.state.live?.day||day();x=payload({id:j.id,s:store.finish(Date.now(),j.review79),past:store.day(d),selectedDay:d,msg:"Séance archivée."});
    }else if(j.type==="recallDay65"){
     if(!agendaDate63(j.d)||j.d>day())throw Error("Date de différé invalide.");
     x.recallDay65={date:j.d,windows:store.day(j.d).flatMap(z=>z.windows)};
@@ -268,7 +269,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
       x.msg=p?.length?"Copie partielle enregistrée. Le carnet d’origine n’a pas changé.":"Aucun fichier enregistré.";
      }
     }else{
-     const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-V7-PRIVE-"+day()+".json");
+     const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-V7-PRIVE-"+day()+".json");if(p?.length)pref79("out"+store.state.ix79?.book,new Date().toLocaleString("fr-FR"));
      x.msg=p?.length?(j.baseline?"Copie privée de l’état enregistré. L’écriture en attente n’y figure pas.":"Export lancé · vérifie dans Fichiers."):"Aucun fichier enregistré.";
     }
    }else if(j.type==="restore"){
@@ -334,7 +335,10 @@ window.ixRecent724=(run,id)=>{
 };
 async function start(){
  if(store.blocked)throw Error('Carnet inaccessible. Aucune réinitialisation effectuée.');
+ window.legacy79=()=>copy(store.legacy);
+ window.read79=(run,rev)=>{route.check();catalog.checkCurrent637();store.checkCurrent634();if(store.run634!==run||store.revision632!==rev)throw Error('Carnet modifié ou en attente. Rouvre Mes données.');return store.all()};
  let state=store.state;
+ if(!state.ix79&&state.rev&&!store.pending626.length){state.rev++;stamp79(state,null);store.save(state)}
  if(current(state)){window.ixSkipTour770=true;closeInterruptedWindow60(state);state.rev++;store.save(state)}
  await flush();
  launch628.local=Math.round(performance.now());

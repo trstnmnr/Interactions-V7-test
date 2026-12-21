@@ -1,4 +1,4 @@
-// Interactions 7.5.0
+// Interactions 7.9.0
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -217,6 +217,7 @@ function saveRecall(s,{scene,activity,from,to,values},at=Date.now(),protect=true
 }
 function validSession(s){
  if(!s||!safeId(s.id)||!isDay(s.day)||!time(s.start)||!(s.end===null||time(s.end)&&s.end>=s.start)||!validCodes(s.codes)||!Array.isArray(s.windows)||s.windows.length>350||!Array.isArray(s.events)||s.events.length>12000)return false;
+ if(!validExtra79(s))return false;
  if(s.retro65!==undefined&&(s.retro65!==true||s.end===null||s.windows.length||s.events.length||!Array.isArray(s.deferred)||!s.deferred.length||
     day(s.start)!==s.day||day(s.end)!==s.day||!s.deferred.every(e=>e&&e.from>=s.start&&e.to<=s.end)))return false;
  const a=s.codes.map(c=>c.id), w=new Map();
@@ -284,6 +285,7 @@ function validNotes634(notes){
 }
 
 function valid(s){
+ if(s?.ix79!==undefined&&!good79(s.ix79))return false;
  if(s&&(!checkBar638(s)||!validNotes634(s.notes634)))return false;
  return !!s&&s.version===4&&(s.metadataRecovery625===undefined||s.metadataRecovery625===true)&&(s.archiveGaps621===undefined||validArchiveGaps621(s.archiveGaps621))&&(s.rosterUndo616===undefined||validRosterUndo616(s.rosterUndo616))&&(s.exceptions68===undefined||validExceptions68(s.exceptions68))&&(s.opening65===undefined||validOpening65(s.opening65))&&(s.agenda63===undefined||agendaValid63(s.agenda63))&&count(s.rev,0,1e9)&&safeId(s.run)&&typeof s.v3==="boolean"&&validCodes(s.codes)&&(s.plans624===undefined||validPlans624(s))&&s.codes.every(c=>count(s.next,c.id+1,1e8))&&validDesks(s.desks,activeCodes(s))&&validGaps637(s)&&validFree750(s)&&Array.isArray(s.absent)&&uniq(s.absent)&&s.absent.every(i=>activeCodes(s).includes(i))&&K.includes(s.scene)&&validSubject54(s.discipline)&&validMoment55(s.moment)&&validClass55(s.classContext)&&(["tous","CE1","CE2"].includes(s.cohort)||groupList(s).some(g=>g.id===s.cohort))&&(s.groups===undefined||validGroups(s.groups,activeCodes(s)))&&L.includes(s.place)&&count(s.phase,0,PH.length-1)&&typeof s.locked==="boolean"&&(s.activity===undefined||validActivity(s.activity))&&(s.activityRecent===undefined||(Array.isArray(s.activityRecent)&&s.activityRecent.length<=8&&uniq(s.activityRecent)&&s.activityRecent.every(v=>v&&validActivity(v))))&&(s.boardBelow===undefined||typeof s.boardBelow==="boolean")&&(s.aisleAfter61===undefined||count(s.aisleAfter61,1,6))&&(s.aisleRow69===undefined||count(s.aisleRow69,1,s.desks.length/7-1))&&(s.activityPresets===undefined||(Array.isArray(s.activityPresets)&&s.activityPresets.length<=8&&s.activityPresets.every(isActivityPreset)))&&["plan","grille"].includes(s.mode)&&(s.live===null||validSession(s.live)&&s.live.end===null);
 }
@@ -301,7 +303,7 @@ function openWindow(s,t){
  if(s.live.windows.length>=350)throw Error("Termine la séance avant d’ouvrir une nouvelle plage.");
  const present=selectedCodes(s).filter(id=>!s.absent.includes(id)),baseline=new Map(s.live.codes.map(c=>[c.id,c]));
  const meta=s.codes.filter(c=>present.includes(c.id)&&(c.level!==baseline.get(c.id)?.level||c.group!==baseline.get(c.id)?.group)).map(c=>[c.id,c.level,c.group]);
- s.live.windows.push({id:id4(),start:t,end:null,scene:s.scene,place:s.place,phase:s.phase,present,partial:false,cohortId:s.cohort,...(s.cohort==="tous"?{}:{planned48:[...selectedCodes(s)],...extras48(groupList(s).find(g=>g.id===s.cohort))}),...(s.activity?{activity:s.activity}:{}),...(s.discipline?{discipline:s.discipline}:{}),...(s.plans624&&s.place==="classe"?{plan624:{id:s.plans624.id,name:s.plans624.name}}:{}),...(s.moment?{moment:s.moment}:{}),...(meta.length?{meta}:{}),...(s.cohort!=="tous"?{groupName:cohortTitle(s)}:{})});
+ s.live.windows.push({id:id4(),start:t,end:null,scene:s.scene,place:s.place,phase:s.phase,present,partial:false,cohortId:s.cohort,...(s.cohort==="tous"?{}:{planned48:[...selectedCodes(s)],...extras48(groupList(s).find(g=>g.id===s.cohort))}),...(s.activity?{activity:s.activity}:{}),...(s.discipline?{discipline:s.discipline}:{}),...(s.plans624&&s.place==="classe"?{plan624:{id:s.plans624.id,name:s.plans624.name}}:{}),...(s.moment?{moment:s.moment}:{}),...(meta.length?{meta}:{}),...(s.cohort!=="tous"?{groupName:cohortTitle(s)}:{})});snapshot79(s);
 }
 function capture(s,p,t=Date.now()){
  if(p!==null&&(!selectedCodes(s).includes(p)||s.absent.includes(p)))throw Error("Cet élève n’est pas présent dans le groupe.");
@@ -444,6 +446,8 @@ function parse4(raw){
  if(!backupFits621(raw))throw Error("Sauvegarde trop volumineuse pour être restaurée. Rien n’a été modifié.");
  const d=JSON.parse(raw);
  if(!d||d.schema!==1||!valid(d.state)||d.format!==(d.state.archiveGaps621?"interactions-copie-partielle-621":"lucioles-v4-prive")||!Array.isArray(d.sessions)||d.sessions.length>1800||!d.sessions.every(s=>validSession(s)&&s.end!==null)||!uniq(d.sessions.map(s=>s.id))||d.sessions.some(s=>s.id===d.state.live?.id)||!Array.isArray(d.legacy)||d.legacy.length>3||!d.legacy.every(x=>x&&isDay(x.day)&&count(x.present,0,48)&&count(x.voices,0,48)&&count(x.total,0,9999)))throw Error("Ce fichier n’est pas une sauvegarde Interactions valide.");
+ const a=d.state.ix79;
+ if(a&&(a.rev!==d.state.rev||!d.state.codes.every(c=>safeId(a.ids[c.id]))))throw Error("Identifiants ou révision incomplets.");
  return d;
 }
 function privateCSV4(sessions,live=null){
@@ -623,21 +627,25 @@ function checkRecallArchives617(records,pack){
  for(const x of pack.items)if(records.some(s=>s.day===pack.d&&(s.deferred||[]).some(e=>e.scene===x.scene&&e.from===pack.from&&e.to===pack.to&&e.values.some(([p])=>x.values.some(([q])=>p===q)))))throw Error("Un relevé différé existe déjà pour ce type, ce créneau et un élève sélectionné.");
 }
 function todayRecall617(s,archives,pack,at=Date.now(),protect=true){
+ if(pack?.paper79)checkPaper79(pack,[...archives,...s.live?[s.live]:[]]);
  if(!pack||pack.d!==day(at)||!Array.isArray(pack.items)||!pack.items.length||pack.items.length>K.length||!uniq(pack.items.map(x=>x.scene)))throw Error("La date ou le carnet a changé. Rien n’a été enregistré.");
  const n=copy(s);
  if(protect&&schoolWindowExpired(n,at))closeInterruptedWindow60(n);
  for(const {scene,values} of pack.items)saveRecall(n,{scene,activity:pack.activity,from:pack.from,to:pack.to,values},at,protect);
+ if(pack.paper79)for(const d of n.live.deferred.slice(-pack.items.length))d.paper79=copy(pack.paper79);
  checkRecallArchives617(archives,pack);attach635(n,pack);
  return n;
 }
-function pastRecall65(s,archives,{d,activity,from,to,items},at=Date.now(),protect=true){
+function pastRecall65(s,archives,{d,activity,from,to,items,paper79},at=Date.now(),protect=true){
  if(!agendaDate63(d)||d>=day(at)||!Array.isArray(items)||!items.length||items.length>K.length||!uniq(items.map(x=>x.scene)))throw Error("Choisis un jour déjà passé et des compteurs à renseigner.");
  if(!time(from)||!time(to)||day(from)!==d||day(to)!==d||from>=to)throw Error("Vérifie les heures du créneau choisi.");
  if(protect&&(!teachingTime(from)||to>teachingEnd(from)))throw Error("L’observation doit se situer entre 8 h et 17 h.");
  const prior=[...archives,...(s.live?.day===d?[s.live]:[])].filter(x=>x.day===d);
+ if(paper79)checkPaper79({d,from,to,items,paper79},prior);
  const codes=copy(s.codes), ids=codes.map(c=>c.id), clean=String(activity).trim();
  const report={id:id4(),day:d,start:from,end:to,codes,windows:[],events:[],retro65:true,
   deferred:items.map(x=>({id:id4(),scene:x.scene,activity:clean,from,to,at,values:x.values}))};
+ if(paper79)for(const d of report.deferred)d.paper79=copy(paper79);
  if(!validSession(report)||report.deferred.some(x=>!validRecall(x,report,ids)))throw Error("Renseigne au moins un compteur de 0 à 99 pour un élève du carnet.");
  for(const d of report.deferred)if(prior.some(x=>(x.deferred||[]).some(e=>e.scene===d.scene&&e.from===d.from&&e.to===d.to&&e.values.some(([p])=>d.values.some(([q])=>p===q)))))throw Error("Un relevé différé existe déjà pour ce type, ce créneau et un élève sélectionné.");
  return report;
@@ -789,7 +797,7 @@ function validRecallVoids626(s,ids){
  const active=new Map((s.deferred||[]).map(e=>[e.id,e])),heads=new Map(),keys=new Set();
  for(const x of list){
   if(!x||typeof x.retro!=="boolean"||!x.entry||!time(x.withdrawn)||x.withdrawn<x.entry.at||
-     !validRecall(x.entry,{...s,retro65:x.retro||undefined},ids)||x.entry.values.length!==1||
+     (x.entry?.paper79!==undefined&&!paperOK79(x.entry.paper79))||!validRecall(x.entry,{...s,retro65:x.retro||undefined},ids)||x.entry.values.length!==1||
      (x.retro&&(s.end===null||s.windows.length||s.events.length||x.entry.from<s.start||x.entry.to>s.end)))return false;
   const [p]=x.entry.values[0], k=recallKey626(x.entry.id,p),head=recallHead626(x.entry), e=active.get(x.entry.id);
   if(keys.has(k)||heads.has(x.entry.id)&&heads.get(x.entry.id)!==head||
@@ -953,6 +961,13 @@ function makeStore(fm,base,folder="lucioles-v4",seed=null,expected630=false){
  }
  function commit(next,recovery=false){
   if(blocked&&!recovery)throw Error("Données locales illisibles. Utilise Restaurer dans Fichiers.");
+  if(next.state!==meta.state&&next.state.rev)stamp79(next.state,meta.state);
+  if(!recovery&&next.state!==meta.state&&next.state.ix79?.book&&next.state.ix79.book===meta.state.ix79?.book){
+   const keep=new Set(next.index.map(x=>x.id));if(next.state.live)keep.add(next.state.live.id);
+   const id=next.state.ix79.revision;
+   for(const x of [...meta.index,...meta.state.live?[meta.state.live]:[]])if(!keep.has(x.id))next.state.ix79.gone.push(["session",x.id,id]);
+   next.state.ix79.gone=next.state.ix79.gone.slice(-512);
+  }
   if(!validMeta(next))throw Error("État invalide.");
   const cache632=[],verify632=()=>assertFresh631(cache632);
   verify632();
@@ -1038,11 +1053,12 @@ function makeStore(fm,base,folder="lucioles-v4",seed=null,expected630=false){
   get initialized(){return slot>=0;},get revision632(){return meta.state.rev;},get run634(){return meta.state.run;},checkCurrent634:assertFresh631,get state(){return copy(meta.state);}, get index(){return copy(meta.index);},get legacy(){return copy(meta.legacy);},get blocked(){return blocked;},
   initialize(){if(slot===-1&&!blocked)commit(meta);},
   save(s){if(s.run!==meta.state.run||s.rev<=meta.state.rev)throw Error("Révision obsolète.");commit({...meta,state:s});},
-  finish(at){
+  finish(at,review){
    if(blocked)throw Error("Restaure d’abord une sauvegarde.");
    assertFresh631();
    if(meta.index.length>=1800)throw Error("Limite d’archives atteinte. Sauvegarde tes données avant de créer un nouveau carnet.");
    const s=copy(meta.state),a=finish(s,at);if(!a)return s;
+   if(review)a.review79=review;
    s.rev++;if(!validSession(a))throw Error("Séance incohérente.");
    const entry=stageArchive631(s.run,a);
    commit({...meta,state:s,index:[...meta.index,entry]});return copy(s);
@@ -1112,13 +1128,13 @@ function makeStore(fm,base,folder="lucioles-v4",seed=null,expected630=false){
   canRestorePartial621(){
    const s=meta.state;
    if(blocked||fallback625||s.rev!==0||meta.index.length||meta.legacy.length||meta.resetCopy57||meta.speechCopy58)return false;
-   const blank=fresh(s.codes.length);blank.run=s.run;
+   const blank=fresh(s.codes.length);blank.run=s.run;if(s.ix79)blank.ix79=copy(s.ix79);
    return JSON.stringify(s)===JSON.stringify(blank);
   },
   async seedFiction628(d,yieldUI,stillOpen=()=>true){
    if(slot>=0||blocked||meta.index.length||!root.includes("/interactions-essai-24-donnees"))throw Error("L’installation d’un exemple est réservée à un carnet d’essai neuf.");
    if(!valid(d.state)||!Array.isArray(d.sessions)||d.sessions.length>1800||!d.sessions.every(x=>validSession(x)&&x.end!==null)||!uniq(d.sessions.map(x=>x.id)))throw Error("Carnet fictif incohérent.");
-   const s=copy(d.state);s.run=id4();s.rev=meta.state.rev+1;
+   const s=copy(d.state);s.run=id4();s.rev=meta.state.rev+1;stamp79(s,null,true);
    assertFresh631();
    const index=[];
    try{
@@ -1141,7 +1157,7 @@ function makeStore(fm,base,folder="lucioles-v4",seed=null,expected630=false){
   },
   restore(d){
    if(d.state.archiveGaps621&&!this.canRestorePartial621())throw Error("Ouvre un nouveau carnet vide avant de restaurer cette copie partielle.");
-   const s=copy(d.state);s.run=id4();s.rev=meta.state.rev+1;
+   const s=copy(d.state);s.run=id4();s.rev=meta.state.rev+1;stamp79(s,null,true);
    if(current(s))closeInterruptedWindow60(s);
    if(blocked)for(const p of pair)if(fm.fileExists(p))preserveBadSlot625(p);
    assertFresh631();
@@ -1254,7 +1270,7 @@ function localCatalog(fm,base){
   },
   create(name,count,initial637=null){
    name=String(name).trim();checkName630(name);
-   const id=id4(),seed=initial637||fresh(count);
+   const id=id4(),seed=initial637||fresh(count);stamp79(seed,null,true);
    if(!valid(seed)||fm.fileExists(fm.joinPath(base,folder(id)))||cat.books.some(q=>q.id===id))throw Error("Création interrompue. Réessaie.");
    try{
    const s=makeStore(fm,base,folder(id),seed);s.initialize();
@@ -1636,3 +1652,49 @@ function route634(fm,base){
  return {get kind(){return kind;},check,set,resume,accepts};
 }
 
+
+function uid79(){return globalThis.crypto?.randomUUID?.()||id4()}
+function pref79(key,val){try{if(val!==undefined)localStorage.setItem("ix79:"+key,val);return localStorage.getItem("ix79:"+key)}catch{return null}}
+function stamp79(n,old,force=false){
+ const prev=n.ix79;
+ if(!force&&prev?.rev===n.rev)return;
+ const book=prev?.book||uid79(),ids={...prev?.ids},gone=[...prev?.gone||[]],revision=uid79();
+ if(!window.install79){const k=pref79("install");window.install79=safeId(k)?k:pref79("install",uid79())||uid79()}
+ for(const c of n.codes)ids[c.id]??=uid79();
+ if(old?.ix79?.book===book){
+  for(const [type,items,after] of [["pupil",old.codes,n.codes],["group",old.groups,n.groups],["note",old.notes634,n.notes634],["plan",plansAvailable624(old),plansAvailable624(n)]]){
+   const keep=new Set((after||[]).map(x=>x.id));
+   for(const x of items||[])if(!keep.has(x.id))gone.push([type,type==="pupil"?ids[x.id]:x.id,revision]);
+  }
+ }
+ n.ix79={book,ids,device:window.install79,revision,parent:prev?.revision||null,rev:n.rev,gone:gone.slice(-512)};
+}
+function good79(a){
+ return a&&safeId(a.book)&&safeId(a.device)&&safeId(a.revision)&&(a.parent===null||safeId(a.parent))&&count(a.rev,0,1e9)&&a.ids&&Object.entries(a.ids).every(([i,v])=>/^[1-9]\d{0,8}$/.test(i)&&safeId(v))&&uniq(Object.values(a.ids))&&Array.isArray(a.gone)&&a.gone.length<=512&&a.gone.every(t=>Array.isArray(t)&&t.length===3&&t.every(safeId))
+}
+function snapshot79(n){
+ const x=n.live;if(n.place!=="classe")return;
+ const p=planGeom624(n),plans=x.plans79??=[];
+ let i=plans.findIndex(a=>JSON.stringify(a)===JSON.stringify(p));
+ if(i<0)i=plans.push(p)-1;
+ x.windows[x.windows.length-1].planIndex79=i
+}
+function reviewOK79(r){return r&&["","Suivie","Avec interruptions","Très partielle"].includes(r.quality)&&Array.isArray(r.notes)&&r.notes.length===3&&r.notes.every(t=>typeof t==="string"&&t.length<=300)}
+function paperOK79(p){return p&&typeof p.ref==="string"&&/^[A-Z0-9-]{5,32}$/.test(p.ref)&&typeof p.peer==="boolean"&&typeof p.group==="string"&&p.group.length<=100&&Array.isArray(p.absent)&&p.absent.every(i=>count(i,1,1e8))&&["papier","memoire"].includes(p.source)}
+function validExtra79(x){
+ return (x.review79===undefined||reviewOK79(x.review79))&&
+ (x.plans79===undefined||Array.isArray(x.plans79)&&x.plans79.length<=350&&x.plans79.every(p=>p&&typeof p.name==="string"&&Array.isArray(p.desks)&&p.desks.length<=1000&&p.desks.every(Number.isInteger)&&validFree750(p)))&&
+ x.windows.every(w=>w&&(w.planIndex79===undefined||count(w.planIndex79,0,(x.plans79?.length||0)-1)))&&
+ (x.deferred===undefined||Array.isArray(x.deferred)&&x.deferred.every(d=>d&&(d.paper79===undefined||paperOK79(d.paper79))))
+}
+function checkPaper79(pack,records){
+ const p=pack.paper79;if(!paperOK79(p))throw Error("Référence invalide.");
+ if(pack.items.some(i=>i.values.some(([id])=>p.absent.includes(id))))throw Error("Un absent ne peut pas avoir de compteur.");
+ for(const x of records){
+  if([...(x.deferred||[]),...(x.recallVoids626||[]).map(v=>v.entry)].some(e=>e.paper79?.ref===p.ref))throw Error("Référence déjà saisie, même si le relevé a été retiré.");
+  if(x.day!==pack.d)continue;
+  for(const i of pack.items)for(const e of [...x.windows,...x.deferred||[]]){
+   if(e.scene===i.scene&&(e.start??e.from)<pack.to&&(e.end??e.to??Infinity)>pack.from&&i.values.some(([id])=>e.present?.includes(id)||e.values?.some(([k])=>k===id)))throw Error("Chevauchement pour le même élève et le même indicateur. Vérifie le créneau ou laisse les cases déjà observées vides.")
+  }
+ }
+}
