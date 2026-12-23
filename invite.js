@@ -1,4 +1,4 @@
-// Interactions 7.10.0
+// Interactions 7.11.0
 (()=>{
 const q=id=>document.getElementById(id),labels={parole:"Parole",aide:"Aide",rappel:"Rappel"};
 const check=(x,msg="Fichier incompatible ou incomplet.")=>{if(!x)throw Error(msg)};
@@ -31,6 +31,8 @@ function render(){
  m.scenes.forEach((k,i)=>button("bar",labels[k],()=>{scene=i;mode="+1";render()},i===scene));
  q("bar").append(document.createElement("br"));
  for(const op of ["+1","Zéro","Absent","Effacer"])button("bar",op,()=>{mode=op;render()},op===mode);
+ const hint=document.createElement("span");hint.setAttribute("role","status");
+ hint.textContent=({"+1":"+1 au prochain appui","Zéro":"Zéro pour le prochain élève","Absent":"Prochain élève absent sur tout le créneau","Effacer":"Effacer la prochaine valeur choisie"})[mode];q("bar").append(hint);
  m.codes.forEach((code,i)=>{
  const row=rows[i],v=row==="A"?"A":row[scene]??"–";
  const b=button("grid",code,()=>{

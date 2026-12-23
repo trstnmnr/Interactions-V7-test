@@ -4166,7 +4166,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.10.0";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.11.0";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -4348,7 +4348,7 @@ html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.10.0";font-size
 }
 @keyframes contact78{0%,79%{opacity:0;transform:scale(.1)}92%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(.92)}}
 
-/* 7.10.0 • accueil */
+/* 7.11.0 • accueil */
 #app .fic719{display:none}
 @media (max-width:739px) and (orientation:portrait) and (min-height:570px){
  #app.native[data-home47] .home47{display:flex;flex-direction:column;justify-content:space-evenly;min-height:calc(100dvh - 52px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:10px}
@@ -5263,7 +5263,7 @@ html.ready7 #app .settings731 .offline731{display:block}
  #slides7 h2{font-size:21px;margin:3px 0 5px}
 }
 
-#app.native[data-task47] .board .board-meta611:has(.notice750){position:relative}
+#app.native[data-task47] .board:not(.dense48) .board-meta611:has(.notice750){position:relative}
 #app.native[data-task47] .board .notice750{
  position:absolute;left:2px;right:47px;top:50%;transform:translateY(-50%);
  padding:2px 3px;text-align:left;pointer-events:none;z-index:1;line-height:1.16
@@ -5365,7 +5365,7 @@ html.ready7 #app .settings731 .offline731{display:block}
 }
 @media(orientation:landscape) and (max-height:520px) and (min-width:560px){
  #app.native.bilan-layout613 .app-surface:has(.read751:not([hidden]))>.report-body{margin-bottom:44px}
- #app.native.bilan-layout613 .read751{grid-area:1/2/span 3/3;align-self:end}
+ #app.native.bilan-layout613 .read751{grid-area:1/2/-1/3;align-self:end}
 }
 @media(max-width:739px),(orientation:landscape) and (max-height:520px){
  #app.native .profile-body610 .vPick47{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:9px;margin:6px 0 3px;border-radius:14px}
@@ -6014,7 +6014,7 @@ html:has(#feedback770[open]){overflow:hidden}
  #news770 p{line-height:1.32}
 }
 
-/* 7.10.0 */
+/* 7.11.0 */
 #visit7[open],#hint7{background:#fff8e6;color:#35280e;border:2px solid #b97513;--muted:#604810;--primary:#664200;--fg:#35280e}
 #visit7[open] header,#visit7[open] footer{background:#ffe9b6;color:#402e0a}
 #hint7 strong{color:inherit}
@@ -6093,3 +6093,236 @@ html:has(#feedback770[open]){overflow:hidden}
 #app .brand49 .trial710{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#154674;background:#d6ecff;border-radius:10px;padding:2px 4px}
 #app .brand49 .trial710 svg{width:17px;height:17px}
 #app .brand49 .trial710 small{font-size:10px;display:block;font-weight:700}
+
+/* V7.11 · Les commandes ne permutent plus avec le dernier mode utilisé. */
+#app.native[data-home47] .home47 .today47{padding-right:0;margin:4px 0;align-self:stretch}
+#app.native[data-home47] .today47 h1{padding-right:48px}
+#app.native[data-home47] .today47 .calendar51{top:12px}
+#app.native .today47 h1 :is(button.select710,button.back710){min-height:44px}
+#app .today47 .ixDay711{background:var(--paper);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:100%;margin-top:5px;text-align:left;padding:9px 13px;gap:3px 8px;display:grid;grid-template-columns:1fr auto;align-content:center;line-height:1.24;min-height:58px;overflow-wrap:anywhere}
+#app .ixDay711 :is(strong,small,em){grid-column:1;align-self:center;white-space:normal}
+#app .ixDay711 strong{font-size:.94rem}
+#app .ixDay711 small{color:var(--muted);font-size:.84rem;font-weight:520}
+#app .ixDay711 em{font-size:.84rem;font-style:normal;color:var(--primary);font-weight:750}
+#app .ixDay711 b{grid-column:2;grid-row:1/3;align-self:center;font-size:.88rem;color:var(--primary)}
+#app.native[data-home47] .home47 .primary47{align-self:stretch;grid-auto-rows:auto;align-content:start}
+#app.native .home47 .primary47 button.item47{min-height:54px;padding-block:9px}
+#app.native .home47 .ctrl711,#app .ixLive711{display:flex;align-items:center;justify-content:space-between;align-self:stretch;min-height:49px;gap:5px;flex-wrap:wrap;font-size:.84rem;font-weight:600;line-height:1.2;color:var(--fg);padding:3px 8px;border-top:1px solid var(--line);background:var(--soft)}
+#app .ixLive711{border:1px solid var(--line);border-radius:12px;margin:0 0 6px}
+#app.native .home47 .ctrl711>span{padding-inline:6px;flex:1}
+#app.native .home47 .ctrl711 button,#app .ixLive711 button,#app .check711 button{min-height:44px;font-size:.875rem;line-height:1.2;padding:6px 10px;background:var(--paper);color:var(--primary);border-radius:10px;border:1px solid var(--line)}
+#app .trialLinks711,#app .choose711{display:grid;grid-template-columns:1fr 1.15fr;gap:6px}
+#app .trialLinks711{padding:5px 6px;background:var(--soft);border-radius:12px;margin-bottom:5px}
+#app .home47 .trialLinks711{margin:0;border-top:1px solid var(--line);border-radius:0}
+#app .trialLinks711 button{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;border:1px solid var(--line);border-radius:10px;padding:6px 8px;color:var(--primary);background:var(--paper);font-size:.87rem;line-height:1.18;font-weight:700;overflow-wrap:anywhere}
+#app .check711 p{margin:5px 0 9px;overflow-wrap:anywhere;line-height:1.35}
+#app .check711 .count711{font-size:1.02rem;font-weight:730;margin:9px 0}
+#app .check711 .listPresent770{margin-top:10px}
+#app .check711 .listPresent770 button{padding:4px;line-height:1.2}
+#app .check711 .listPresent770 button span{font-size:11px;white-space:normal}
+#app .check711 .choose711 button[aria-pressed=true]{color:var(--on-primary);background:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+#app .check711 .listPresent770 button[aria-pressed=true]{color:#712a17;background:#ffe5d9;border:1px solid #ac4721}
+#app .check711 [aria-pressed=true] span{color:inherit}
+#app.native[data-task47] [data-direct770]>.end711{font-size:13px;font-weight:720;min-width:57px;line-height:1.1;letter-spacing:-.03em}
+#app.native[data-task47] .context-status .open-presence770{min-height:34px;padding-inline:5px}
+#app.native .sheet-head [data-a="close"]{min-height:44px}
+#app.native[data-home47] .home47 .go47 .next47{min-height:56px;padding-block:9px}
+@media (max-width:739px) and (orientation:portrait){
+ #app.native[data-home47] .home47{justify-content:flex-start;gap:12px;min-height:0;padding-bottom:12px}
+ #app.native[data-home47] .home47 .go47{margin:0}
+ #app.native[data-home47] .home47 .today47 h1{font-size:1.48rem}
+ #app.native[data-home47] .home47 .pen47{margin:0}
+}
+@media (min-height:620px) and (min-width:355px) and (orientation:portrait){
+ #app.native[data-task47] .context-status .open-presence770{min-height:44px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #app.native[data-home47] .home47{align-content:start;row-gap:5px}
+ #app.native[data-home47] .home47 .today47{margin:0}
+ #app.native .home47 .primary47 button.item47{min-height:46px;padding-block:5px}
+ #app.native[data-home47] .home47 .today47 h1{padding-right:44px}
+}
+
+/* Observation et réflexion à l’échelle de la séance, hors des compteurs. */
+#app .report-body .reading711{display:block;min-width:0;margin:0 0 9px;padding:0 12px;color:var(--sea47);background:var(--wash47);border-radius:13px;font-size:.86rem;line-height:1.35;overflow-wrap:anywhere}
+#app .report-body div.reading711{padding-block:10px}
+#app .report-body .reading711 summary{min-height:44px;padding:9px 0;cursor:pointer;font-size:inherit;color:inherit;line-height:inherit}
+#app .report-body .reading711 span{display:block}
+#app .report-body .reading711>summary b{font-size:.82rem;text-decoration:underline;text-underline-offset:2px}
+#app .report-body .reading711[open]{padding-bottom:10px}
+#app .report-body .reading711 details{margin:0;padding:0}
+#app .report-body .reading711 p{margin:0 0 5px;color:var(--fg);font-size:inherit;white-space:pre-wrap}
+#app .report-body .reading711 summary:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+#app .report-body .voice47 summary{min-height:44px}
+/* Le calendrier doit rester à hauteur du nom, même quand les contrôles de contexte s'étendent. */
+#choices7 #openGuide750{margin:0 0 16px}
+#app.native[data-home47] .today47{display:block}
+#app.native[data-home47] .home47 .today47 .ixDay711{grid-template-columns:minmax(0,1fr) max-content}
+#app.native[data-home47] .home47 .trialLinks711 button{justify-content:center;text-align:center}
+@media (min-width:560px) and (max-height:520px) and (orientation:landscape){
+ #app.native[data-home47] .home47:not([data-sort730]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"head actions" "today actions" "links notes";grid-template-rows:auto auto auto;gap:7px 14px;align-items:start;min-height:0}
+ #app.native[data-home47] .home47:not([data-sort730])>header{grid-area:head}
+ #app.native[data-home47] .home47:not([data-sort730]) :is(.today47,.quickHead760){grid-area:today;align-self:start;padding:0}
+ #app.native[data-home47] .home47 .today47 h1{font-size:1.16rem;padding-right:43px;line-height:1.05}
+ #app.native[data-home47] .home47 .today47 .back710{min-height:44px;font-size:.75rem;padding-inline:5px}
+ #app.native[data-home47] .home47 .today47 .ixDay711{padding:7px 9px;margin:2px 0 0;min-height:48px;gap:2px}
+ #app.native[data-home47] .home47 .today47 .ixDay711 strong{font-size:.835rem}
+ #app.native[data-home47] .home47 .today47 .ixDay711 :is(small,em,b){font-size:.79rem}
+ #app.native[data-home47] .home47:not([data-sort730]) .primary47{grid-area:actions;align-self:start;grid-template-rows:auto;display:block}
+ #app.native[data-home47] .home47 .primary47 button.item47{min-height:52px;padding-block:6px}
+ #app.native[data-home47] .home47:not([data-sort730]) .go47{grid-area:links;min-height:0;margin:0;align-self:start;display:flex;flex-direction:column}
+ #app.native[data-home47] .home47 .go47 .next47{height:auto;min-height:48px}
+ #app.native[data-home47] .home47:not([data-sort730]) .pen47{grid-area:notes;align-self:start;margin:0}
+ #app.native[data-home47] .home47 .trialLinks711{order:-1}
+}
+#app .ixLive711>span{min-width:0;flex:1}
+#app .ixLive711 small{display:block;font:inherit;font-weight:500;line-height:1.28}
+#app .ixLive711 time{font-variant-numeric:tabular-nums}
+/* Réserver également la ligne de contrôle du lendemain sur le téléphone. */
+@media (max-width:739px) and (orientation:portrait){
+ #app.native[data-home47] .home47 .today47 .ixDay711{min-height:79px}
+}
+/* Le premier relevé ne doit décaler ni les places ni les catégories. */
+#app.native[data-task47] .observer-tools611 .context-status .signal{white-space:normal;max-width:100%;line-height:1.13}
+@media (orientation:portrait) and (max-width:739px){
+ #app.native[data-task47] .observer-tools611 .context-status:has(.signal){flex-wrap:nowrap;min-height:44px}
+ #app.native[data-task47] .observer-tools611 .context-status .signal{display:block;flex:1 1 0}
+ #app.native[data-task47] .context-status .open-presence770{min-height:44px}
+ @container direct770 (max-width:302px){
+  #app.native[data-task47] [data-direct770]>.group770{flex-basis:57px}
+  #app.native[data-task47] [data-direct770]>.end711{padding-inline:1px;font-size:12px}
+  #app.native[data-task47] [data-direct770] .primary>svg{display:block}
+  #app.native[data-task47] [data-direct770] .primary>span{display:none}
+ }
+}
+
+/* V7.11.0 – l’appel ne partage pas les commandes du Direct. */
+#app.native[data-presence712] .appel712{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;width:100%;margin-inline:auto;max-width:880px}
+#app.native[data-presence712] .appel712 .board{min-width:0;width:100%;margin:0;padding:6px;align-self:start}
+#app.native[data-presence712] .plan-edit-top692{gap:4px;flex-wrap:wrap;margin:0}
+#app.native[data-presence712] .plan-edit-top692 .row{gap:7px}
+#app.native[data-presence712] .plan-edit-top692 button{min-height:44px;padding-inline:9px}
+#app.native[data-presence712] .aide712{font-size:13px;line-height:1.35;margin:0}
+#app.native[data-presence712] .board .cell{min-height:44px}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #app.native[data-presence712] .appel712{grid-template-columns: minmax(150px,30%) minmax(0,1fr);align-content:start}
+ #app.native[data-presence712] .appel712 .board{grid-column:2;grid-row:1/4}
+ #app.native[data-presence712] .plan-edit-top692,#app.native[data-presence712] .plan-edit-top692 .row{flex-direction:column;align-items:stretch;width:100%}
+}
+#app.native[data-task47]:not([data-full640]) [data-direct770]>.closed712,
+#app.native[data-task47] [data-direct770]:has(.closed712)>span.group770{display:none!important}
+#app.native[data-task47] .observer-closed618{font-size:13px;line-height:1.3;padding:3px 4px;white-space:normal;height:auto}
+@media(max-width:559px){
+ #app.native[data-task47] .observer-tools611 .scenes{gap:7px!important}
+ #app.native[data-task47] .observer-tools611 {gap:6px!important}
+ #app.native[data-task47] .observer-actions611,#app.native[data-task47] [data-direct770]{gap:6px!important}
+ #app.native .band49 .rail49,#app.native .band49 .observe-mode64{gap:4px!important}
+}
+@media(min-width:960px) and (min-height:540px){
+ #app.native .desk724 [data-toggle726=nav]{border:0;background:transparent;color:var(--muted);height:40px;min-width:40px;border-radius:9px;box-shadow:none}
+ #app.native .desk724 [data-toggle726=nav] svg{width:19px;height:19px;stroke-width:1.5}
+ #app.native .desk724 [data-toggle726=nav]:is(:hover,:focus-visible){color:var(--fg);background:var(--soft)}
+ #app.native .desk724 strong{letter-spacing:-.02em}
+ #app.native .desk724 small{font-size:11px;letter-spacing:1px;margin-inline:10px}
+ #app.native .desk724 button:not([aria-current]) .nav-label{font-weight:550}
+ #app.native .desk724 .find750{border-color:transparent}
+ #app.native .desk724 .find750:hover{border-color:var(--line)}
+}
+@media(orientation:portrait) and (max-width:559px){
+ #app.native[data-presence712] .appel712{padding-top:7px}
+ #app.native[data-presence712] .aide712 strong{display:block;margin-bottom:2px}
+ #app.native[data-task47] .barContext47{gap:5px!important}
+ #app.native[data-task47] .observer-layout611[data-sort730]{gap:6px}
+}
+@media(orientation:portrait) and (max-width:559px) and (max-height:590px){
+ #app.native[data-task47]:not([data-full640]) .observer-tools611 .scenes button{min-height:50px!important;height:50px!important}
+ #app.native[data-task47] .observer-actions611 :is([data-direct770],.trace-actions:has([data-a=config38]))>button,#app.native[data-task47] .observer-actions611 .note643{min-height:47px!important;height:47px!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #app.native[data-presence712]>.app-surface:has(.band49){display:grid!important;grid-template-columns:clamp(240px,41vw,316px) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto 1fr!important;gap:8px 10px!important;align-content:start}
+ #app.native[data-presence712] .appel712{display:contents}
+ #app.native[data-presence712] .app-surface>.band49{grid-area:1/1!important}
+ #app.native[data-presence712] .plan-edit-top692{grid-area:2/1!important}
+ #app.native[data-presence712] .plan-edit-top692 .row{flex-direction:row;justify-content:space-between}
+ #app.native[data-presence712] .plan-edit-top692 .row button{flex:1}
+ #app.native[data-presence712] .aide712{grid-area:3/1}
+ #app.native[data-presence712] .appel712 .board{grid-area:1/2/6/3;padding:4px}
+ #app.native[data-presence712] .board .plan:not(.free750)>.cell{height:clamp(44px,16dvh,60px);min-height:44px}
+ #app.native[data-presence712] .observer-footer{grid-area:4/1!important}
+}
+@media (max-width:739px) {
+ #app.native[data-home47] .home47 .primary47 button.item47+button.item47{margin-top:6px}
+}
+@media (max-width:340px) {
+ #app.native[data-task47] .observer-actions611,#app.native[data-task47] [data-direct770]{gap:5px!important}
+}
+@media (min-width:560px) and (max-width:739px) and (max-height:520px){
+ #app.native[data-task47] .band49 .rail49,#app.native[data-task47] .band49 .observe-mode64{gap:3px!important}
+}
+/* Le bouton d’agrandissement occupe 44 px, plus le retrait et la séparation. */
+#app.native[data-task47]:not([data-full640]) .board[data-fit616].dense48 .barContext47{padding-right:49px}
+
+/* Ne jamais loger un message dans la poignée de 40 px du plan compact. */
+#app.native[data-task47] .observer-tools611 .context-status .signal:has(.notice750){position:relative;overflow:visible;flex:1 1 0;visibility:hidden}
+#app.native[data-task47] .context-status .signal>.notice750{visibility:visible;white-space:normal;
+ position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);z-index:2;
+ background:var(--primary);color:var(--on-primary);border-radius:9px;
+ padding:3px 4px;line-height:1.13;font-size:clamp(12px,.79rem,15px);
+ font-weight:650;text-align:center;white-space:normal;overflow-wrap:break-word;
+ pointer-events:none;box-sizing:border-box;min-height:28px;display:grid;align-content:center
+}
+#app.native .board .plan:not(.manage-plan69,.free750)>:is(.aisle,.row-aisle69){
+ background:currentColor;color:var(--muted);opacity:.43;border:0;border-radius:4px;
+ min-height:0;min-width:0;align-self:stretch;justify-self:stretch
+}
+#app.native .board .plan:not(.manage-plan69,.free750)>.aisle{width:var(--walk713,2px);height:auto}
+#app.native .board .plan:not(.manage-plan69,.free750)>.row-aisle69{width:auto;height:var(--walk713,2px)}
+#app.native[data-presence712] .appel712 .board{container-type:inline-size}
+#app.native[data-presence712] .appel712 .plan{--walk713:clamp(1px,min(3cqw - 9px, 3dvh - 8px),14px)}
+@media(max-width:739px) and (orientation:portrait){
+ #app.native[data-home47] .home47:not([data-sort730]){display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(9px,1.8dvh,14px);padding-bottom:16px}
+ #app.native[data-home47] .home47>*{flex-shrink:0}
+ #app.native[data-home47] .home47 .today47{margin-block:0}
+ #app.native[data-home47] .home47 .primary47 .ctrl711{padding-block:6px;gap:8px}
+ #app.native[data-home47] .home47 .primary47 button.item47+button.item47{margin-top:8px}
+ #app.native[data-home47] .home47 .pen47{gap:8px}
+ #app.native[data-home47] .home47 .pen47 button{min-height:44px}
+}
+@media(min-width:560px) and (orientation:landscape) and (max-height:520px){
+ #app.native[data-home47] .home47:not([data-sort730]){row-gap:9px}
+}
+html:has(:is(#wins38,#bank643)[open]),body:has(:is(#wins38,#bank643)[open]){overscroll-behavior-y:none}
+#app .sheet[data-swipe721] .sheet-head,:is(#wins38,#bank643)[data-swipe721] header{touch-action:pan-x pinch-zoom}
+:is(#wins38,#bank643)[data-swipe721]{overscroll-behavior-y:contain}
+/* Le mode paysage intermédiaire superpose l’état et le bouton de présence. */
+@media(orientation:landscape) and (min-width:560px) and (365px < height <= 520px){
+ #app.native[data-task47] .observer-tools611 .context-status .signal:has(.notice750){align-self:stretch;flex:0 0 auto}
+ #app.native[data-task47] .context-status .signal>.notice750{top:auto;bottom:0;transform:none;padding-block:1px;min-height:17px;font-size:12px;line-height:1.08}
+}
+
+/* Sur téléphone court avec une séance en cours, garder la ligne des notes
+   au-dessus de la navigation. Conserver les hauteurs tactiles et laisser
+   la page défiler si le texte a besoin de davantage de lignes. */
+@media(orientation:portrait) and (max-width:559px) and (max-height:590px){
+ #app.native[data-home47]:not([data-full640]):has(>.app-surface>.band49):has(.home47:not([data-sort730]) .ctrl711){padding-bottom:0!important}
+ #app.native[data-home47] .home47:not([data-sort730]):has(.ctrl711){
+  gap:8px;padding-bottom:2px
+ }
+ #app.native[data-home47] .home47:not([data-sort730]):has(.ctrl711) .today47 .ixDay711{
+  padding-block:5px;min-height:71px;row-gap:2px
+ }
+ #app.native[data-home47] .home47:not([data-sort730]) .primary47 .ctrl711{padding-block:5px}
+ #app.native[data-home47] .home47:not([data-sort730]):has(.ctrl711)~.observer-footer{margin-top:0}
+}
+
+/* Le raccord ne participe ni à la grille ni aux zones tactiles. */
+#app.native .board .plan:not(.manage-plan69,.free750)>.aisle.from715{
+ border-start-start-radius:0;border-start-end-radius:0
+}
+#app.native .board .plan:not(.manage-plan69,.free750)>.aisle.to715{
+ position:relative;border-end-start-radius:0;border-end-end-radius:0
+}
+#app.native .board .plan:not(.manage-plan69,.free750)>.aisle.to715::after{
+ content:"";position:absolute;inset-inline:0;top:100%;height:var(--row-gap617,3px);
+ background:currentColor;pointer-events:none
+}

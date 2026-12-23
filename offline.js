@@ -3,14 +3,31 @@
  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
  await navigator.serviceWorker.ready;
  if(!navigator.serviceWorker.controller)await new Promise(ok=>navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true}));
+ const worker=navigator.serviceWorker.controller;
  const ch=new MessageChannel();
- ch.port1.onmessage=e=>document.documentElement.classList.toggle('ready7',e.data==='ix71');
- navigator.serviceWorker.controller.postMessage('check',[ch.port2]);
+ ch.port1.onmessage=e=>{
+  ch.port1.close();
+  const ready=worker===navigator.serviceWorker.controller&&e.data==='ix71';
+  document.documentElement.classList.toggle('ready7',ready);
+  if(!ready)document.querySelectorAll('[data-ready7]').forEach(x=>x.textContent='Hors ligne non confirmé')
+ };
+ worker.postMessage('check',[ch.port2]);
  }catch{document.querySelectorAll('[data-ready7]').forEach(x=>x.textContent='Hors ligne non confirmé')}
 })();
 (()=>{
- const installed="7.10.0",sw=navigator.serviceWorker;
+ const installed="7.11.0",sw=navigator.serviceWorker;
  let message="Vérification en cours…",ready=null,version="",busy=false,applying=false;
+ // Une publication finale succède à sa candidate, y compris à numéro égal.
+ function parts(v){
+  const m=typeof v==='string'&&v.match(/^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$/);
+  if(!m)throw Error();
+  return [+m[1],+m[2],+m[3],m[4]?+m[4]:Infinity]
+ }
+ function newer(v,known){
+  const a=parts(v),b=parts(known);
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]>b[i];
+  return false
+ }
  function paint(){
   const blocked=window.ixBlock722?.()||"";
   document.documentElement.classList.toggle("update722",!!ready);
@@ -44,8 +61,7 @@
    if(worker?.state==="redundant")throw Error();
    const candidate=reg.waiting||reg.active;
    const v=await ask(candidate,"version722");
-   if(!/^\d+\.\d+\.\d+$/.test(v))throw Error();
-   ready=v.localeCompare(installed,"en",{numeric:true})>0?candidate:null;
+   ready=newer(v,installed)?candidate:null;
    version=v;message=ready?"Version "+v+" prête à installer.":v===installed?"Version à jour.":"Version distante plus ancienne. Réessaie plus tard.";
   }catch{message=ready?"Version "+version+" déjà téléchargée.":"Vérification impossible. Réessaie avec Internet."}
   finally{busy=false;paint()}
@@ -59,8 +75,8 @@
    if(ready.state==="activated")return location.reload();
    const answer=await ask(ready,{ix:"activate722",version});
    if(answer!=="ok")return fail(answer==="tabs"?"Ferme les autres onglets Interactions puis réessaie.":"Relance la vérification.");
-   const end=Date.now()+8000;
-   while(sw.controller!==ready&&Date.now()<end)await new Promise(r=>setTimeout(r,80));
+   const end=performance.now()+8000;
+   while(sw.controller!==ready&&performance.now()<end)await new Promise(r=>setTimeout(r,80));
    if(sw.controller===ready&&!window.ixBlock722())return location.reload();
    throw Error()
   }catch{fail("Activation non confirmée. Relance la vérification.")}

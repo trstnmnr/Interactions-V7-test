@@ -1,4 +1,4 @@
-// Interactions 7.10.0
+// Interactions 7.11.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -37,7 +37,7 @@ function outside750(dlg,panel=()=>dlg){
  function seen(id){try{return memory.has(id)||localStorage.getItem(key+id)==='1'}catch{return memory.has(id)}}
  function mark(id,val=true){if(val)memory.add(id);else memory.delete(id);try{if(val)localStorage.setItem(key+id,'1');else localStorage.removeItem(key+id)}catch{}}
 
- // La visite est automatique à la première ouverture. Si la personne commence
+ // La visite est proposée à la demande. Si la personne commence
  // déjà à travailler, ne pas l’interrompre avec une fenêtre tardive.
  const release770=el('#welcome7 header small').textContent.trim().replace(/^V/,'');
  const newsFlag770='news:'+release770;
@@ -90,7 +90,7 @@ function outside750(dlg,panel=()=>dlg){
   ['Carnet d’observation','Qui participe en classe ?','Compte les prises de parole, aides et rappels. Essaie avec 24 élèves inventés sur cinq périodes. Tes saisies restent dans ce navigateur, séparées de ta classe.'],
   ['Ma classe','Un code par élève','Indique le nombre d’élèves pour créer les codes, ou colle ta liste sans prénoms. Tu as déjà un carnet ? Choisis « Importer une sauvegarde ou une liste ».'],
   ['Plan de classe','Retrouve ta salle','Dans Plan, choisis une disposition proche de ta classe. Avant la séance ou en pause, utilise Placement libre pour déplacer les tables.'],
-  ['En direct','Un appui pour compter','Touche Démarrer, puis une place pour compter. Maintiens le doigt pour lire la fiche sans compter. Glisse sur le bandeau pour changer de catégorie.'],
+  ['En direct','Un appui pour compter','Touche une place pour démarrer et compter. Démarrer seul ouvre une plage sans ajouter de relevé. Maintiens le doigt pour lire la fiche sans compter. Glisse sur le bandeau pour changer de catégorie.'],
   ['Après la séance','Un oubli ?','Dans Différé, choisis un élève ou un groupe. Ajoute les horaires pour compter le relevé dans le bilan. Tu peux aussi garder une simple note.'],
   ['Bilan','Prépare la suite','Dans Bilan, compare les observations par élève. Pour garder une copie du carnet, ouvre la roue dentée puis « Mes données ».']
  ];
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Changer de carnet</h3><p>Touche le nom de ta classe sur l’accueil pour ouvrir l’année fictive. Ses données sont séparées.</p></section>
- <section><h3>Observateur invité · bêta</h3><p>Dans les réglages, prépare une invitation limitée à certains codes et indicateurs. Compare les résultats avant de les intégrer.</p></section>
- <section><h3>Suivre le projet</h3><p>Retrouve les principes, l’historique et les pistes de développement dans En savoir plus.</p></section>
+ <section><h3>Avant le premier relevé</h3><p>Le groupe et les présences s’affichent sur l’accueil. Vérifie le contexte repris les jours suivants. Une place démarre et compte en direct.</p></section>
+ <section><h3>Reprendre et terminer</h3><p>Le direct et le différé gardent leurs places. Mets en pause pour terminer la séance et préciser la qualité de ton observation.</p></section>
+ <section><h3>Année fictive</h3><p>Retrouve tes essais ou explore les cinq périodes. Les exercices sont séparés du carnet de classe.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;
@@ -191,9 +191,9 @@ function outside750(dlg,panel=()=>dlg){
   if(waiting770()){
    // Attendre que le carnet soit prêt. Aucun panneau automatique en pleine saisie.
    if(!el('#choices7:not([hidden])')&&!el('#app:not([hidden]) .home47'))return;
-   if(window.ixSkipTour770||window.ixBlock722?.())return;
+   if(window.ixSkipTour770||window.ixBlock722?.()||el('.home47 [data-a="pause"],.home47 [data-a="resume711"]'))return;
    if(!busy750&&!el('.veil,input:focus,textarea:focus,#preview7:not([hidden])')){
-    if(!seen('welcome')&&el('#choices7:not([hidden])'))visit();
+    if(!seen('welcome')&&el('#choices7:not([hidden])'))markWelcome770();
     else openNews770()
    }
    return
@@ -224,7 +224,10 @@ function outside750(dlg,panel=()=>dlg){
    point=hit;mark(id);break;
   }
  }
- function schedule(){clearTimeout(timer);if(point&&!point.isConnected)hide();timer=setTimeout(scan,620)}
+ function schedule(){
+  // Un import peut être plus rapide que le délai de présentation des conseils.
+  if(!seen('welcome')&&el('#choices7:not([hidden])')){markWelcome770();return}
+  clearTimeout(timer);if(point&&!point.isConnected)hide();timer=setTimeout(scan,620)}
  window.guide7=()=>{mark('stop',false);tips.forEach(t=>mark(t[0],false));visit()};
  document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))hide()},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
@@ -233,6 +236,7 @@ function outside750(dlg,panel=()=>dlg){
  document.addEventListener('visibilitychange',schedule);window.addEventListener('introEnd7',schedule);
  const watch=new MutationObserver(schedule);
  for(const id of ['#app','#welcome7'])watch.observe(el(id),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ if(!seen('welcome')&&el('#choices7:not([hidden])'))markWelcome770();
  intro750();
  if(waiting770()&&!el("#welcome644"))scan();else schedule()
 })();

@@ -1,10 +1,49 @@
 'use strict';
 (async()=>{
-// Interactions 7.10.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.11.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
 let db,version=0,files=new Map(),dirty=new Set(),temp='',pendingWrite=false,again=false,failed=false,doneJob=null,store,trial,catalog,route;
+const dbName='interactions-7-complet:'+new URL('.',location.href).pathname;
+// Le miroir en mémoire est propre à une fenêtre. Ouvrir un autre onglet ne
+// doit ni fermer sa plage active ni permettre un export d'une ancienne copie.
+// Verrou temporaire du navigateur, sans drapeau persistant dans le carnet.
+let release711=null,parked711=false,resuming711=false;
+function take711(){
+ if(!navigator.locks?.request||release711)return;
+ return new Promise((ok,no)=>{
+  navigator.locks.request(dbName,{ifAvailable:true},lock=>{
+   if(!lock){no(Error("Interactions est déjà ouvert dans une autre fenêtre. Reviens dans cette fenêtre ou ferme-la avant de réessayer."));return}
+   return new Promise(release=>{release711=release;ok()})
+  }).catch(no)
+ })
+}
+function releaseLock711(){release711?.();release711=null}
+function latest711(){
+ return new Promise((ok,no)=>{
+  const tx=db.transaction('journal'),r=tx.objectStore('journal').get('@rev');
+  tx.oncomplete=()=>(r.result??0)===version?ok():no(Error('Carnet modifié dans une autre fenêtre. Rouvre Interactions pour retrouver la version enregistrée.'));
+  tx.onabort=()=>no(Error('Vérification du stockage impossible.'))
+ })
+}
+function park711(){
+ if(!document.hidden||parked711||resuming711||pendingWrite||dirty.size||failed||creating)return;
+ if(window.L4&&(window.L4.snapshot()||window.L4.job()||window.ixBlock722?.()))return;
+ parked711=true;releaseLock711()
+}
+async function wake711(){
+ if(!parked711||resuming711||document.hidden||failed)return;
+ resuming711=true;
+ const panel=window.L4?el('app'):el('choices7'),blocked=panel.inert;
+ panel.inert=true;
+ try{
+  await take711();await latest711();
+  parked711=false;panel.inert=blocked;
+  if(window.L4)window.ixWake634()
+ }catch(e){stop(e,true)}
+ finally{resuming711=false;park711()}
+}
 const launch628={fenetre:0,passage:0,local:0,interface:0,boucle630:0,total:0};
 const fm={
  joinPath:(a,b)=>a+'/'+b,fileExists:p=>files.has(p),createDirectory:p=>fm.writeString(p,null),
@@ -15,7 +54,7 @@ const fm={
 };
 function openDB7(){
  return new Promise((ok,no)=>{
- const req=indexedDB.open('interactions-7-complet:'+new URL('.',location.href).pathname,1);
+ const req=indexedDB.open(dbName,1);
  req.onupgradeneeded=()=>req.result.createObjectStore('journal');
  req.onerror=req.onblocked=()=>no(Error('Stockage local indisponible.'));
  req.onsuccess=()=>{
@@ -30,7 +69,10 @@ async function flush(){
  if(failed)throw Error('Recharge l’application.');
  if(!dirty.size)return;
  await new Promise((ok,no)=>{
- const tx=db.transaction('journal','readwrite'),st=tx.objectStore('journal'),r=st.get('@rev');
+ let tx;
+ try{tx=db.transaction('journal','readwrite',{durability:'strict'})}
+ catch(ex){if(ex.name!=='TypeError')throw ex;tx=db.transaction('journal','readwrite')}
+ const st=tx.objectStore('journal'),r=st.get('@rev');
  let conflict=false;
  r.onsuccess=()=>{
  if((r.result??0)!==version){conflict=true;tx.abort();return}
@@ -41,9 +83,21 @@ async function flush(){
  tx.onabort=()=>no(Error(conflict?'Carnet modifié dans une autre fenêtre.':'Stockage local indisponible ou plein.'))
  })
 }
-function stop(e){
+function stop(e,opening=false){
  document.getElementById('welcome644')?.remove();failed=true;const a=el('fatal7');a.hidden=false;
- a.textContent='Enregistrement non confirmé. '+e.message+' Ferme les autres fenêtres puis rouvre Interactions.';
+ const pending=opening?'':window.ixPending711?.();
+ releaseLock711();
+ el('app').inert=true;el('choices7').inert=true;el('welcome7').hidden=true;
+ a.textContent=(opening?'':'Enregistrement non confirmé. ')+e.message;
+ if(!opening){
+  const note=document.createElement('p');
+  note.textContent=(pending?'Gestes à vérifier après réouverture — '+pending+'. ':'')+'Vérifie les derniers relevés avant de les saisir à nouveau.';
+  a.append(note)
+ }
+ const retry=document.createElement('button');retry.type='button';retry.className='primary';
+ retry.textContent=opening?'Réessayer':'Rouvrir le carnet enregistré';
+ retry.onclick=()=>location.reload();a.append(document.createElement('p'),retry);
+ a.tabIndex=-1;a.focus({preventScroll:true})
 }
 const Data={fromString:s=>s};
 const DocumentPicker={
@@ -54,6 +108,7 @@ const DocumentPicker={
  input.click()
  })},
  async exportData(raw,name){
+  await latest711();
  const link=document.createElement('a'),ext=name.split('.').pop();
  link.download=name;link.href=URL.createObjectURL(new Blob([raw],{type:({json:'application/json',html:'text/html',csv:'text/csv'})[ext]||'text/plain'}));
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);return [name]
@@ -266,7 +321,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
      a.addAction("Enregistrer la copie partielle");a.addCancelAction("Annuler");
      if(await a.presentAlert()===0){
       const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-PARTIEL-PRIVE-"+day()+".json");
-      x.msg=p?.length?"Copie partielle enregistrée. Le carnet d’origine n’a pas changé.":"Aucun fichier enregistré.";
+     x.msg=p?.length?"Export partiel lancé · vérifie dans Fichiers. Le carnet d’origine n’a pas changé.":"Aucun fichier enregistré.";
      }
     }else{
      const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-V7-PRIVE-"+day()+".json");if(p?.length)pref79("out"+store.state.ix79?.book,new Date().toLocaleString("fr-FR"));
@@ -295,19 +350,27 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
  }
 
 async function deliver634(x){await flush();temp='';window.L4.result(copy(x))}
+// Protection supplémentaire pour les navigateurs qui préviennent avant
+// fermeture. Sur mobile, seule la fin de transaction confirme la saisie.
+function waitForSave711(e){
+ if(failed)return;
+ e.preventDefault();e.returnValue=true
+}
 async function pump(){
  if(failed||!window.L4)return;
+ if(parked711){wake711();return}
  if(pendingWrite){again=true;return}
  pendingWrite=true;let packet;
  try{
  do{
  again=false;packet=JSON.parse(window.L4.poll());
  const st=packet.state;
+ if(st||packet.job&&['finish','saveTodayRecall617','savePastRecall65','rollRecall68','amendRecall626'].includes(packet.job.type))window.addEventListener('beforeunload',waitForSave711);
  if(st){persist634(st);await flush();window.L4.ack(st.rev,true,null,null,st.run)}
  if(packet.job&&window.L4.job()&&JSON.parse(window.L4.job()).id===packet.job.id)await file(packet.job)
  }while(again)
  }catch(e){if(packet?.state)window.L4.ack(packet.state.rev,false,e.message,null,packet.state.run);stop(e)}
- finally{pendingWrite=false}
+ finally{window.removeEventListener('beforeunload',waitForSave711);pendingWrite=false;park711()}
 }
 window.ixWake634=()=>queueMicrotask(pump);
 window.exitTrial7=async()=>{
@@ -316,7 +379,7 @@ window.exitTrial7=async()=>{
 };
 // Lecture seule, sur demande depuis la page Élèves. Aucun chargement au démarrage.
 window.ixRecent724=(run,id)=>{
- if(!store||store.run634!==run||store.blocked)return null;
+ if(!store||store.run634!==run||store.blocked||failed||dirty.size)return null;
  const rows=[];
  for(const date of [...new Set(store.index.map(x=>x.day))].sort().reverse().slice(0,10)){
   try{
@@ -336,7 +399,7 @@ window.ixRecent724=(run,id)=>{
 async function start(){
  if(store.blocked)throw Error('Carnet inaccessible. Aucune réinitialisation effectuée.');
  window.legacy79=()=>copy(store.legacy);
- window.read79=(run,rev)=>{route.check();catalog.checkCurrent637();store.checkCurrent634();if(store.run634!==run||store.revision632!==rev)throw Error('Carnet modifié ou en attente. Rouvre Mes données.');return store.all()};
+ window.read79=(run,rev)=>{route.check();catalog.checkCurrent637();store.checkCurrent634();if(failed||dirty.size||store.run634!==run||store.revision632!==rev)throw Error('Carnet modifié ou en attente. Rouvre Mes données.');return store.all()};
  let state=store.state;
  if(!state.ix79&&state.rev&&!store.pending626.length){state.rev++;stamp79(state,null);store.save(state)}
  if(current(state)){window.ixSkipTour770=true;closeInterruptedWindow60(state);state.rev++;store.save(state)}
@@ -344,6 +407,7 @@ async function start(){
  launch628.local=Math.round(performance.now());
  window.ixData633=copy(payload({s:store.state,past:[],native:true,clockGuard:true,old:false,catalogBroken:catalog.broken,hasClass:files.has('@class')}));
  el('welcome7').hidden=true;el('app').hidden=false;
+ creating=false;
  const js=document.createElement('script');js.src='./interface.js';
  js.onerror=()=>stop(Error('Interface indisponible.'));
  js.onload=()=>{
@@ -417,7 +481,11 @@ async function create(state,backup,kind){
  }catch(e){info(e.message);stop(e)}
 }
 try{
+ await take711();
  await openDB7();
+ document.addEventListener('visibilitychange',()=>document.hidden?queueMicrotask(park711):wake711());
+ window.addEventListener('pagehide',()=>queueMicrotask(park711));
+ window.addEventListener('pageshow',wake711);
  catalog=localCatalog(fm,base);route=route634(fm,base);
  trial=route.kind!=='classe';
  if(trial||files.has('@class')){
@@ -486,5 +554,5 @@ if(f.size>24000000)throw Error('Fichier trop volumineux.');
    }catch(e){if(n===seq)status.textContent='Collage direct indisponible. Touche le champ, puis choisis Coller.'}
  };
  }
-}catch(e){info(e.message);stop(e)}
+}catch(e){info(e.message);stop(e,true)}
 })();
