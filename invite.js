@@ -1,4 +1,4 @@
-// Interactions 7.11.0
+// Interactions 7.12.0
 (()=>{
 const q=id=>document.getElementById(id),labels={parole:"Parole",aide:"Aide",rappel:"Rappel"};
 const check=(x,msg="Fichier incompatible ou incomplet.")=>{if(!x)throw Error(msg)};

@@ -15,7 +15,7 @@
  }catch{document.querySelectorAll('[data-ready7]').forEach(x=>x.textContent='Hors ligne non confirmé')}
 })();
 (()=>{
- const installed="7.11.0",sw=navigator.serviceWorker;
+ const installed="7.12.0",sw=navigator.serviceWorker;
  let message="Vérification en cours…",ready=null,version="",busy=false,applying=false;
  // Une publication finale succède à sa candidate, y compris à numéro égal.
  function parts(v){
@@ -68,10 +68,14 @@
  }
  async function apply(){
   if(!ready||busy||applying||!window.ixBlock722||window.ixBlock722())return paint();
-  applying=true;message="Installation…";paint();
+  applying=true;message="Vérification de la copie interne…";paint();
   const app=document.getElementById("app");app.inert=true;
   const fail=m=>{app.inert=false;applying=false;message=m;paint()};
   try{
+   try{await window.ixProtectBooks(version)}
+   catch(e){return fail("Installation suspendue. Copie interne non vérifiée. "+(e.message||"Réessaie après sauvegarde."))}
+   if(document.hidden||window.ixBlock722())return fail("Installation suspendue. Reviens après confirmation de l’enregistrement.");
+   message="Vérification terminée. Installation…";paint();
    if(ready.state==="activated")return location.reload();
    const answer=await ask(ready,{ix:"activate722",version});
    if(answer!=="ok")return fail(answer==="tabs"?"Ferme les autres onglets Interactions puis réessaie.":"Relance la vérification.");

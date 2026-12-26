@@ -1,4 +1,4 @@
-const root=self.registration.scope,cacheName='ix7-'+root+'-v7-7110stable';
+const root=self.registration.scope,cacheName='ix7-'+root+'-v7-7120stable';
 const files=['index.html','projet.html','invite.html','invite.js','offline.js','guide.js','projection.js','interface.css','engine.js','local.js','interface.js','manifest.webmanifest','touch-720.png','icon192.png','icon512.png','icon180.png','favicon-750.svg','favicon-750.png','lien-750.svg'].map(f=>new URL(f,root).href);
 // Après éviction partielle du cache, le serveur peut déjà servir la
 // livraison suivante. Ne jamais mêler son code à la version active.
@@ -22,7 +22,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);
  await c.addAll(files.map(f=>new Request(f,{cache:'reload',credentials:'omit',redirect:'error'})));
  for(const path of files)if(!suitable711(path,await c.match(path)))throw Error('Ressource invalide');
- for(const f of ['index.html','invite.js','invite.html','projet.html','interface.js','interface.css','offline.js','engine.js','local.js','guide.js','projection.js'])if(!(await (await c.match(new URL(f,root).href)).text()).includes(f==="engine.js"?"7.11.0":f==="projection.js"?"7.6.0":release722))throw Error('Version incomplète');
+ for(const f of ['index.html','invite.js','invite.html','projet.html','interface.js','interface.css','offline.js','engine.js','local.js','guide.js','projection.js'])if(!(await (await c.match(new URL(f,root).href)).text()).includes(f==="engine.js"?"7.12.0":f==="projection.js"?"7.6.0":release722))throw Error('Version incomplète');
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
@@ -48,7 +48,7 @@ self.addEventListener('message',e=>e.waitUntil((async()=>{
  if(e.data==='version722'){e.ports[0].postMessage(release722);return}
  e.ports[0]?.postMessage((await Promise.all(files.map(f=>c.match(f)))).every(Boolean)?'ix71':false)
 })()));
-const release722="7.11.0";
+const release722="7.12.0";
 self.addEventListener("message",e=>{
  if(e.data?.ix!=="activate722")return;
  e.waitUntil((async()=>{

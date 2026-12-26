@@ -1,4 +1,4 @@
-// Interactions 7.11.0
+// Interactions 7.12.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -88,11 +88,11 @@ function outside750(dlg,panel=()=>dlg){
 
  const steps=[
   ['Carnet d’observation','Qui participe en classe ?','Compte les prises de parole, aides et rappels. Essaie avec 24 élèves inventés sur cinq périodes. Tes saisies restent dans ce navigateur, séparées de ta classe.'],
-  ['Ma classe','Un code par élève','Indique le nombre d’élèves pour créer les codes, ou colle ta liste sans prénoms. Tu as déjà un carnet ? Choisis « Importer une sauvegarde ou une liste ».'],
+  ['Ma classe','Un code par élève','Indique l’effectif et vérifie les codes ou colle une liste sans prénoms. Pour reprendre un carnet, importe sa sauvegarde JSON.'],
   ['Plan de classe','Retrouve ta salle','Dans Plan, choisis une disposition proche de ta classe. Avant la séance ou en pause, utilise Placement libre pour déplacer les tables.'],
   ['En direct','Un appui pour compter','Touche une place pour démarrer et compter. Démarrer seul ouvre une plage sans ajouter de relevé. Maintiens le doigt pour lire la fiche sans compter. Glisse sur le bandeau pour changer de catégorie.'],
   ['Après la séance','Un oubli ?','Dans Différé, choisis un élève ou un groupe. Ajoute les horaires pour compter le relevé dans le bilan. Tu peux aussi garder une simple note.'],
-  ['Bilan','Prépare la suite','Dans Bilan, compare les observations par élève. Pour garder une copie du carnet, ouvre la roue dentée puis « Mes données ».']
+  ['Bilan','Prépare la suite','Depuis la synthèse, ouvre le Journal pour relire les traces. Pour garder un fichier du carnet, ouvre Réglages puis « Sauvegarder mon carnet ».']
  ];
  const tips=[
  ['import','#import7','Reprendre ma classe','Choisis une sauvegarde d’Interactions ou une liste de codes. Vérifie l’aperçu avant de confirmer.'],
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Avant le premier relevé</h3><p>Le groupe et les présences s’affichent sur l’accueil. Vérifie le contexte repris les jours suivants. Une place démarre et compte en direct.</p></section>
- <section><h3>Reprendre et terminer</h3><p>Le direct et le différé gardent leurs places. Mets en pause pour terminer la séance et préciser la qualité de ton observation.</p></section>
- <section><h3>Année fictive</h3><p>Retrouve tes essais ou explore les cinq périodes. Les exercices sont séparés du carnet de classe.</p></section>
+ <section><h3>Avant de compter</h3><p>Vérifie le groupe, les présences et la catégorie. Sur le plan, une touche démarre et compte. Le différé garde son repère violet.</p></section>
+ <section><h3>Relire une trace</h3><p>Depuis la synthèse du bilan, ouvre le Journal puis reviens à la même sélection. Relis la qualité déclarée avant de comparer des relevés.</p></section>
+ <section><h3>Garder une copie</h3><p>Sur l’accueil de ta classe, touche le bouclier pour exporter un fichier JSON. Vérifie sa présence dans le dossier choisi. Aucun envoi automatique.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;

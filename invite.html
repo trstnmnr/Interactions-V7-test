@@ -3,7 +3,7 @@
 #bar [role=status]{display:block;padding:4px 0;font-weight:650;font-size:14px}
 @media (prefers-color-scheme:dark){body,#bar{background:#102329;color:#f0f8f6}section,button,input,select{background:#1b373f;color:inherit}#error{color:#ffb6a3}#grid b,strong,a{color:#96ebdc}}
 </style>
-<title>Interactions · Invitation</title></head><body><header>Interactions　/　7.11.0<h1>Observateur invité · bêta</h1>Cette page fonctionne sans ouvrir le carnet de la classe.</header><main>
+<title>Interactions · Invitation</title></head><body><header>Interactions　/　7.12.0<h1>Observateur invité · bêta</h1>Cette page fonctionne sans ouvrir le carnet de la classe.</header><main>
 <section id="start"><h2>Ouvrir une invitation</h2><p>Choisis le fichier Invitation reçu de l’enseignant. Les compteurs restent en mémoire jusqu’à la fermeture de cette page. Télécharge le retour avant de quitter.</p><input type="file" id="file" accept=".json"><p id="offline"></p></section>
 <div id="session" hidden><section id="context"></section><div id="bar"></div><small>Après chaque saisie, retour à +1. « Absent » concerne toute la ligne. Le tiret indique une valeur inconnue. Télécharge le retour avant de quitter.</small><div id="grid"></div><button id="undo">Annuler le dernier geste</button>
 <section><h2>Rendre le relevé</h2><p id="summary"></p><p>Vérifie les totaux à la fin du créneau. Transmets le fichier Retour uniquement à l’enseignant, puis supprime les deux fichiers après confirmation.</p><button id="save" class="primary">Télécharger le retour</button> <button id="clear">Effacer et quitter</button></section></div><p role="alert" id="error"></p><a href="./">Accueil d’Interactions</a></main><script src="./invite.js"></script></body></html>

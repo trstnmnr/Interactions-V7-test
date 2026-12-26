@@ -54,19 +54,20 @@ html[data-guard760]::before{content:"Ouverture d’Interactions… Si cet écran
 </template>
 <div id="fatal7" role="alert" hidden></div>
 <main id="welcome7">
-<section><header><img src="./touch-720.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.11.0</small></header>
+<section><header><img src="./touch-720.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.12.0</small></header>
 <div id="choices7" hidden>
-<div class="discover710"><button id="demo7">Explorer l’année fictive ›</button>
-<p>24 élèves inventés, 5 périodes déjà remplies. Tes essais sont conservés dans ce navigateur, séparés de ta classe. Direct à toute heure ici, de 8 h à 17 h dans ta classe.</p>
-<a href="./projet.html">En savoir plus</a> · <a href="./invite.html">Je suis invité</a></div>
-<button id="openGuide750">Visite guidée</button>
-<h1>Préparer ma classe</h1><p class="intro770">Ton carnet reste dans ce navigateur sur cet appareil. Pour éviter de le perdre si les données du site sont effacées, exporte une sauvegarde dans Mes données.</p>
-<p class="intro770">Un code par élève, sans prénom. Tu pourras vérifier la liste avant de créer ton carnet.</p>
+<div class="start12"><p>CARNET D’OBSERVATION</p>
+<h1>Observer la classe</h1>
+<p>Les observations restent dans ce navigateur. L’année fictive permet de s’entraîner à part.</p>
+<button id="prepare12"><b>Préparer ma classe</b><span>Créer des codes ou importer un carnet</span></button>
+<div class="discover710"><button id="demo7"><b>Explorer l’année fictive</b><span>24 élèves · 5 périodes · direct à toute heure</span></button></div>
+<nav><button id="openGuide750">Visite guidée</button><a href="./projet.html">En savoir plus</a><a href="./invite.html">Je suis invité</a></nav></div>
+<h2 id="prepareClass12" tabindex="-1">Créer ou retrouver ma classe</h2><p class="intro770">De 1 à 48 élèves. Utilise des codes sans prénom. Garde la correspondance à part.</p>
 <div class="generate770"><input id="size770" type="number" min="1" max="48" step="1" inputmode="numeric" placeholder="Effectif" aria-label="Nombre d’élèves, de 1 à 48"><button id="generate770" type="button">Créer les codes</button></div>
 <div id="sources77"><div>
 <label id="browse770">Importer une sauvegarde ou une liste<input type="file" id="import7" aria-label="Importer une sauvegarde ou une liste" accept=".json,.txt,.csv,.tsv,application/json,text/plain,text/csv,text/tab-separated-values"></label>
 <details id="formats770"><summary>Quel fichier choisir ?</summary>
-<p><strong>Reprendre un carnet</strong><br>Choisis la sauvegarde créée par Interactions dans « Mes données ». Son nom finit par <code>.json</code>. Seule une sauvegarde complète permet de retrouver les observations.</p>
+<p><strong>Reprendre un carnet</strong><br>Choisis la sauvegarde créée par Interactions avec « Sauvegarder mon carnet ». Son nom finit par <code>.json</code>. Seule une sauvegarde complète permet de retrouver les observations.</p>
 <p><strong>Créer une classe</strong><br>Ouvre une liste de codes (.txt, .csv ou .tsv) ou colle une colonne de ton tableur. Mets un code différent par ligne, de 1 à 4 lettres ou chiffres. Tu peux ajouter deux colonnes facultatives, le niveau (CE1 ou CE2) puis le genre (F ou G).</p>
 <p>Un relevé exporté ou un tableau de résultats ne permet pas de restaurer un carnet.</p></details>
 </div><div>

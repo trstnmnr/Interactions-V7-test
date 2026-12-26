@@ -1,6 +1,6 @@
 'use strict';
 (async()=>{
-// Interactions 7.11.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.12.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
@@ -60,10 +60,106 @@ function openDB7(){
  req.onsuccess=()=>{
  db=req.result;db.onversionchange=()=>db.close();
  const tx=db.transaction('journal'),q=tx.objectStore('journal').openCursor();
- q.onsuccess=()=>{const c=q.result;if(!c)return;if(c.key==='@rev')version=c.value;else files.set(c.key,c.value);c.continue()};
+ q.onsuccess=()=>{const c=q.result;if(!c)return;if(c.key==='@rev')version=c.value;else if(!String(c.key).startsWith(prefix))files.set(c.key,c.value);c.continue()};
  tx.oncomplete=ok;tx.onabort=()=>no(Error('Lecture du carnet impossible.'))
  }
  })
+}
+// Un point de reprise par carnet, au format privé existant. Les JSON sont
+// exclus du miroir courant et ne sont chargés qu’à la demande.
+const marker='@ixRelease', proof='@ixBefore', prefix=proof+'/', build=el('welcome7').querySelector('small').textContent.trim().replace(/^V/,'');
+function readOnlyCatalog(){
+ const refuse=()=>{throw Error('Carnet incomplet.')};
+ return localCatalog({...fm,writeString:refuse,remove:refuse,createDirectory:refuse},base)
+}
+function availableBackup(id){
+ const p=files.get(proof);
+ return p?.books?.find(b=>b.id===id)?p.date:null
+}
+window.ixBeforeDate=id=>trial?null:availableBackup(id);
+async function readBefore(id){
+ const p=files.get(proof);
+ if(!availableBackup(id))throw Error('Aucune copie avant mise à jour pour ce carnet.');
+ const raw=await new Promise((ok,no)=>{
+  const t=db.transaction('journal'),st=t.objectStore('journal'),r=st.get(prefix+id),m=st.get(proof);
+  t.oncomplete=()=>JSON.stringify(m.result)===JSON.stringify(p)?ok(r.result):no(Error('La copie a changé. Rouvre Interactions.'));
+  t.onabort=()=>no(Error('Lecture de la copie impossible.'))
+ });
+ const d=parse4(raw),book=p.books.find(b=>b.id===id);
+ if(d.state.archiveGaps621||d.state.run!==book.run||d.state.rev!==book.rev)throw Error('Copie non vérifiée.');
+ return raw
+}
+async function protectBooks(target,opening){
+ if(!files.has('@class'))return;
+ const c=readOnlyCatalog();
+ if(c.broken||c.recovered630||c.pending626.length)throw Error('Vérifie le répertoire des carnets.');
+ const raws=new Map(),books=c.state.books.map(({id,name})=>{
+  const book=c.store(id);
+  if(!book.initialized||book.blocked||book.pending626.length||book.recoveredState625)throw Error('Un carnet nécessite une vérification.');
+  const {raw,gaps}=book.backupReadable621(); // lit les archives et valide avec parse4
+  if(gaps.length)throw Error('Une archive est incomplète.');
+  raws.set(id,raw);return {id,name,run:book.run634,rev:book.revision632}
+ });
+ const prior=files.get(proof),reuse=prior?.target===target&&prior.version===version&&JSON.stringify(prior.books)===JSON.stringify(books);
+ const meta=reuse?prior:{target,version,date:Date.now(),books};
+ // Si la révision a changé depuis le clic d’installation, la première
+ // ouverture refait la copie. Le marqueur et les copies sont atomiques.
+ await new Promise((ok,no)=>{
+  let tx;
+  try{tx=db.transaction('journal','readwrite',{durability:'strict'})}
+  catch(e){if(e.name!=='TypeError')throw e;tx=db.transaction('journal','readwrite')}
+  const st=tx.objectStore('journal'),r=st.get('@rev'),m=st.get(proof),old=st.get(marker);
+  old.onsuccess=()=>{
+   if((r.result??0)!==version||old.result!==files.get(marker)||JSON.stringify(m.result)!==JSON.stringify(prior)){tx.abort();return}
+   if(!reuse){
+    for(const b of prior?.books||[])if(!raws.has(b.id))st.delete(prefix+b.id);
+    st.put(meta,proof)
+   }
+   for(const [id,raw] of raws){
+    // Même en réutilisation, on exige une relecture identique octet pour octet.
+    if(!reuse)st.put(raw,prefix+id);
+    const check=st.get(prefix+id);
+    check.onsuccess=()=>{if(check.result!==raw)tx.abort()}
+   }
+   const verify=st.get(proof);
+   verify.onsuccess=()=>{if(JSON.stringify(verify.result)!==JSON.stringify(meta))tx.abort()};
+   if(opening)st.put(build,marker)
+  };
+  tx.onabort=()=>no(Error('Vérifie l’espace libre et ferme les autres onglets.'));
+  tx.oncomplete=ok
+ });
+ files.set(proof,meta);
+ if(opening)files.set(marker,build);
+ await latest711()
+}
+window.ixProtectBooks=async target=>{
+ if(pendingWrite||dirty.size||parked711||resuming711||failed||document.hidden||window.ixBlock722())throw Error('Attends la fin de l’enregistrement.');
+ if(trial&&files.has('@class'))throw Error('Quitte l’essai pour mettre à jour tes carnets.');
+ pendingWrite=true;
+ try{await protectBooks(target,false);await latest711()}
+ finally{pendingWrite=false;window.ixWake634()}
+};
+// Un navigateur peut activer le cache seul à la fermeture du dernier onglet.
+// En cas de refus, ne jamais démarrer une migration ni fermer une séance.
+// Garder une sortie locale de secours même quand le quota est épuisé.
+function blockedUpgrade(){
+ stop(Error('Copie interne non vérifiée. Aucune migration du carnet. Vérifie l’espace libre, puis réessaie sans effacer les données du site.'),true);
+ try{
+  const c=readOnlyCatalog();
+  for(const {id,name} of c.state.books){
+   const b=document.createElement('button'),result=document.createElement('p');
+   b.textContent='Exporter le JSON de « '+name+' »';
+   b.onclick=async()=>{
+    try{
+     const {raw,gaps}=c.store(id).backupReadable621();
+     if(gaps.length&&!confirm('Certaines archives sont indisponibles. Exporter une copie partielle ?'))return;
+     await DocumentPicker.exportData(raw,'Interactions-'+(gaps.length?'PARTIEL-':'')+'PRIVE-'+day()+'.json');
+     result.textContent='Export lancé. Vérifie le fichier dans Fichiers.'
+    }catch{result.textContent='Export non confirmé. Aucune donnée remplacée.'}
+   };
+   el('fatal7').append(b,result)
+  }
+ }catch{}
 }
 async function flush(){
  if(failed)throw Error('Recharge l’application.');
@@ -139,7 +235,7 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
   let x=(j.type==="day"||j.type==="recallDay65")?{id:j.id}:payload({id:j.id,msg:""});
   try{
    route.check();catalog.checkCurrent637();
-   if(trial&&["private","privateCSV","restore","preview","share","import3","renameBook","newBook","books","resetBook57","resetBackup57","speechPreview58","speechApply58","speechBackup58"].includes(j.type))throw Error("Quitte l’essai avant de gérer les carnets ou les fichiers.");
+   if(trial&&["beforeJSON","private","privateCSV","restore","preview","share","import3","renameBook","newBook","books","resetBook57","resetBackup57","speechPreview58","speechApply58","speechBackup58"].includes(j.type))throw Error("Quitte l’essai avant de gérer les carnets ou les fichiers.");
    if(j.pack?.paper79)checkPaper79(j.pack,[...window.read79(j.run,j.rev),...store.state.live?[store.state.live]:[]]);
    if(j.type==="launchDetails628")x.launchDetails628={...launch628};
    else if(j.type==="exportPending626"||j.type==="shelvePending626"){
@@ -312,6 +408,10 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
     if(csv.trimEnd().split("\r\n").length<2)throw Error("Pas de plage en direct exportable pour ce jour. Le différé reste dans la sauvegarde privée du journal.");
     const p=await DocumentPicker.exportData(Data.fromString(csv),"Interactions-Releve-PRIVE-"+d+".csv");
     x.msg=p?.length?"Export lancé · vérifie dans Fichiers.":"Aucun fichier enregistré.";
+   }else if(j.type==="beforeJSON"){
+    const raw=await readBefore(catalog.state.active);
+    await DocumentPicker.exportData(raw,"Interactions-AVANT-MAJ-PRIVE-"+day()+".json");
+    x.msg="Export lancé. Vérifie la copie d’avant mise à jour dans Fichiers.";
    }else if(j.type==="private"){
     const {raw,gaps,size}=store.backupReadable621();
     if(gaps.length){
@@ -475,7 +575,7 @@ async function create(state,backup,kind){
  try{
  if(kind){info('Préparation des cinq périodes…');store=await openTrial628(fm,base,kind,()=>idle(1),()=>true);route.set(kind);trial=true}
  else{
- store=catalog.store();store.restore(backup||{state,sessions:[],legacy:[]});fm.writeString('@class','1');trial=false
+ store=catalog.store();store.restore(backup||{state,sessions:[],legacy:[]});fm.writeString('@class','1');fm.writeString(marker,build);trial=false
  }
  await start()
  }catch(e){info(e.message);stop(e)}
@@ -483,6 +583,9 @@ async function create(state,backup,kind){
 try{
  await take711();
  await openDB7();
+ if(files.has('@class')&&files.get(marker)!==build){
+  try{await protectBooks(build,true)}catch{return blockedUpgrade()}
+ }
  document.addEventListener('visibilitychange',()=>document.hidden?queueMicrotask(park711):wake711());
  window.addEventListener('pagehide',()=>queueMicrotask(park711));
  window.addEventListener('pageshow',wake711);
@@ -526,6 +629,12 @@ if(f.size>24000000)throw Error('Fichier trop volumineux.');
    finally{picker.value=''}
  };
  const size770=el('size770');
+ el('prepare12').onclick=()=>{
+  if(creating)return;
+  const section=el('prepareClass12');
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start'});
+ };
  size770.oninput=()=>reset('Indique le nombre d’élèves puis touche Créer les codes.');
  el('generate770').onclick=()=>{
   const number=Number(size770.value);

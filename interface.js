@@ -1924,7 +1924,7 @@ function voicesSummary68(sessions,eligible,voices,plages,ms){
  const rest=[...eligible].filter(id=>!voices.has(id)).map(id=>names.get(id)||byId(id)?.name||"Code historique").sort(collate.compare);
  const hit=voices.size,tot=eligible.size,pct=100*hit/tot;
  return '<section class="voice47"><div class="dial47"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" stroke-dasharray="'+(2.2619467*pct)+' 227" transform="rotate(-90 42 42)"/></svg><strong>'+hit+'<small> / '+tot+'</small></strong></div>'+
- '<div><strong>Élèves entendus</strong><small>'+esc(minute(ms))+' · '+(flags||'Direct')+'</small><details><summary>'+rest.length+' sans parole relevée</summary>'+chips(rest)+'</details><details><summary>'+hit+(hit===1?' entendu':' entendus')+'</summary>'+chips(all)+'</details></div></section>';
+ '<div><strong>Élèves avec parole relevée</strong><small>'+esc(minute(ms))+' · '+(flags||'Direct')+'</small><details><summary>'+rest.length+' sans parole relevée</summary>'+chips(rest)+'</details><details><summary>'+hit+' avec parole relevée</summary>'+chips(all)+'</details></div></section>';
 }
 // La consultation utilise les mêmes occurrences que le menu Séance. Une activité déplacée
 // garde son index d'origine pour la modification et l'annulation à cette date.
@@ -2416,6 +2416,8 @@ function updateSeat632(id,first,receipt="",refreshAll=false){
   pause.innerHTML=pauseLabel770("Pause");pause.setAttribute("aria-label","Pause");
  }
  total.textContent=total632(active.present.length,tally.total,tally.observed);
+ const trace712d=app.querySelector(".dernier712d");
+ if(trace712d)trace712d.textContent=dernier712d(tally.last);
  if(receipt&&!pendingTrace711())confirm750(receipt);
  undoBtn.disabled=!(pendingTrace711()?editTrail(s).undo.length:tally.last);
  {
@@ -2777,7 +2779,7 @@ function recent722(){
  const w=windows.get(e.w),student=e.p==null?null:byId(e.p);
  return '<div><time>'+esc(timeTxt(e.at))+'</time><strong>'+esc(student?.name||"Collectif")+'</strong><span>'+esc(({parole:"Parole",aide:"Aide",rappel:"Rappel"})[w?.scene]||"Observation")+'</span></div>'
  }).join("");
- return '<section class="recent722"><nav><strong>Derniers relevés</strong>'+b("Voir le bilan","tab:bilan")+'</nav><p>'+esc(s.live?prettyDay(s.live.day):"Séance en direct")+' · '+events.length+' relevé'+(events.length===1?"":"s")+'</p>'+(latest||'<p>Les prises de parole, aides et rappels apparaîtront ici pendant la séance.</p>')+'</section>'
+ return '<section class="recent722"><nav><strong>Derniers relevés · direct</strong>'+b("Voir le bilan","tab:bilan")+'</nav><p>'+esc(s.live?prettyDay(s.live.day):"Séance en direct")+' · '+events.length+' relevé'+(events.length===1?"":"s")+'</p>'+(latest||'<p>Les relevés du direct apparaîtront ici.</p>')+'</section>'
 }
 function dashboard721(){
  const list=wins38().filter(x=>!x.win638.cancelled).sort((a,b)=>b.win638.date.localeCompare(a.win638.date)||(b.at-a.at));
@@ -2964,7 +2966,7 @@ function directInfo711(n=s){
 function dayCard711(stale,active){
  const x=directInfo711(),review=needsDay711(),which=stale?"Séance du "+prettyDay(s.live.day):review?"Contexte à vérifier":"";
  const title=esc(x.group)+" · "+x.count;
- const h='<strong>'+title+'</strong><small>'+esc(x.where)+'</small>'+(which?'<em>'+esc(which)+'</em>':"");
+ const h='<strong>'+esc(x.group)+'</strong><small>'+esc(x.where)+'</small><span class="count12">'+esc(x.count)+'</span>'+(which?'<em>'+esc(which)+'</em>':"");
  if(active||stale)return '<div class="ixDay711">'+h+'</div>';
  return b(h+'<b>Vérifier ›</b>',"check711",'class="ixDay711" aria-haspopup="dialog"');
 }
@@ -3058,6 +3060,11 @@ function reportStrip711(){
   (availableLab48()&&reportView==="synthese"?trialLinks711():"");
 }
 
+function save12(){
+ const fictif=trial||!BOOT.native;
+ return b(ic(fictif?'flask':'shieldSave')+'<span><b>'+(fictif?'Essai fictif':'Sauvegarder')+'</b><small data-state12></small></span>',
+ fictif?'select710':'safe12','class="save12" aria-haspopup="dialog" title="'+(fictif?'Changer de carnet':'Sauvegarder mon carnet')+'"');
+}
 function home47(){
  const {total,wins,notes,pending,markers,due}=nextItems47(),active=current(s),stale=s.live&&s.live.day<day();
  const paused=!stale&&!active&&s.live?.windows.length,allowed=canCapture();
@@ -3067,7 +3074,7 @@ function home47(){
  const item=(k,t,action,tail="")=>b('<i>'+ic(k)+'</i><span>'+esc(t)+'</span>'+(tail?'<small>'+esc(tail)+'</small>':"")+ic("next47"),action,'class="item47"');
  const badges=[[due.length,due.length>1?"groupes à revoir":"groupe à revoir"],[wins.length,wins.length===1?"réussite à revoir":"réussites à revoir"],[notes.length,notes.length===1?"note à lire":"notes à lire"],[pending.length+markers.length,"à compléter"]].filter(x=>x[0]).map(([n,t])=>n+" "+t).join(" · ");
  return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("project760"),"project760",'aria-label="Projection" title="Projection"')+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
- (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span><h1>'+b(esc(name)+' ▾',"select710",'class="select710" aria-haspopup="dialog"')+(trial?b(BOOT.hasClass?"Retour à ma classe":"Quitter l’essai","returnClass",'class="back710"'):"")+'</h1>'+
+ (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span>'+save12()+'<h1>'+b(esc(name)+'<span aria-hidden="true">⌄</span>',"select710" ,'class="select710" aria-haspopup="dialog"')+(trial?b(BOOT.hasClass?"Retour à ma classe":"Quitter l’essai","returnClass",'class="back710"'):"")+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+dayCard711(stale,active)+'</div>'+
  (short760.favorites.length?quickBar760()+'</div>':"")+
  '<div class="primary47">'+item("observer",direct,"direct47",!allowed?"Direct fermé":"")+
@@ -3258,14 +3265,16 @@ function initMobile726(sheet){
 }
 
 // La disposition reste sur l’appareil. Les types visibles suivent le carnet comme auparavant.
-const layoutKey730="ix-layout-1:"+new URL(".",location.href).pathname;
+// Les préférences du poste restent locales. Les essais ont leur propre espace.
+const screenKey712=name=>name+":"+new URL(".",location.href).pathname+(trial?":essai":"");
+const layoutKey730=()=>screenKey712("ix-layout-1");
 const mobileStack730=matchMedia("(max-width:739px) and (orientation:portrait), (orientation:landscape) and (min-width:560px) and (max-height:520px)");
 const defaults730={observe:["plan","types","status","actions"],home:["capture","follow","recent","journal","notes"],bar:[...K,"win"]};
 const labels730={plan:["Plan de classe","board"],types:["Bandeau de saisie","grid"],status:["État de la séance","clock"],actions:["Commandes et note","session"],capture:["Observer et noter","observer"],follow:["Suivi à faire","pin47"],recent:["Derniers relevés","journal"],journal:["Journal des réussites","win47"],notes:["Mes notes","book"],parole:["Parole","speech"],aide:["Aide","palm47"],rappel:["Rappel","bell"],win:["Réussite","win47"]};
 const validOrder730=(order,keys)=>Array.isArray(order)&&order.length===keys.length&&keys.every(k=>order.includes(k));
 function readLayout730(){
  let value;
- try{value=JSON.parse(localStorage.getItem(layoutKey730))}catch{}
+ try{value=JSON.parse(localStorage.getItem(layoutKey730()))}catch{}
  return {observe:validOrder730(value?.observe,defaults730.observe)?value.observe:null,home:validOrder730(value?.home,defaults730.home)?value.home:null,left:value?.left===true,spacing780:["tight","normal","wide"].includes(value?.spacing780)?value.spacing780:"auto",hand:["left","right"].includes(value?.hand)?value.hand:"auto"};
 }
 let layout730=readLayout730();
@@ -3445,10 +3454,10 @@ function layoutEditor730(page="observe"){
    const barChanged=JSON.stringify(bar)!==JSON.stringify(bar0),layoutChanged=JSON.stringify(pref)!==before;
    if(barChanged&&(blocked||suspended634()||pendingWrites626()||pending&&pending.type!=="day"))throw Error("Le carnet est indisponible. Réessaie après l’enregistrement.");
    if(layoutChanged){
-    try{localStorage.setItem(layoutKey730,JSON.stringify(pref))}catch{throw Error("Préférences indisponibles. Vérifie le stockage de ce navigateur.")}
+    try{localStorage.setItem(layoutKey730(),JSON.stringify(pref))}catch{throw Error("Préférences indisponibles. Vérifie le stockage de ce navigateur.")}
    }
    try{if(barChanged)mutate(o=>o.bar638=bar,false,true)}
-   catch(error){if(layoutChanged)localStorage.setItem(layoutKey730,before);throw error}
+   catch(error){if(layoutChanged)localStorage.setItem(layoutKey730(),before);throw error}
    layout730=pref;syncHand770();
    close();window.scrollTo(0,0);draw();
    if(inSession47())fitObserver611();
@@ -3679,7 +3688,7 @@ function session47bar(o,plan,eps){
  const scene=late?b(ic("codes")+'<span>'+esc(group)+'</span>'+ic("chevronDown"),"navOptions64",'class="pick47" aria-label="Groupe à afficher"'):observerContext551(s);
  const planName=o.planName624||o.plans624?.name||"Plan de classe",title=planName==="Plan de classe"?"Plan":planName;
  const last=o.place==="classe"?b((plan?(o.boardBelow?"↓ ":"↑ "):ic("grid"))+'<span>'+esc(plan?title:"Grille")+'</span>'+ic("chevronDown"),'views47','class="pick47" aria-label="'+esc((plan?planName+(o.boardBelow?", tableau en bas":", tableau en haut"):"Grille")+", changer de disposition")+'"'):b(ic("sports")+" EPS","terrain45",'class="pick47 terrain46"');
- return '<div class="barContext47">'+scene+b('<span>'+esc(short+(late?"":" · "+group))+'</span>'+ic("chevronDown"),"scope47",'class="pick47" aria-label="'+esc(short+", "+group+", changer de lieu ou de groupe")+'"')+last+'</div>'
+ return '<div class="barContext47">'+scene+b('<span>'+esc(short)+(late?"":'<span class="lieu712d"><span aria-hidden="true"> · </span>'+esc(group)+'</span>')+'</span>'+ic("chevronDown"),"scope47",'class="pick47" aria-label="'+esc(short+", "+group+", changer de lieu ou de groupe")+'"')+last+'</div>'
 }
 function context47(){
  const o=navState64(),late=navScreen64();
@@ -3974,13 +3983,21 @@ function openFree750(){
  dlg.showModal();render();resize.observe(floor);
 }
 
+// Résumé du dernier relevé encore actif, dans le périmètre exact de l’annulation.
+function dernier712d(e){
+ if(writeError)return "Enregistrement à vérifier";
+ if(pendingTrace711())return "Enregistrement…";
+ if(!e)return "";
+ const who=e.p===null?"Collectif":byId(e.p)?.name;
+ return who?"Dernier relevé · "+who+" · "+obsName(s.scene):"";
+}
 function observer(){
  const eps=!navScreen64()&&!edit&&!attendance&&circuit46;
  const n64=navScreen64(),base45=navState64(),out45=!edit&&!attendance&&base45.place!=="classe"&&outdoor45.get(key45())&&plansAvailable624(s).find(q=>q.id===outdoor45.get(key45())),o=out45?{...base45,...out45,free750:out45.free750,planName624:out45.name}:base45;
  const suc=active38(),{counts:n,total,last:visibleLast,observed}=suc?counts38(true):observerTally711();
  const last=pendingTrace711()?(suc?counts38().last:editTrail(s).undo[0]):visibleLast;
  const w=current(s),group=selectedCodes(o),present=group.filter(i=>!o.absent.includes(i)).length;
- const status=suc?(pendingTrace711()?"Enregistrement…":"✓ "+esc(winCriteria||"Libre")+" · "+total+" auj."):!canCapture()?"Direct fermé · 8 h–17 h":w?(w.partial?"Observation partielle":"En observation")+" · "+timeTxt(w.start):s.live?.windows.length?"En pause":needsDay711()?"Vérifie les présences":"Touche pour démarrer et compter";
+ const status=suc?(pendingTrace711()?"Enregistrement…":"✓ "+esc(winCriteria||"Libre")+" · "+total+" auj."):!canCapture()?"Direct fermé · 8 h–17 h":w?(w.partial?"Observation partielle":"En observation")+" · "+timeTxt(w.start):s.live?.windows.length?"En pause":needsDay711()?"Vérifie les présences":"Touche un code pour compter";
  const full=o.place==="classe"&&(n64?!!nav64?.full:fullPlanInFocus),focus=o.cohort!=="tous"&&!edit&&!attendance, isFocusGrid=focus&&!full, order=(n64?nav64?.order:prefs().order)||(o.place==="classe"?"places":"codes");
  const plan=!!out45||edit||(o.place==="classe"&&(attendance?o.mode==="plan":full||(!focus&&order==="places"&&o.mode==="plan")));
  const freePlan750=plan&&!edit&&!eps&&o.free750;
@@ -4046,7 +4063,7 @@ function observer(){
  const task628=n64?'<p class="mode-hint64">'+b(ic("win47")+" Réussite","late38",'class="mini635"')+' '+(notesOf634().some(x=>x.late635)?b("À compléter","pending47",'class="mini635"'):"")+' '+b(ic("book")+" Mes notes","notes634",'class="mini635"')+'</p>':
   (canCapture()||editable?scenes():'<div class="observer-closed618">En Différé, glisse pour changer de lieu.</div>');
  const stale461=s.live&&s.live.day<day()&&!editable&&!n64&&canCapture()&&!suc;
- const status628=stale461?'<div class="context-status"><span>À archiver · '+prettyDay(s.live.day)+'</span>'+(trial?'<span>Essai</span>':'')+'</div>':s.live&&s.live.day<day()&&!editable?'<div class="context-status">'+b("Archiver la séance du "+prettyDay(s.live.day),"confirmFinish",'class="stale45"')+'</div>':n64?'<div class="context-status618"><span>'+esc(groupLabel)+'</span>'+(trial?'<span class="trace-current">Essai</span>':"")+'</div>':
+ const status628=stale461?'<div class="context-status"><span>À archiver · '+prettyDay(s.live.day)+'</span>'+(trial?'<span>Essai</span>':'')+'</div>':s.live&&s.live.day<day()&&!editable?'<div class="context-status">'+b("Archiver la séance du "+prettyDay(s.live.day),"confirmFinish",'class="stale45"')+'</div>':n64?'<div class="context-status618 differ712d"><span>'+esc(groupLabel)+'</span><span class="geste712d">Différé · touche un code</span>'+(trial?'<span class="trace-current">Essai</span>':"")+'</div>':
   '<div class="context-status"><span class="signal '+(w?'watching':'')+'" aria-live="polite">'+status+(trial?' · <span class="trace-current">Essai</span>':'')+'</span>'+(suc||editable?'<span class="presence" data-observer-total>'+(suc?"Réussites":total632(present,total,observed))+'</span>':b('<span data-observer-total>'+total632(present,total,observed)+'</span><span aria-hidden="true">⌄</span><span class="sr-only"> · Modifier les présences</span>',"present770",'class="presence open-presence770" aria-haspopup="dialog" title="Modifier les présences"'))+'</div>';
  const directActions=editable||n64?"":suc?'<div class="actions trace-actions dock69">'+b(ic("undo"),"cancel38",'class="trace-tool" aria-label="Annuler la dernière réussite" '+(!last?'disabled':''))+b(ic("book")+" Critères","config38",'class="primary"')+b("Réussites","menu38")+'</div>': 
  '<div class="actions trace-actions dock69" data-direct770 role="group" aria-label="Commandes de séance">'+
@@ -4063,7 +4080,7 @@ function observer(){
  const expand640='<button type="button" class="expand640" aria-expanded="'+big640+'" aria-label="'+(big640?'Réduire le plan':'Agrandir le plan')+'">'+expandIcon636(big640)+'</button>';
  const block611=(editable&&plan&&o.boardBelow?boardLabel:"")+(editable?'<p class="muted small">'+(edit?(chosen>=0?'Table choisie. Touche sa destination ou retouche la table.':'Glisse une table, ou touche-la puis touche sa destination. Annuler et Rétablir sont en haut.'):'Touche un code pour changer la présence')+'</p>':legend());
  const board611='<section class="panel board"'+(editable?'':' data-place-swipe63 data-lieu66="'+esc(o.place)+'"')+(n64?' data-late-board64':'')+(!editable?' data-fit616':'')+'>'+boardTop+(eps?bar46(eps,expand640):'')+
-  (editable?content+block611:(plan?b('<strong aria-hidden="true">'+(o.boardBelow?"↓ ":"↑ ")+direction622+'</strong><span>'+esc(directName638+(focus?" · "+groupLabel:""))+'</span>'+arrow638,out45?"terrain45":"quickPlans638",'class="board-band614 quick638" aria-label="'+esc(directName638+(focus?", "+groupLabel:"")+", "+direction622+", changer de plan")+'" aria-haspopup="dialog"'):o.place!=="classe"?b("Terrain · choisir un plan "+arrow638,"terrain45",'class="board-band614 quick638"'):'<div class="board-band614">'+band614+'</div>')+'<div class="board-slot614"><div class="board-scroll611" data-board-scroll611="'+esc(key611)+'" role="region" aria-label="'+esc(gridLabel+(plan?" · "+direction622+" · vue enseignant"+(named624?" · "+named624:""):""))+'" tabindex="0">'+content+'</div></div><div class="board-meta611">'+(eps?'':(focus?moreFocus48(o):block611)+expand640+(ready642()?'<div class="gestureSlot47"></div>':''))+'</div>')+'</section>';
+  (editable?content+block611:(plan?b('<strong aria-hidden="true">'+(o.boardBelow?"↓ ":"↑ ")+direction622+'</strong><span>'+esc(directName638+(focus?" · "+groupLabel:""))+'</span>'+arrow638,out45?"terrain45":"quickPlans638",'class="board-band614 quick638" aria-label="'+esc(directName638+(focus?", "+groupLabel:"")+", "+direction622+", changer de plan")+'" aria-haspopup="dialog"'):o.place!=="classe"?b("Terrain · choisir un plan "+arrow638,"terrain45",'class="board-band614 quick638"'):'<div class="board-band614">'+band614+'</div>')+'<div class="board-slot614"><div class="board-scroll611" data-board-scroll611="'+esc(key611)+'" role="region" aria-label="'+esc(gridLabel+(plan?" · "+direction622+" · vue enseignant"+(named624?" · "+named624:""):""))+'" tabindex="0">'+content+'</div></div><div class="board-meta611">'+(eps?'':(focus?moreFocus48(o):block611)+(!focus&&!suc&&!n64&&canCapture()&&!ready642()?'<span class="dernier712d">'+esc(dernier712d(visibleLast))+'</span>':"")+expand640+(ready642()?'<div class="gestureSlot47"></div>':''))+'</div>')+'</section>';
  const actions611=editable?(edit?'<div class="actions">'+b("Allées et espaces","gaps637")+b("Plans du carnet","plans624")+'</div>':""):
   (n64?'<div class="actions after-actions64">'+b(navMark("clock","Noter le groupe"),"recallMenu",'class="primary" aria-label="Noter pour le groupe"')+b("Voir le différé","openDeferredBilan64")+'</div>':directActions)+(n64?"":agendaSuggestion63());
  // Pendant l’appel, le plan seul est interactif. Les commandes de relevé restent dans leur écran.
@@ -5454,7 +5471,7 @@ function sharePanel750(){
  const native=typeof navigator.share==="function";
  return '<div class="share750">'+
   '<img width="225" height="225" src="./lien-750.svg" alt="QR code du lien public d’Interactions" draggable="false">'+
-  '<div class="about750"><strong>Interactions · version d’essai</strong>'+
+  '<div class="about750"><strong>Interactions · V7.12.0</strong>'+
   '<p>Ce lien ouvre Interactions sans partager ton carnet.</p>'+
   '<p>À la première ouverture, choisis <b>Explorer l’année fictive</b>.</p></div>'+
   '<div class="address750" dir="ltr">'+publicApp750+'</div>'+
@@ -5603,9 +5620,21 @@ function sheets(){
   h='<p class="muted">Tu peux laisser la sortie sans intitulé. Le changement s’applique à partir de maintenant.</p>'+
     '<label>Intitulé <input id="outing-name63" value="'+esc(modal.raw||"")+'" maxlength="33" placeholder="Ex. Musée, jardin…"></label>'+
     b("Enregistrer l’intitulé","outingApply63",'class="primary"');
+ }else if(modal.type==="backupMenu"&&!trial){
+  title="Sauvegarder mon carnet";
+  const prior=window.ixBeforeDate?.(catalog.active);
+  h='<div class="stack"><strong>'+esc(bookName())+'</strong>'+
+   '<p>La copie interne est vérifiée avant la mise à jour. Elle disparaît si le stockage de l’appli est effacé.</p>'+
+   '<p>Garde une copie indépendante et privée. Sur iPhone, choisis si possible « Sur mon iPhone » dans Fichiers.</p>'+
+   b("Exporter mon carnet en JSON","private",'class="primary"')+
+   '<p role="status">'+esc(modal.receipt||"Vérifie ensuite que le fichier .json est présent. Aucun envoi automatique.")+'</p>'+
+   (prior?'<details><summary>Copie interne du '+esc(new Date(prior).toLocaleString("fr-FR"))+'</summary><p>Pour revenir à cet état, exporte cette copie et conserve aussi le carnet actuel. Dans Mes données, choisis « Importer une sauvegarde complète… ». La restauration remplace le carnet choisi après confirmation.</p>'+b("Exporter la copie interne","beforeJSON")+'</details>':"")+
+   (modal.fromUpdate?b("Retour aux mises à jour","update722"):"")+'</div>'
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.11.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
+ h='<div class="stack"><strong>Version installée · 7.12.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
+ (trial?'<p>Les essais restent séparés. Quitte l’essai pour sauvegarder tes carnets de classe.</p>':'<p>Une copie interne des carnets sera vérifiée avant installation. Tu peux aussi garder un fichier indépendant.</p>'+b("Sauvegarder mon carnet","backupMenu"))+
+ b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
   title="Partager l’appli";h=sharePanel750();
  }else if(modal.type==="mainMenu"){
@@ -5615,13 +5644,14 @@ function sheets(){
   const fold731=(title,rows)=>'<details><summary>'+title+'</summary>'+rows+'</details>';
   h='<div class="settings731">'+
     (writeAlerts626.length?entry731("file","Écritures à vérifier","writes626"):"")+
-    '<div class="status731"><span id="copy721" role="status"></span><span data-ready7 role="status">Hors ligne non confirmé</span><span class="offline731">Cache de l’application prêt</span></div>'+
+    '<div class="status731"><span id="copy721" role="status"></span><span data-ready7 role="status">Hors ligne non confirmé</span><span class="offline731">Cache de l’application prêt</span></div><p class="local12">Carnet local · aucune synchronisation. Une sauvegarde JSON reste accessible si le stockage du site disparaît.</p>'+
     '<div class="main731">'+
-    section731("Application",entry731("book","En savoir plus","about710")+entry731("layers","Organiser l’écran","layout730")+entry731("short760","Raccourcis","short760")+entry731("project760","Projection","project760")+entry731("sun","Apparence","displayMenu")+entry731("download","Mises à jour","update722")+entry731("feedback770","Faire un retour","feedback770")+entry731("share750","Partager l’appli","share750")+entry731("compass721","Visite guidée","guide7"))+
     section731(trial?"Essai fictif":esc(bookName()),
-     (trial?entry731("school","Retour à ma classe","returnClass"):entry731("file","Mes données","tab:fichiers"))+
-     entry731("flask","Année fictive et carnets","select710")+entry731("school","Observateur invité","guest710")+entry731("file","Fiches, journal et contrôles","work79")+entry731("board","Catalogue des plans","catalog731")+entry731("book","Mes notes","notes634")+
-     (trial?entry731("flask","Carnets fictifs","trialRequest"):entry731("school","Changer de classe","booksMenu")))+'</div>'+
+     (trial?entry731("school","Retour à ma classe","returnClass"):entry731("shieldSave","Sauvegarder mon carnet","backupMenu")+entry731("file","Mes données","tab:fichiers"))+
+     entry731("flask","Année fictive et carnets","select710")+entry731("download","Mises à jour","update722"))+
+    section731("Mon espace",entry731("sun","Apparence","displayMenu")+entry731("layers","Organiser l’écran","layout730")+entry731("board","Catalogue des plans","catalog731")+entry731("short760","Raccourcis","short760"))+
+    section731("En classe",entry731("book","Mes notes","notes634")+entry731("file","Fiches, journal et contrôles","work79")+entry731("project760","Projection","project760")+entry731("school","Observateur invité","guest710")+(trial?entry731("flask","Carnets fictifs","trialRequest"):entry731("school","Changer de classe","booksMenu")))+
+    section731("Découvrir et partager",entry731("book","En savoir plus","about710")+entry731("compass721","Visite guidée","guide7")+entry731("feedback770","Faire un retour","feedback770")+entry731("share750","Partager l’appli","share750"))+'</div>'+
     '<div class="extra731">'+
     fold731("Horaires et emploi du temps",entry731("schedule721","Horaires du direct","opening65")+entry731("calendar51","Emploi du temps","planDate68"))+
     fold731("Aide et diagnostic",
@@ -6012,7 +6042,7 @@ function searchItems(raw){
  ["delay47","Bilan · Différé",{report:"deferred"},"rétrospectif différé bilan"],
  ["days47","Bilan · Voix de la semaine",{week:true},"parole voix semaine"],
  ["starLens47","Bilan des réussites",{starLens47:true},"réussite progrès répartition appui par critère graphique observations qualitatives à reprendre"],
- ["att47","Répartition de mon attention",{report:"synthese",attention:true},"attention distribution présence rappel sans parole"],
+ ["att47","Répartition des relevés individuels",{report:"synthese",attention:true},"attention distribution présence rappel sans parole"],
  ...searchActions];
  if(hot){
  const stale=s.live&&s.live.day<day(),toReview=notesOf634().filter(x=>x.review47||x.late635||x.win638?.pin&&!x.win638?.cancelled).length;
@@ -6219,6 +6249,7 @@ function fitObserver611(){
  const landscape=window.matchMedia?.("(orientation:landscape) and (min-width:560px) and (max-height:520px)")?.matches??false;
  const changed=fitLandscape611!==null&&fitLandscape611!==landscape;fitLandscape611=landscape;
  if(changed){sideTools50();window.scrollTo?.(0,0)}
+ placePanel712(board,landscape);
  const stable=true;
  board.classList.toggle("compact-seats611",stable);
  board.classList.toggle("stable-board614",stable);
@@ -6235,7 +6266,7 @@ function fitObserver611(){
  const transform50=getComputedStyle(board).transform;
  const lift50=transform50!=="none"&&window.DOMMatrixReadOnly?new DOMMatrixReadOnly(transform50).m42:0;
  const room461=()=>{
-   if(!landscape&&footer639&&board.closest("[data-sort730]")){
+   if(!landscape&&footer639&&board.closest("[data-sort730],[data-blocks712]")){
     // Mesurer toute la pile, quel que soit le bloc placé après le plan.
     const inset=(parseFloat(getComputedStyle(app.querySelector(".app-surface")).paddingBottom)||0)+(parseFloat(getComputedStyle(app).paddingBottom)||0)+6;
     return Math.floor(height-inset-(footer639.getBoundingClientRect().bottom+window.scrollY-slot.getBoundingClientRect().height))
@@ -6300,7 +6331,7 @@ function fitObserver611(){
   view.style.setProperty("--row-gap617","3px");
   const height44=Math.ceil(view.getBoundingClientRect().height);
   let fixed=Math.max(0,height44-44*rows-3*gapLines);
-  if(!app.hasAttribute("data-full640")&&!landscape&&budget<(height<550&&innerWidth>=360&&innerWidth<=430?rows*44+fixed+gapLines*5:rows*35+fixed+gapLines*2)&&!eps){
+  if(!app.hasAttribute("data-full640")&&!landscape&&budget<(height<550&&innerWidth>=300&&innerWidth<=430?rows*44+fixed+gapLines*5:rows*35+fixed+gapLines*2)&&!eps){
    board.classList.add("trim461");
    if(!board.querySelector(".scope48")&&!board.querySelector(".gestureSlot47:not(:empty)"))board.classList.add("dense48");
    budget=Math.max(44,room461());
@@ -6311,7 +6342,7 @@ function fitObserver611(){
   const seatWidth=view.querySelector(".seat-card")?.offsetWidth||44;
   const largePlan731=plan&&Math.min(innerWidth,innerHeight)>480;
   const vertical761=plan&&app.hasAttribute("data-full640")&&innerWidth<=560&&innerWidth<innerHeight;
-  const maxSeat=plan?Math.max(39,Math.min(largePlan731?168:98,Math.round(seatWidth*(vertical761?1.23:largePlan731?1.19:landscape?1.09:1.06)))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
+  const maxSeat=plan?Math.max(44,Math.min(largePlan731?168:98,Math.round(seatWidth*(vertical761?1.23:largePlan731?1.19:landscape?1.09:1.06)))):Math.min(size>0&&size<=8?86:68,Math.max(40,Math.floor(seatWidth*.99)));
   let gap=budget<fixed+rows*41+gapLines*4?2:Math.min(10,Math.max(4,Math.round(budget/rows*.10)));
   // Protéger les cibles de 44 px si une réduction de l’espacement suffit.
   if(plan&&gapLines)gap=Math.max(2,Math.min(gap,Math.floor((budget-fixed-rows*44-1)/gapLines)));
@@ -6491,6 +6522,12 @@ function sync721(){
  const t=app.querySelector('#save');if(!t)return;
  t.classList.toggle('pending750',t.textContent==='Enregistrement…');
  t.classList.toggle('saved721',t.textContent==="Enregistré sur cet appareil");
+ const state=app.querySelector('[data-state12]');
+ if(state){
+  const msg=t.textContent,good=msg==="Enregistré sur cet appareil", busy=msg==="Enregistrement…"||msg==="Action en cours…";
+  const label=good?'Sur cet appareil':busy?'En cours…':msg==="Données de démonstration"?'Démonstration':'À vérifier';
+  if(state.textContent!==label){state.textContent=label;state.closest('button').dataset.local12=good?'ok':busy?'busy':'check'}
+ }
  const copy=app.querySelector('#copy721');if(copy&&copy.textContent!==t.textContent)copy.textContent=t.textContent;
 }
 new MutationObserver(ms=>{if(ms.some(m=>m.target.id==="save"||m.target.parentElement?.id==="save"))sync721()}).observe(app,{subtree:true,childList:true,characterData:true});
@@ -7409,13 +7446,14 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.11.0 · local</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.12.0</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
   if(note&&confirm750(text)){note.hidden=true;note.textContent=""}
  }
  if(app.querySelector(".dir724"))filter724();
+ if(front47)sync721();
  const surface720=app.querySelector('.app-surface');
  if(surface720&&!panel635)arrange730(surface720);
  if(surface720?.querySelector(':scope > .band49')&&!edit&&(!attendance||wide724.matches)&&!demoReport631&&!surface720.querySelector('.panel720')){
@@ -7581,6 +7619,7 @@ function command(action){
  if(action==="feedback770"){openFeedback770();return}
  if(action==="share750"){modal={type:"share750"};draw();return}
  if((action==="copyApp750"||action==="sendApp750")&&modal?.type==="share750"){sendApp750(action==="sendApp750");return}
+ if((action==="backupMenu"||action==="safe12")&&!trial){modal={type:"backupMenu",fromUpdate:modal?.type==="update722"};draw();return}
  if(action==="update722"){modal={type:"update722"};draw();return}
  if(action==="check722"){window.ixUpdate722.check();return}
  if(action==="install722"){window.ixUpdate722.apply();return}
@@ -8394,7 +8433,7 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
  else if(a==="commitRecallEdit626"&&modal?.type==="recallEdit626"){request("amendRecall626",{pack:modal.target.pack});return;}
  else if(a==="privateCSVMenu")modal={type:"privateCSV"};
  else if(a==="privateCSV"){const d=document.querySelector("#privateDay").value;modal=null;request(a,{d});return;}
- else if(["private","restore","preview","share"].includes(a)){if(a==="restore")ensureNoDraft();request(a);return;}
+ else if(["beforeJSON","private","restore","preview","share"].includes(a)){if(a==="restore")ensureNoDraft();request(a);return;}
  else if(a==="chart"&&["curves","dots","dial"].includes(v)){chartMode=v;}
  else if(a==="replayToggle"){toggleReplay();return;}
  else if(a==="replayPrev"||a==="replayNext"){replayStep(a==="replayPrev"?-1:1);return;}
@@ -8707,46 +8746,96 @@ let pending643=false;let finger=null,held=null,suppress=0,backdropArmed=false;
 // s’ouvrir ou sur une autre place apparue sous le même doigt.
 let press632=null,consumed632=false,release632=null;
 // Repositionner le plan uniquement dans la marge libre du plein écran.
-const posKey770="ix-plan-position:"+new URL('.',location.href).pathname;
+const posKey770=()=>screenKey712("ix-plan-position");
 function readPos770(){
  try{
-  const raw=localStorage.getItem(posKey770),n=Number(raw);
+  const raw=localStorage.getItem(posKey770()),n=Number(raw);
   if(raw?.trim()&&Number.isFinite(n)&&n>=0&&n<=1)return n
  }catch{}
  return .5
 }
-function rememberPos770(){try{localStorage.setItem(posKey770,String(position722))}catch{}}
+function rememberPos770(){try{localStorage.setItem(posKey770(),String(position722))}catch{}}
 let position722=readPos770(), slide722=null;
 const room761=(slot,view)=>Math.max(0,slot.clientHeight-view.offsetHeight);
 const movable761=(slot,view)=>app.hasAttribute("data-full640")&&view.querySelector(".plan")&&!view.hasAttribute("data-overflow611")&&room761(slot,view)>=32;
+// En plein écran, seul le panneau change de place. Le plan, les boutons
+// et les choix personnalisés de « Organiser l’écran » restent intacts.
+function readBlocks712(){
+ let raw;
+ try{raw=JSON.parse(localStorage.getItem(screenKey712("ix-full-plan")))}catch{}
+ return {stack:["top","bottom"].includes(raw?.stack)?raw.stack:"auto",rail:["left","right"].includes(raw?.rail)?raw.rail:"auto"}
+}
+let blocks712=readBlocks712();
+const original712=new WeakMap();
+function placePanel712(board,rail){
+ const wrap=board.closest(".observer-layout611"),canvas=board.closest(".observer-canvas611");
+ if(!wrap||!canvas)return;
+ const full=app.hasAttribute("data-full640")&&!!board.querySelector(".plan");
+ const side=full&&rail?blocks712.rail:"auto",order=full&&!rail?blocks712.stack:"auto";
+ wrap.closest(".app-surface").toggleAttribute("data-left730",side==="auto"?layout730.left:side==="left");
+ if(order===(wrap.dataset.blocks712||"auto"))return;
+ // Garder le parcours clavier dans l’ordre d’affichage, sans déplacer les places.
+ if(order==="auto"){
+  const next=original712.get(wrap);
+  wrap.insertBefore(canvas,next?.parentElement===wrap?next:null);
+  original712.delete(wrap);delete wrap.dataset.blocks712
+ }else{
+  if(!original712.has(wrap))original712.set(wrap,canvas.nextSibling);
+  wrap.dataset.blocks712=order;
+  if(order==="top")wrap.prepend(canvas);else wrap.append(canvas)
+ }
+}
 function align722(slot,view){
  const movable=movable761(slot,view);
  view.style.top=movable?Math.round((position722-.5)*room761(slot,view))+"px":"";
  const meta=slot.nextElementSibling;
  if(!meta?.classList.contains("board-meta611"))return;
  let handle=meta.querySelector(".position761");
- if(!movable||meta.querySelector(".scope48,.gestureSlot47:not(:empty)")){
+ if(!app.hasAttribute("data-full640")||!view.querySelector(".plan")||meta.querySelector(".scope48,.gestureSlot47:not(:empty)")){
   if(handle)handle.hidden=true;return
  }
  if(!handle){
   handle=document.createElement("label");handle.className="position761";
-  handle.innerHTML='<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v14M4 6l4-4 4 4M4 12l4 4 4-4"/></svg><span></span><select aria-label="Position verticale du plan"><option value="0">En haut</option><option value="0.5">Au centre</option><option value="1">En bas</option><option value="custom" disabled>Ajusté</option></select>';
+  handle.innerHTML='<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v14M4 6l4-4 4 4M4 12l4 4 4-4"/></svg><span>Ajuster</span><select aria-label="Ajuster le plan et les commandes"></select>';
   meta.querySelector(".expand640")?.before(handle);
-  handle.title="Position du plan · maintiens une zone vide et glisse pour ajuster";
+  handle.querySelector("select").onblur=e=>{const sel=e.target;sel.value=blocks712[sel.dataset.axis712]};
   handle.querySelector("select").onchange=e=>{
-   if(!movable761(slot,view))return;
-   const value=Number(e.target.value);
-   if([0,.5,1].includes(value)){position722=value;rememberPos770();align722(slot,view)}
+   const sel=e.target,axis=sel.dataset.axis712,value=sel.value;
+   if(["0","0.5","1"].includes(value)&&movable761(slot,view)){
+    position722=Number(value);rememberPos770();align722(slot,view);return
+   }
+   if(!(axis==="rail"?["auto","left","right"]:["auto","top","bottom"]).includes(value))return;
+   blocks712[axis]=value;
+   try{localStorage.setItem(screenKey712("ix-full-plan"),JSON.stringify(blocks712))}
+   catch{confirm750("Réglage temporaire · stockage indisponible")}
+   const focused=document.activeElement===sel;
+   refit723();
+   if(focused)sel.focus({preventScroll:true})
   }
  }
- if(!slide722){
-  const right=meta.getBoundingClientRect().right-50;
-  const end=Math.max(meta.getBoundingClientRect().left,...Array.from(meta.querySelectorAll(".chart-legend>span"),x=>x.getBoundingClientRect().right));
-  handle.hidden=right-end<49;handle.classList.toggle("short761",right-end<108)
- }
+ handle.hidden=false;
  const sel=handle.querySelector("select");
- sel.value=[0,.5,1].includes(position722)?String(position722):"custom";
- handle.querySelector("span").textContent=sel.selectedOptions[0].textContent
+ const rail=matchMedia("(orientation:landscape) and (min-width:560px) and (max-height:520px)").matches;
+ const axis=rail?"rail":"stack",preset=movable&&[0,.5,1].includes(position722)?String(position722):"";
+ const sig=[axis,movable,preset].join(":");
+ // Garder les flèches du clavier utilisables dans le second groupe.
+ const keep=preset&&document.activeElement===sel&&sel.value===preset;
+ if(sel.dataset.options712!==sig){
+  sel.dataset.options712=sig;sel.dataset.axis712=axis;
+  sel.innerHTML='<optgroup label="Panneau complet"><option value="auto">Disposition habituelle</option>'+
+   (rail?'<option value="left">Plan à gauche · commandes à droite</option><option value="right">Plan à droite · commandes à gauche</option>':
+    '<option value="top">Plan en haut · commandes dessous</option><option value="bottom">Plan en bas · commandes dessus</option>')+'</optgroup>';
+  if(movable){
+   const group=document.createElement("optgroup");group.label="Places à l’intérieur du plan";
+   for(const [n,name] of [[0,"En haut"],[.5,"Au centre"],[1,"En bas"]])group.append(new Option(name+(position722===n?" (actuel)":""),String(n)));
+   sel.append(group)
+  }
+  handle.title=movable?"Ajuster le panneau ou les places · appui long dans une zone vide pour un réglage fin":"Déplacer le panneau et les commandes"
+ }
+ sel.value=keep?preset:blocks712[axis];
+ const right=meta.getBoundingClientRect().right-50;
+ const end=Math.max(meta.getBoundingClientRect().left,...Array.from(meta.querySelectorAll(".chart-legend>span"),x=>x.getBoundingClientRect().right));
+ handle.classList.toggle("short761",right-end<108)
 }
 function stop722(e){
  const d=slide722;if(!d||e?.pointerId!==undefined&&e.pointerId!==d.id)return;
@@ -9226,6 +9315,7 @@ window.L4={
    }
    if(d.profilePast){profilePast=d.profilePast;profilePastDay=d.selectedDay||selectedDay;}if(d.past)past=d.past;if(d.selectedDay)selectedDay=d.selectedDay;paintDay632();return;
   }
+  if(modal?.type==="backupMenu"&&["beforeJSON","private"].includes(pending.type))modal.receipt=d.error||d.msg||"Aucun fichier enregistré.";
   pending=null;if(d.s){if(d.resetBook||d.s.run!==s.run){students724=false;selected724=null;query724="";codeDraft={};metaDraft={};codeErrors={};editingRoster=null;bulkEditing=false;rosterRev=null;writeError="";}s=d.s;acked=s.rev;saved711=s;sent711=next711=pulse711=null;traceRev711=0;}if(d.days)days=d.days;if(d.legacy)legacy=d.legacy;
   if(Array.isArray(d.writeAlerts626))writeAlerts626=d.writeAlerts626;
   if(d.shelved626)modal={type:"writes626"};
@@ -9242,7 +9332,10 @@ window.L4={
   }
   if(d.speechPreview58)modal={type:"speech58",preview:d.speechPreview58};
   if(d.resetBook&&["resetBook57","speechReview58"].includes(modal?.type))modal=null;
-  if(typeof d.trial==="boolean")trial=d.trial;
+  if(typeof d.trial==="boolean"&&d.trial!==trial){
+   stop722();trial=d.trial;layout730=readLayout730();syncHand770();
+   position722=readPos770();blocks712=readBlocks712()
+  }
   if(d.searchIndex)searchIndex=d.searchIndex;
   if(d.resetBook){loadedAim48=null;draft48=null;clearUndo48();starLens47=false;onHome47=true;circuit46=null;
    // Aucun résultat, brouillon ou choix de l'ancien carnet n'est repris après restauration ou bascule.
@@ -10073,7 +10166,7 @@ function mixes47(records,id,detail){
  '<details class="archivesWin47"><summary>Fiches · '+records.length+'</summary>'+list.slice(0,12).join("")+(list.length>12?'<details><summary>Toutes les autres</summary>'+list.slice(12).join("")+'</details>':"")+'</details>'
 }
 function tiles47(x,observed){
- return '<div class="tinyK47">'+K.map((k,i)=>'<div class="metric47 kind47'+i+(!observed[k]?' blank47':'')+'"><div>'+ic(["speech","palm47","bell"][i])+' '+esc(obsName(k))+'</div><strong>'+(observed[k]?x.events[k]:"—")+'</strong><small>'+(observed[k]?esc(minute(x.ms[k])):"Non observé")+'</small></div>').join("")+'</div>'
+ return '<div class="tinyK47" role="group" aria-label="Relevés en direct et durées observées">'+K.map((k,i)=>'<div class="metric47 kind47'+i+(!observed[k]?' blank47':'')+'"><div>'+ic(["speech","palm47","bell"][i])+' '+esc(obsName(k))+'</div><strong>'+(observed[k]?x.events[k]:"—")+'</strong><small>'+(observed[k]?esc(minute(x.ms[k])):"Non observé")+'</small></div>').join("")+'</div>'
 }
 function frequency47(eligible,entries){
  if(!eligible.size)return "";
@@ -10082,7 +10175,7 @@ function frequency47(eligible,entries){
  const buckets=[0,0,0,0,0,0];
  for(const c of per.values())buckets[Math.min(c,5)]++;
  const top=Math.max(...buckets);
- return '<div class="freq47"><div><strong>Prises de parole</strong><small>Nombre d’élèves</small></div><div class="sticks47">'+buckets.map((n,i)=>'<span class="stick47" aria-label="'+n+' élèves, '+i+(i===5?" ou plus":"")+' prises de parole"><span><b>'+n+'</b><i style="height:'+(n*47/top)+'px"></i></span><em>'+i+(i===5?"+":"")+'</em></span>').join("")+'</div></div>'
+ return '<div class="freq47"><div><strong>Prises de parole relevées</strong><small>Nombre d’élèves</small></div><div class="sticks47">'+buckets.map((n,i)=>'<span class="stick47" aria-label="'+n+(n===1?' élève, ':' élèves, ')+i+(i===5?" ou plus":"")+(i===1?' prise':' prises')+' de parole"><span><b>'+n+'</b><i style="height:'+(n*47/top)+'px"></i></span><em>'+i+(i===5?"+":"")+'</em></span>').join("")+'</div></div>'
 }
 
 function attention46(base,windows,entries,wins47){
@@ -10119,7 +10212,7 @@ function attention46(base,windows,entries,wins47){
  }).join("");
  const peak=K.map((_,i)=>Math.max(1,...all.map(r=>r.h[i])));
  const lines=all.map(r=>'<details class="line46"><summary><b>'+esc(r.label)+'</b>'+K.map((k,i)=>'<span style="--ink46:'+color(k)+';--pct46:'+100*r.h[i]/peak[i]+'%">'+(r.ms[i]?r.h[i]:"—")+'</span>').join("")+'</summary>'+K.map((k,i)=>esc(obsName(k))+' · '+(r.ms[i]?r.h[i]+' en '+Math.floor(r.ms[i]/60000)+' min '+Math.floor(r.ms[i]/1000%60)+' s':'hors observation')).join('<br>')+(r.win.some(Boolean)?'<br>Fiches réussite · '+r.win[0]+' direct, '+r.win[1]+' différé':'')+'</details>').join("");
- return '<details class="attention46"><summary>Répartition de mon attention<div class="fineBar47" aria-hidden="true"><i style="width:'+(eligible.length?100*reached.length/eligible.length:0)+'%"></i></div><small>'+(eligible.length?reached.length+' / '+eligible.length+' avec un relevé individuel':'Aucune plage complète')+'</small></summary>'+
+ return '<details class="attention46"><summary>Répartition des relevés individuels<div class="fineBar47" aria-hidden="true"><i style="width:'+(eligible.length?100*reached.length/eligible.length:0)+'%"></i></div><small>'+(eligible.length?reached.length+' / '+eligible.length+' avec un relevé individuel':'Aucune plage complète')+'</small></summary>'+
  '<small>Direct · '+valid.size+' plages complètes</small>'+
  (zero.length?'<p class="zero46"><b>Présents sans relevé individuel</b><br>'+info(zero)+'</p>':"")+cover+(only.length?'<p class="zero46"><b>Uniquement des rappels relevés</b><br>'+info(only)+'<br>Présents dans les trois types de plages. Une occasion de rechercher aussi une prise de parole.</p>':"")+
  '<details><summary>Lire les chiffres</summary><p>Un élève compte une fois dans le total. Ouvre sa ligne pour voir les durées. Les barres se comparent dans chaque colonne.</p></details><div class="key46"><b>Code</b><b>Parole</b><b>Aide</b><b>Rappel</b></div>'+lines+
@@ -10172,7 +10265,7 @@ function reading711(base,onlyLate=false){
    (texts.length?'<p>Appréciation de la séance entière. Les filtres limitent les chiffres.</p>'+texts.reverse().join(""):"")+
    (onlyLate?"":'<p>0 indique une présence sans relevé de ce type. Un tiret indique une absence de suivi. Une trace manquante ne permet pas de conclure sur la participation.</p>');
  const selected=criteria711(onlyLate);
- const head='<strong>'+esc(context)+'</strong>'+(selected?'<span>Filtré · '+esc(selected)+'</span>':"")+'<span>'+esc(quality)+'</span>'+
+ const head='<strong>'+esc(context)+'</strong>'+(selected?'<span>Filtré · '+esc(selected)+'</span>':"")+'<span class="ixQuality">'+esc(quality)+'</span>'+
    (partial||live?'<span>'+[partial?"Plage partielle":null,interrupted?"interruption technique":null,live?"Direct en cours":null].filter(Boolean).join(" · ")+'</span>':"");
  const label=texts.length?(records.some(z=>z.review79?.notes.some(Boolean))?(records.length===1?"Lire la réflexion":"Lire les réflexions"):"Détail par séance"):"Lire les chiffres";
  return more?'<details class="reading711"><summary>'+head+'<b>'+label+'</b></summary>'+more+'</details>':'<div class="reading711">'+head+'</div>';
@@ -10272,7 +10365,7 @@ function bilan(){
  const context=replayWithin?(replayAnchor?"Replay · "+prettyDay(replayAnchor).slice(0,5):"Replay · aucune journée"):focused?prettyDay(single.day).slice(0,5)+" · "+focused.label:wide?range69.label+" · "+prettyDay(range69.from).slice(0,5)+"–"+prettyDay(range69.to).slice(0,5):reportView==="profil"?(scope==="seance"?(archiveSession?"Séance · "+(single?timeTxt(single.start)+" · ":""):"Séance actuelle · "):profileWeek?"7 j · ":selectedDay===day()?"Aujourd’hui · ":selectedDay===pastDay59()?"Hier · ":"Jour · ")+prettyDay(selectedDay).slice(0,5):scope==="jour"?"Journée · "+prettyDay(selectedDay):archiveSession?"Séance · "+prettyDay(selectedDay)+(single?" · "+timeTxt(single.start):""):"Séance actuelle";
  reportPickers={period,more,views:'<div class="report-switch fixed-views" role="group" aria-label="Forme du bilan">'+viewBtns+'</div>'+(!demoReport631?b("Réorganiser les vues…","bilanReorder610",'class="chip"'):'')};
  const back=profileReturn?b('‹ '+(profileReturn.modal?'Fiche':'Élèves'),'profileReturn','class="chip profile-back" aria-label="'+(profileReturn.modal?'Retour à la fiche':'Retour aux élèves')+'"'):"";
- const head=reportStrip711()+(BOOT.native&&!demoReport631?'<div class="railViews47">':"")+(reportView==="synthese"&&!demoReport631?'<div class="suite45 splitLens47">'+b(ic(starLens47?"overview":"win47")+(starLens47?"Vue d’ensemble":"Réussites"),"lens47",'aria-pressed="'+starLens47+'"')+b(ic("pin47")+" Suivi à faire","suite45",'aria-label="Suivi à faire · préparer la prochaine séance"')+'</div>' :"")+(demoReport631?guideShell631():BOOT.native?'':'<div class="demo-entry631">'+b(navMark("flask","Essai fictif de démonstration"),"openReportDemo631")+'</div>')+'<div class="report-context'+(profileReturn?' with-profile-return':'')+'">'+back+(["compare60","week68"].includes(reportView)?'<div class="profile-context59">'+(reportView==="profil"?"Profil par matière":reportView==="week68"?"Mises en commun":"Deux moments")+"</div>":b(disclosure(esc(context)+(activeFilters?' <span class="report-filtered">Filtré</span>':'')),"reportPeriod",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportPeriod")+'" aria-label="Période et filtres : '+esc(context)+(activeFilters?' ; filtres actifs':'')+'"'))+b(ic("layers")+'<span class="views-full624"><span class="views-prefix624" aria-hidden="true">Vues · </span>'+esc(viewName)+'</span><span class="views-more624">Autres vues'+(["synthese","profil","graph","journal"].includes(reportView)?"":" · "+esc(viewName))+'</span>',"reportViews",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportViews")+'" aria-label="Vues du bilan : '+esc(viewName)+'"')+(!demoReport631&&!profileReturn&&!["compare60","week68"].includes(reportView)?'<div class="report-shortcuts624" role="group" aria-label="Accès rapides du bilan">'+b("Synthèse","railReport624:synthese",'aria-pressed="'+(reportView==="synthese")+'"')+b("Par élève","railReport624:profil",'aria-pressed="'+(reportView==="profil")+'"')+b("Graphiques","railReport624:graph",'aria-pressed="'+(reportView==="graph")+'"')+b("Journal","railReport624:journal",'aria-pressed="'+(reportView==="journal")+'"')+'</div>':"")+'</div>'+(BOOT.native&&!demoReport631?'</div>':''),tail="";
+ const head=reportStrip711()+(BOOT.native&&!demoReport631?'<div class="railViews47">':"")+(reportView==="synthese"&&!demoReport631?'<div class="suite45 splitLens47">'+(!starLens47&&!profileReturn?b(ic("journal")+" Journal","railReport624:journal",'class="ixOpenLog" aria-label="Ouvrir le journal du bilan"'):"")+b(ic(starLens47?"overview":"win47")+(starLens47?"Vue d’ensemble":"Réussites"),"lens47",'aria-pressed="'+starLens47+'"')+b(ic("pin47")+" Suivi à faire","suite45",'aria-label="Suivi à faire · préparer la prochaine séance"')+'</div>' :"")+(demoReport631?guideShell631():BOOT.native?'':'<div class="demo-entry631">'+b(navMark("flask","Essai fictif de démonstration"),"openReportDemo631")+'</div>')+'<div class="report-context'+(profileReturn?' with-profile-return':'')+'">'+back+(["compare60","week68"].includes(reportView)?'<div class="profile-context59">'+(reportView==="profil"?"Profil par matière":reportView==="week68"?"Mises en commun":"Deux moments")+"</div>":b(disclosure(esc(context)+(activeFilters?' <span class="report-filtered">Filtré</span>':'')),"reportPeriod",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportPeriod")+'" aria-label="Période et filtres : '+esc(context)+(activeFilters?' ; filtres actifs':'')+'"'))+b(ic("layers")+'<span class="views-full624"><span class="views-prefix624" aria-hidden="true">Vues · </span>'+esc(viewName)+'</span><span class="views-more624">Autres vues'+(["synthese","profil","graph","journal"].includes(reportView)?"":" · "+esc(viewName))+'</span>',"reportViews",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportViews")+'" aria-label="Vues du bilan : '+esc(viewName)+'"')+(!demoReport631&&!profileReturn&&!["compare60","week68"].includes(reportView)?'<div class="report-shortcuts624" role="group" aria-label="Accès rapides du bilan">'+b("Synthèse","railReport624:synthese",'aria-pressed="'+(reportView==="synthese")+'"')+b("Par élève","railReport624:profil",'aria-pressed="'+(reportView==="profil")+'"')+b("Graphiques","railReport624:graph",'aria-pressed="'+(reportView==="graph")+'"')+b("Journal","railReport624:journal",'aria-pressed="'+(reportView==="journal")+'"')+'</div>':"")+'</div>'+(BOOT.native&&!demoReport631?'</div>':''),tail="";
  const lateLink=filteredDeferred.length&&reportView!=="deferred"?b(ic("clock")+'<span>'+filteredDeferred.length+(filteredDeferred.length===1?" créneau en différé":" créneaux en différé")+(focused?" · séance entière":"")+(filter||filterGroup?" · hors filtres groupe et lieu":"")+'</span>',"report:deferred",'class="report-evidence"'):"";
  const legacyPage=legacy.length?'<details class="panel"><summary>Archives V3 · totaux sans chronologie</summary><ul class="list">'+legacy.map(a=>'<li><span>'+prettyDay(a.day)+'</span><span>'+a.total+' prises · '+a.voices+' voix · '+a.present+' présents à la clôture</span></li>').join("")+'</ul></details>':"";
  if((scope==="jour"||archiveSession||reportView==="profil"||reportView==="compare60"||reportView==="week68")&&(pending?.type==="day"||dayError)){
@@ -10384,14 +10477,16 @@ function bilan(){
  }else{
   const stamp630=t=>(wide?prettyDay(day(t)).slice(0,5)+" · ":"")+timeTxt(t);
   const log=entries.filter(({e})=>e.kind==="observation"||e.kind==="note").slice().reverse();
-  const raw=log.slice(0,journalLimit).map(({e,w,code})=>e.kind==="note"&&!e.cancel?noteLine60(e,w,code):'<li><span><b>'+stamp630(e.at)+'</b> · '+esc(code)+'</span><span>'+esc(e.kind==="note"?"Note locale":obsName(w.scene))+(e.cancel?" · Annulé":"")+'</span></li>').join("");
+  const raw=log.slice(0,journalLimit).map(({e,w,code})=>e.kind==="note"&&!e.cancel?noteLine60(e,w,code):'<li class="ixTrace'+(e.cancel?' ixVoid':'')+'"><time>'+stamp630(e.at)+'</time><b>'+esc(code)+'</b><span>'+esc(e.kind==="note"?"Note locale":obsName(w.scene))+(e.cancel?" · Annulé":"")+'</span></li>').join("");
   const map=new Map(entries.filter(({e})=>!e.cancel&&e.kind==="observation").map(({e})=>[e.w,0]));
   for(const {e} of entries)if(map.has(e.w)&&!e.cancel&&e.kind==="observation")map.set(e.w,map.get(e.w)+1);
   const win=windows.slice().reverse().slice(0,journalLimit).map(w=>'<li><span>'+stamp630(w.start)+'–'+(w.end===null?"…":timeTxt(w.end))+' · '+esc(obsName(w.scene))+' · '+esc(w.groupName||"Tous")+' · '+esc(w.place==="autre"?"Sortie / autre":places63[w.place]||w.place)+(w.activity||w.discipline?' · '+esc(w.activity||w.discipline):'')+(w.plan624?' · Plan '+esc(w.plan624.name):'')+(w.moment?' · '+esc(w.moment):'')+(w.interrupted60?" · Fin inconnue":w.partial?" · Partielle":"")+'</span><b>'+(map.get(w.id)||0)+'</b></li>').join("");
-  content=success640()+'<h2 class="bf">Journal local</h2><p class="muted">'+(log.length?'<strong>'+Math.min(log.length,journalLimit)+' '+(log.length===1?"ligne affichée":"lignes affichées")+' sur '+log.length+'</strong>. Les plus récentes d’abord. ':"")+'Touche une note pour la relire. Le texte reste dans ce carnet privé.</p>'+
-    (raw?'<ul class="list">'+raw+'</ul>':'<p>Aucun relevé dans ces plages.</p>')+
+  content='<div class="ixLogHead"><h2 class="bf">Journal local</h2>'+(!demoReport631&&!profileReturn?b(ic("overview")+' Synthèse','railReport624:synthese','aria-label="Retour à la synthèse du bilan"'):"")+'</div>'+
+    (log.length?'<p class="ixLogMeta">'+Math.min(log.length,journalLimit)+(log.length===1?" ligne sur ":" lignes sur ")+log.length+' · Plus récentes en haut</p>':"")+
+    (log.some(({e})=>e.kind==="note"&&!e.cancel)?'<p class="muted">Touche une note pour la relire. Le texte reste dans ce carnet privé.</p>':"")+
+    (raw?'<ul class="list ixLog">'+raw+'</ul>':'<p>Aucun relevé dans ces plages.</p>')+
     '<details class="report-details"><summary>Plages observées · '+windows.length+'</summary><ul class="list">'+win+'</ul></details>'+
-    (Math.max(log.length,windows.length)>journalLimit?b((n=>n===1?"Afficher 1 ligne de plus":"Afficher "+n+" lignes de plus")(Math.min(20,Math.max(log.length,windows.length)-journalLimit)),"moreJournal"):"");
+    (Math.max(log.length,windows.length)>journalLimit?b((n=>n===1?"Afficher 1 ligne de plus":"Afficher "+n+" lignes de plus")(Math.min(20,Math.max(log.length,windows.length)-journalLimit)),"moreJournal"):"")+success640();
  }
  return head+'<section class="panel report-body">'+partial625+gapsNote621()+outside711(entries)+readingDirect711+content+(x.partial&&reportView==="synthese"?'<div class="report-caution">'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+' · le relevé peut être incomplet'+(windows.some(w=>w.interrupted60)?' · après interruption, durée bornée à la dernière trace ; fin inconnue':'')+'</div>':"")+lateLink+partial+'</section>'+tail+legacyPage;
 }
@@ -10414,7 +10509,7 @@ function codesView(){
    const level=d.level??c.level, meta=d.group??c.group, groups=groupList(s).filter(g=>g.members.includes(c.id));
    const desc=[meta==="F"?"Fille":meta==="G"?"Garçon":"",...groups.map(g=>(g.subject?g.subject+" · ":"")+g.name)].filter(Boolean).join(" · ");
    const tag='<span class="roster-level '+(level?'roster-level-'+level.toLowerCase():"")+'">'+(level||"—")+'</span>';
-   const summary='<strong>'+esc(raw)+'</strong>'+tag+'<span class="roster-sub">'+esc(desc||(!level?"Profil à compléter":""))+'</span>';
+   const summary='<strong>'+esc(raw)+'</strong>'+tag+'<span class="roster-sub">'+esc(desc||(!level?"Repères facultatifs":""))+'</span>';
    const attrs='class="roster-open" aria-label="'+esc("Modifier "+raw+(level?", "+level:"")+(desc?", "+desc:""))+'"';
    return '<div class="roster-compact" data-roster-id="'+c.id+'" '+(vis.includes(c)?'':'hidden')+'>'+
     (selecting?'<label class="roster-open roster-check"><input type="checkbox" aria-label="Sélectionner '+esc(c.name)+'" data-select-id="'+c.id+'" '+(selected.has(c.id)?"checked":"")+'>'+summary+'</label>':
@@ -10475,7 +10570,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.11.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.12.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
