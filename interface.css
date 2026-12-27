@@ -4166,7 +4166,7 @@ html[data-short52]:not([data-minikey47]){
 #welcome7 footer{font-size:13px;color:var(--muted)}
 #welcome7 [hidden],#fatal7[hidden],#welcome7[hidden],#app[hidden]{display:none!important}
 html.ready7 [data-ready7]{font-size:0}
-html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.12.0";font-size:11px}
+html.ready7 [data-ready7]::after{content:"Prêt hors ligne · V7.13.0";font-size:11px}
 @media(max-height:500px){#welcome7 section{margin:0 auto}#welcome7 #choices7{padding:14px;margin-top:8px}}
 
 /* Espace disponible dans la fenêtre autonome. */
@@ -5772,7 +5772,7 @@ dialog#welcome644[open]{
 @container direct770 (max-width:249px){
  #app.native[data-task47] [data-direct770]>.group770{flex-basis:44px}
  #app.native[data-task47] [data-direct770] .group770>svg{display:block}
- #app.native[data-task47] [data-direct770] .group770>span{display:none}
+ #app.native[data-task47] [data-direct770] .group770:not(.end711)>span{display:none}
 }
 @container direct770 (max-width:221px){
  #app.native[data-task47] [data-direct770] .primary>svg{display:block}
@@ -5960,7 +5960,7 @@ html:has(#feedback770[open]){overflow:hidden}
   #app.native[data-task47] [data-direct770]>[data-a=traceActions60]{display:flex!important}
   #app.native[data-task47] [data-direct770]>.group770{flex-basis:44px}
   #app.native[data-task47] [data-direct770] .group770>svg{display:block}
-  #app.native[data-task47] [data-direct770] .group770>span{display:none}
+  #app.native[data-task47] [data-direct770] .group770:not(.end711)>span{display:none}
   #app.native[data-task47] [data-direct770] button.primary{font-size:12px}
  }
 }
@@ -6775,3 +6775,36 @@ html[data-theme="sombre"] #app.native[data-task47]{--late712d:#d9b7fa}
  #app.native[data-home47] .home47 .go47:has(.trialLinks711) .next47>svg:first-child{display:none}
  #app.native[data-home47] .home47 .go47 .trialLinks711{padding-block:1px}
 }
+
+/* V7.13.0 · garder le même encombrement avant et après saisie. */
+#app.native[data-task47] [data-direct770]>.trace-tool[data-code-ux]{
+ flex-direction:column;gap:0;line-height:1;padding-block:1px;color:var(--ink);
+ font-variant-numeric:tabular-nums
+}
+#app.native[data-task47] [data-direct770]>.trace-tool[data-code-ux]>svg{height:19px;width:19px;flex-shrink:0}
+#app.native[data-task47] [data-direct770]>.trace-tool>.scopeUX{font-size:12px;line-height:14px;font-weight:720;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+#app.native[data-task47] [data-direct770]>.trace-tool[data-long-ux]>.scopeUX{font-size:10px;letter-spacing:-.04em}
+#app.native[data-task47] [data-direct770]>.trace-tool[data-code-ux][data-a="undo"]{border-color:var(--scene);color:var(--scene)}
+#app.native[data-task47] .signal>.originUX{display:block;font-size:12px;line-height:1.05;font-weight:700}
+#app.native[data-task47] .observer-tools611 .context-status .signal.pausedUX{
+ background:#ffedd2;color:#653407;box-shadow:inset 3px 0 #ad5808;border-radius:4px;
+ padding:5px 6px 5px 9px;font-weight:710;line-height:1.12
+}
+#app.native[data-task47] .observer-layout611:has(.pausedUX) .board[data-fit616]{outline:2px solid #b26212;outline-offset:-2px}
+#app.native[data-task47] .observer-layout611:has(.pausedUX) [data-direct770]>.primary{background:#804207;color:white;border-color:#804207}
+/* La commande de fin ne bascule jamais sur une icône. Ses deux textes
+   dépendent du même seuil, y compris entre 203 et 249 px. */
+#app.native[data-task47] [data-direct770]>.end711 .finUX{display:none}
+#app p.exportUX{white-space:pre-line;overflow-wrap:anywhere}
+#app.native[data-task47] .signal.pausedUX .notice750{background:#ffedd2;color:#653407}
+@container direct770 (max-width:249px){
+ #app.native[data-task47] [data-direct770]>.end711{flex-basis:44px;min-width:44px;padding-inline:0;font-size:13px}
+ #app.native[data-task47] [data-direct770]>.end711 span:first-child{display:none}
+ #app.native[data-task47] [data-direct770]>.end711 .finUX{display:inline}
+ #app.native[data-task47] [data-direct770]>button.primary{min-width:44px}
+}
+#app .recall-step-row button.clearUX{font-size:13px;font-weight:650;letter-spacing:-.02em;padding-inline:0}
+#app .recall-step-row button:disabled{opacity:.42}
+#app .report-body .syn640>.report-evidence{color:#593575;background:#f6f1fb;border-color:#c3a9dc;min-height:44px;width:100%;margin:1px 0 4px;line-height:1.25}
+#app .report-body .syn640>.report-evidence span{white-space:normal}
+#app .report-body .idUX{font-weight:770}

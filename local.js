@@ -1,6 +1,6 @@
 'use strict';
 (async()=>{
-// Interactions 7.12.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.13.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
@@ -424,8 +424,10 @@ class Alert{addAction(){}addDestructiveAction(){}addCancelAction(){}async presen
      x.msg=p?.length?"Export partiel lancé · vérifie dans Fichiers. Le carnet d’origine n’a pas changé.":"Aucun fichier enregistré.";
      }
     }else{
-     const p=await DocumentPicker.exportData(Data.fromString(raw),"Interactions-V7-PRIVE-"+day()+".json");if(p?.length)pref79("out"+store.state.ix79?.book,new Date().toLocaleString("fr-FR"));
-     x.msg=p?.length?(j.baseline?"Copie privée de l’état enregistré. L’écriture en attente n’y figure pas.":"Export lancé · vérifie dans Fichiers."):"Aucun fichier enregistré.";
+     const nowUX=new Date(),timeUX=[nowUX.getHours(),nowUX.getMinutes(),nowUX.getSeconds()].map(x=>String(x).padStart(2,"0")).join("-");
+     const nameUX="Interactions-V7-PRIVE-"+day(nowUX.getTime())+"_"+timeUX+".json";
+     const p=await DocumentPicker.exportData(Data.fromString(raw),nameUX);if(p?.length)pref79("out"+store.state.ix79?.book,new Date().toLocaleString("fr-FR"));
+     x.msg=p?.length?(j.baseline?"Copie privée de l’état enregistré. L’écriture en attente n’y figure pas.":"Export lancé. Vérifie dans Fichiers.\n"+nameUX):"Aucun fichier enregistré.";
     }
    }else if(j.type==="restore"){
     if(store.pending626.length)throw Error("Vérifie d’abord l’écriture en attente ou choisis un autre carnet pour restaurer.");
@@ -564,7 +566,7 @@ function preview(raw){
  el('all7').hidden=!backup||!!backup.state.archiveGaps621;
  el('all7').onclick=()=>create(state,backup);
  el('class7').onclick=()=>create(state);
- el('class7').textContent='Reprendre uniquement la classe';
+ el('class7').textContent=backup?'Reprendre uniquement la classe':'Créer ma classe';
  info('');pane.hidden=false
  }catch(e){info(e instanceof SyntaxError?'Sauvegarde illisible. Choisis le fichier original créé par Interactions.':e.message)}
 }

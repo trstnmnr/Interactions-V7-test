@@ -1225,8 +1225,21 @@ function suggest635(m){
  if(r)return b('<strong>Dernier choix</strong><span>'+esc(r.from+"–"+r.to)+'</span>'+(r.activity?'<small>'+esc(r.activity)+'</small>':""),a[1],'class="suggest635 reuse770"');
  return b(esc(a[2]+" · "+a[0].from+"–"+a[0].to+" · "+(a[0].activity||"Utiliser ce créneau")),a[1],'class="suggest635"');
 }
+function syncPasUX(){
+ for(const k of K){
+  const field=app.querySelector("#quick-count-"+k);
+  if(!field)continue;
+  const row=field.closest(".recall-step-row"), down=row.querySelector('button'), up=row.querySelector('button:last-child');
+  const raw=field.value.trim(),ok=/^\d{1,2}$/.test(raw),clear=ok&&Number(raw)===0;
+  down.disabled=!ok; up.disabled=!!raw&&(!ok||Number(raw)>=99);
+  down.textContent=clear?"Vider":"−";down.classList.toggle("clearUX",clear);
+  down.setAttribute("aria-label",(clear?"Effacer le zéro, laisser non renseigné · ":"Une unité de moins · ")+obsName(k));
+  field.setAttribute("aria-describedby","hintZeroUX");
+ }
+}
 function sync635(){
  const m=modal,btn=document.getElementById("save635");if(!btn||m?.type!=="quickRecall")return;
+ syncPasUX();
  const qty=hasN635(m),dated=qty&&agendaHour63(normalizeTime68(m.from))&&agendaHour63(normalizeTime68(m.to))&&normalizeTime68(m.to)>normalizeTime68(m.from);
  const value635=dated?"Ajouter au bilan":qty?"Garder pour plus tard":"Enregistrer la note";
  if(btn.textContent!==value635)btn.textContent=value635;
@@ -2374,6 +2387,43 @@ function confirm750(text){
 }
 // Une annulation et une saisie collective mettent à jour les compteurs
 // en place, sans recréer les boutons sous le doigt.
+// V7.13.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
+// Les identités et les ordres d’annulation restent entièrement gérés par editTrail.
+function cibleUX(e){
+ const w=s.live?.windows.find(x=>x.id===e?.w);
+ const code=e?.p===null?"Collectif":byId(e?.p)?.name||"Code";
+ const kind=obsName(w?.scene||s.scene);
+ const from=w&&w.place!==s.place?places63[w.place]||w.place:"";
+ return {code,kind,from,short:e?.p===null?"Coll.":code,text:code+" · "+kind+(from?" · "+from:"")};
+}
+function syncCiblesUX(){
+ const zone=app.querySelector("[data-direct770]");
+ if(!zone)return;
+ const t=editTrail(s);
+ for(const dir of ["undo","redo"]){
+  const btn=zone.querySelector('[data-a="'+dir+'"]');
+  if(!btn)continue;
+  const e=t[dir][0],batch=dir==="redo"&&e?t.redo.filter(x=>x.undoOrder===e.undoOrder).length:1;
+  const target=e?cibleUX(e):null,verb=dir==="undo"?"Annuler":"Rétablir";
+  const label=verb+(batch>1?" les "+batch+" relevés de la séance":target?" · "+target.text+" · "+cohortTitle(s):" le dernier relevé");
+  btn.setAttribute("aria-label",label);btn.title=label+" (appui long pour l’historique)";
+  let mark=btn.querySelector(".scopeUX");
+  if(!mark){mark=document.createElement("span");mark.className="scopeUX";mark.setAttribute("aria-hidden","true");btn.append(mark)}
+  const tag=batch>1?"×"+batch:target?.short||"";
+  if(mark.textContent!==tag)mark.textContent=tag;
+  btn.toggleAttribute("data-code-ux",!!tag);
+  btn.toggleAttribute("data-long-ux",tag.length>=4);
+ }
+ const w=t.undo[0]&&cibleUX(t.undo[0]);
+ const signal=app.querySelector(".signal");
+ if(signal){
+  const note=signal.querySelector(".originUX");
+  const origin=w?.from&&!pendingTrace711()&&!writeError&&current(s)?"↶ "+w.code+" · "+w.from:"";
+  if(!origin)note?.remove();
+  else if(note)note.textContent=origin;
+  else {const x=document.createElement("small");x.className="originUX";x.textContent=origin;signal.append(x)}
+ }
+}
 function redoLabel770(){
  const {redo}=editTrail(s);
  if(!redo.length)return "";
@@ -2424,6 +2474,7 @@ function updateSeat632(id,first,receipt="",refreshAll=false){
   const btn=app.querySelector('[data-direct770] [data-a="redo"]');
   if(btn){const label=receipt||refreshAll?redoLabel770():"";btn.disabled=!label;btn.setAttribute("aria-label",label||"Rétablir le dernier relevé")}
  }
+ syncCiblesUX();
  save.textContent=acked<s.rev?"Enregistrement…":BOOT.native?"Enregistré sur cet appareil":"Données de démonstration";
  return true;
 }
@@ -4063,14 +4114,15 @@ function observer(){
  const task628=n64?'<p class="mode-hint64">'+b(ic("win47")+" Réussite","late38",'class="mini635"')+' '+(notesOf634().some(x=>x.late635)?b("À compléter","pending47",'class="mini635"'):"")+' '+b(ic("book")+" Mes notes","notes634",'class="mini635"')+'</p>':
   (canCapture()||editable?scenes():'<div class="observer-closed618">En Différé, glisse pour changer de lieu.</div>');
  const stale461=s.live&&s.live.day<day()&&!editable&&!n64&&canCapture()&&!suc;
+ const pausedUX=!suc&&!n64&&!editable&&canCapture()&&!w&&s.live?.windows.length&&!stale461;
  const status628=stale461?'<div class="context-status"><span>À archiver · '+prettyDay(s.live.day)+'</span>'+(trial?'<span>Essai</span>':'')+'</div>':s.live&&s.live.day<day()&&!editable?'<div class="context-status">'+b("Archiver la séance du "+prettyDay(s.live.day),"confirmFinish",'class="stale45"')+'</div>':n64?'<div class="context-status618 differ712d"><span>'+esc(groupLabel)+'</span><span class="geste712d">Différé · touche un code</span>'+(trial?'<span class="trace-current">Essai</span>':"")+'</div>':
-  '<div class="context-status"><span class="signal '+(w?'watching':'')+'" aria-live="polite">'+status+(trial?' · <span class="trace-current">Essai</span>':'')+'</span>'+(suc||editable?'<span class="presence" data-observer-total>'+(suc?"Réussites":total632(present,total,observed))+'</span>':b('<span data-observer-total>'+total632(present,total,observed)+'</span><span aria-hidden="true">⌄</span><span class="sr-only"> · Modifier les présences</span>',"present770",'class="presence open-presence770" aria-haspopup="dialog" title="Modifier les présences"'))+'</div>';
+  '<div class="context-status"><span class="signal '+(w?'watching':pausedUX?'pausedUX':'')+'" aria-live="polite">'+(pausedUX?'En pause · Plan bloqué':status)+(trial?' · <span class="trace-current">Essai</span>':'')+'</span>'+(suc||editable?'<span class="presence" data-observer-total>'+(suc?"Réussites":total632(present,total,observed))+'</span>':b('<span data-observer-total>'+total632(present,total,observed)+'</span><span aria-hidden="true">⌄</span><span class="sr-only"> · Modifier les présences</span>',"present770",'class="presence open-presence770" aria-haspopup="dialog" title="Modifier les présences"'))+'</div>';
  const directActions=editable||n64?"":suc?'<div class="actions trace-actions dock69">'+b(ic("undo"),"cancel38",'class="trace-tool" aria-label="Annuler la dernière réussite" '+(!last?'disabled':''))+b(ic("book")+" Critères","config38",'class="primary"')+b("Réussites","menu38")+'</div>': 
  '<div class="actions trace-actions dock69" data-direct770 role="group" aria-label="Commandes de séance">'+
  b(ic("undo"),"undo",'class="trace-tool" aria-label="Annuler le dernier relevé" title="Annuler (appui long : historique)" '+(!last?'disabled':''))+
  redoButton770()+
  (stale461?b("Archiver","confirmFinish",'class="primary"'):canCapture()?b(pauseLabel770(startLabel),"pause",'class="primary" aria-label="'+startLabel+'"'):b("Différé","observeMode63:navigation",'class="primary closed712" aria-label="Passer en différé"'))+
- (!w&&!stale461&&s.live?.windows.length?b("Terminer","confirmFinish",'class="group770 end711" aria-haspopup="dialog"'):s.scene!=="parole"&&canCapture()?b(ic("codes")+"<span>Collectif</span>","collect",'class="group770" aria-label="'+(s.scene==="aide"?"Aide collective":"Rappel collectif")+'"'):'<span class="group770" aria-hidden="true"></span>')+
+ (!w&&!stale461&&s.live?.windows.length?b('<span>Terminer</span><span class="finUX">Fin</span>',"confirmFinish",'aria-label="Terminer" class="group770 end711" aria-haspopup="dialog"'):s.scene!=="parole"&&canCapture()?b(ic("codes")+"<span>Collectif</span>","collect",'class="group770" aria-label="'+(s.scene==="aide"?"Aide collective":"Rappel collectif")+'"'):'<span class="group770" aria-hidden="true"></span>')+
  b(ic("dots770")+"<span>Actions</span>","traceActions60",'aria-label="Actions" title="Actions de saisie" aria-haspopup="dialog"')+'</div>';
  const key611=[o.run,o.place,o.cohort,out45?.id||"",plan?"plan":order,plan&&o.boardBelow?"bottom":"top",n64?"late":"direct",n64&&nav64.plan624||planSet624(s).id,visibleDesks.length].join("|")+(freePlan750?"|F"+JSON.stringify(freePlan750):"");
  const named624=o.place==="classe"&&s.plans624?(o.planName624||s.plans624.name):"";
@@ -5471,7 +5523,7 @@ function sharePanel750(){
  const native=typeof navigator.share==="function";
  return '<div class="share750">'+
   '<img width="225" height="225" src="./lien-750.svg" alt="QR code du lien public d’Interactions" draggable="false">'+
-  '<div class="about750"><strong>Interactions · V7.12.0</strong>'+
+  '<div class="about750"><strong>Interactions · V7.13.0</strong>'+
   '<p>Ce lien ouvre Interactions sans partager ton carnet.</p>'+
   '<p>À la première ouverture, choisis <b>Explorer l’année fictive</b>.</p></div>'+
   '<div class="address750" dir="ltr">'+publicApp750+'</div>'+
@@ -5627,12 +5679,12 @@ function sheets(){
    '<p>La copie interne est vérifiée avant la mise à jour. Elle disparaît si le stockage de l’appli est effacé.</p>'+
    '<p>Garde une copie indépendante et privée. Sur iPhone, choisis si possible « Sur mon iPhone » dans Fichiers.</p>'+
    b("Exporter mon carnet en JSON","private",'class="primary"')+
-   '<p role="status">'+esc(modal.receipt||"Vérifie ensuite que le fichier .json est présent. Aucun envoi automatique.")+'</p>'+
+   '<p class="exportUX" role="status">'+esc(modal.receipt||"Vérifie ensuite que le fichier .json est présent. Aucun envoi automatique.")+'</p>'+
    (prior?'<details><summary>Copie interne du '+esc(new Date(prior).toLocaleString("fr-FR"))+'</summary><p>Pour revenir à cet état, exporte cette copie et conserve aussi le carnet actuel. Dans Mes données, choisis « Importer une sauvegarde complète… ». La restauration remplace le carnet choisi après confirmation.</p>'+b("Exporter la copie interne","beforeJSON")+'</details>':"")+
    (modal.fromUpdate?b("Retour aux mises à jour","update722"):"")+'</div>'
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.12.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
+ h='<div class="stack"><strong>Version installée · 7.13.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
  (trial?'<p>Les essais restent séparés. Quitte l’essai pour sauvegarder tes carnets de classe.</p>':'<p>Une copie interne des carnets sera vérifiée avant installation. Tu peux aussi garder un fichier indépendant.</p>'+b("Sauvegarder mon carnet","backupMenu"))+
  b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
@@ -5674,7 +5726,7 @@ function sheets(){
      '<input id="quick-count-'+k+'" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" value="'+esc(modal.values[k]??"")+'" placeholder="—">'+
      b("+","quickStep:"+k+"_plus",'class="recall-step" aria-label="Une unité de plus : '+esc(name)+'"')+'</div>';
   }).join("");
-  h='<label class="memo635">Note facultative<textarea id="quick-memo" maxlength="4000" rows="2" placeholder="Écris ou dicte…">'+esc(modal.noteDraft||"")+'</textarea></label><div class="recall-step-list">'+rows+'</div>'+recallHint62+suggest635(modal)+recallWhen62(modal,"quick");
+  h='<label class="memo635">Note facultative<textarea id="quick-memo" maxlength="4000" rows="2" placeholder="Écris ou dicte…">'+esc(modal.noteDraft||"")+'</textarea></label><div class="recall-step-list">'+rows+'</div><p id="hintZeroUX" class="recall-help62 muted">— Non renseigné · 0 Observé sans occurrence</p><span class="sr-only" id="pasUX" role="status"></span>'+suggest635(modal)+recallWhen62(modal,"quick");
   recallFooter62='<div class="foot635"><small id="hint635" role="status"></small><div>'+b(modal.time640?"Note et relevés":"Séance",modal.time640?"part770:note":"part770:time",'class="part770"')+b("Garder en note","keep635")+b("Enregistrer","quickRecallSave",'class="primary" id="save635"')+'</div></div>';
  }else if(modal.type==="retrospective"){
   title="Après la séance · Groupe";
@@ -6525,7 +6577,7 @@ function sync721(){
  const state=app.querySelector('[data-state12]');
  if(state){
   const msg=t.textContent,good=msg==="Enregistré sur cet appareil", busy=msg==="Enregistrement…"||msg==="Action en cours…";
-  const label=good?'Sur cet appareil':busy?'En cours…':msg==="Données de démonstration"?'Démonstration':'À vérifier';
+  const label=good?'Carnet local':busy?'En cours…':msg==="Données de démonstration"?'Démonstration':'À vérifier';
   if(state.textContent!==label){state.textContent=label;state.closest('button').dataset.local12=good?'ok':busy?'busy':'check'}
  }
  const copy=app.querySelector('#copy721');if(copy&&copy.textContent!==t.textContent)copy.textContent=t.textContent;
@@ -7395,6 +7447,8 @@ function setup751(previous){
 }
 
 function draw(){
+ // Un pictogramme de la vue précédente n’a plus de place de référence.
+ document.querySelectorAll(".stamp47").forEach(x=>x.remove());
  const prevScene50=app.querySelector('.scenes button[aria-pressed="true"]')?.dataset.a;
 focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport631)starLens47=false;if(tab!=="observer"||edit||attendance)app.removeAttribute("data-full640");
  if(current(s)||s.locked)winMode=null; if(target633&&target633!==tab)abandon633();
@@ -7446,7 +7500,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.12.0</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.13.0</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -7554,6 +7608,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  try{syncNavigation49(front47,prior,next)}catch(_){lastNav49=null}
  if(!ready642()||homeVisible47())receiptGesture47=null;
  if(receiptGesture47)showGesture47();
+ syncCiblesUX();
 }
 function hasDraft630(m){
  return !!m&&(!!m.noteDraft||!!m.recallFrom||!!m.recallTo||!!m.edit630||!!m.recallActivityEdited632||Object.values(m.recallValues||{}).some(v=>String(v).trim()!==""));
@@ -7872,8 +7927,10 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
   const raw=field.value.trim();
   if(!raw&&dir==="minus")return;
   if(raw&&!/^\d{1,2}$/.test(raw))return;
-  field.value=String(Math.max(0,Math.min(99,Number(raw)+(dir==="plus"?1:-1))));
+  field.value=dir==="minus"&&Number(raw)===0?"":String(Math.max(0,Math.min(99,Number(raw)+(dir==="plus"?1:-1))));
   modal.values[k]=field.value;sync635();
+  const live=app.querySelector("#pasUX");
+  if(live)live.textContent=obsName(k)+" · "+(field.value===""?"Non renseigné":field.value==="0"?"Zéro observé":field.value);
   return;
  }
  else if(a==="recallType62"&&modal?.type==="retrospective"&&K.includes(v)){
@@ -8296,7 +8353,10 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
  else if(a==="tap"){if(!canCapture()){modal={type:"directClosed",id:i};draw();return;}if(s.absent.includes(i)){msg("","Élève indiqué absent. Change sa présence si nécessaire.");}else{const first632=!current(s);mutate(n=>capture(n,i),false);lastTouch=i;
    if(!first632&&updateSeat632(i,first632))return;}}
  else if(a==="collect"){if(!canCapture()){modal={type:"directClosed"};draw();return;}mutate(n=>capture(n,null),false);lastTouch=null;msg(s.scene==="aide"?"Aide collective notée.":"Rappel collectif noté.");if(updateSeat632(null,false,notice))return;}
- else if(a==="undo"||a==="redo"){const t=editTrail(s);if(t[a].length){mutate(n=>amendTrail(n,a),false);lastTouch=null;msg(a==="undo"?"Dernier relevé annulé.":"Relevé rétabli.");if(updateSeat632(null,false,notice))return;}}
+ else if(a==="undo"||a==="redo"){const t=editTrail(s);if(t[a].length){
+ const e=t[a][0],target=cibleUX(e),n=a==="redo"?t.redo.filter(x=>x.undoOrder===e.undoOrder).length:1;
+ mutate(st=>amendTrail(st,a),false);lastTouch=null;
+ msg(n>1?n+" rétablis en tout":(a==="undo"?"Annulé · ":"Rétabli · ")+target.text);if(updateSeat632(null,false,notice))return;}}
  else if(a==="history")modal={type:"traceHistory",direction:v==="redo"?"redo":"undo"};
  else if(a==="traceActions60")modal={type:"traceActions60"};
  else if(a==="restoreTrace60"&&modal?.type==="traceActions60"){
@@ -8700,7 +8760,8 @@ function showGesture47(){
  arrow.innerHTML=ic(html?"journal":"undo");
  arrow.title=html?"Historique des compteurs":"Annuler le dernier relevé";
  arrow.setAttribute("aria-label",arrow.title);
- arrow.disabled=!html&&!editTrail(s).undo.length
+ arrow.disabled=!html&&!editTrail(s).undo.length;
+ arrow.removeAttribute("data-code-ux");if(!html)syncCiblesUX()
 }
 function cancelGesture47(key){
  const q=receiptGesture47;
@@ -9045,6 +9106,16 @@ app.addEventListener("input",e=>{
  if(modal?.type!=="globalSearch")return;
  globalQuery=e.target.value;modal.max=10;refreshFinder47(false);
 });
+function clearTimeUX(m){
+ if(error!=="Choisis un créneau terminé, avec une fin après le début.")return;
+ try{
+  const d=m.day62||day(),f=recallTime65(d,m.from),t=recallTime65(d,m.to);
+  if(f<t&&t<=Date.now()){
+   for(const node of app.querySelectorAll('.notice.err[role="alert"]'))if(node.textContent===error)node.remove();
+   error="";
+  }
+ }catch{}
+}
 function keepModalFields(e){
  const input=e.target,m=modal;if(!m)return;
  if(input.matches?.("input[data-recall],input[id^=quick-count-]"))input.removeAttribute("aria-invalid");
@@ -9077,7 +9148,7 @@ function keepModalFields(e){
  }else if(m.type==="importTable63"&&input.id==="import-table63")m.raw=input.value;
  else if(m.type==="outing63"&&input.id==="outing-name63")m.raw=input.value;
  else if(m.type==="profile"&&input.id==="note")m.noteDraft=input.value;
- else if(m.type==="quickRecall"&&input.id?.startsWith("quick-")){readQuickDraft(m);sync635();}
+ else if(m.type==="quickRecall"&&input.id?.startsWith("quick-")){readQuickDraft(m);clearTimeUX(m);sync635();}
  else if(m.type==="retrospective"&&input.id==="recall-find63"){
   m.recallQuery63=input.value.trim().toUpperCase();
   let shown=0;for(const label of app.querySelectorAll("[data-recall-code63]")){label.hidden=!label.dataset.recallCode63.includes(m.recallQuery63);if(!label.hidden)shown++;}
@@ -10366,7 +10437,7 @@ function bilan(){
  reportPickers={period,more,views:'<div class="report-switch fixed-views" role="group" aria-label="Forme du bilan">'+viewBtns+'</div>'+(!demoReport631?b("Réorganiser les vues…","bilanReorder610",'class="chip"'):'')};
  const back=profileReturn?b('‹ '+(profileReturn.modal?'Fiche':'Élèves'),'profileReturn','class="chip profile-back" aria-label="'+(profileReturn.modal?'Retour à la fiche':'Retour aux élèves')+'"'):"";
  const head=reportStrip711()+(BOOT.native&&!demoReport631?'<div class="railViews47">':"")+(reportView==="synthese"&&!demoReport631?'<div class="suite45 splitLens47">'+(!starLens47&&!profileReturn?b(ic("journal")+" Journal","railReport624:journal",'class="ixOpenLog" aria-label="Ouvrir le journal du bilan"'):"")+b(ic(starLens47?"overview":"win47")+(starLens47?"Vue d’ensemble":"Réussites"),"lens47",'aria-pressed="'+starLens47+'"')+b(ic("pin47")+" Suivi à faire","suite45",'aria-label="Suivi à faire · préparer la prochaine séance"')+'</div>' :"")+(demoReport631?guideShell631():BOOT.native?'':'<div class="demo-entry631">'+b(navMark("flask","Essai fictif de démonstration"),"openReportDemo631")+'</div>')+'<div class="report-context'+(profileReturn?' with-profile-return':'')+'">'+back+(["compare60","week68"].includes(reportView)?'<div class="profile-context59">'+(reportView==="profil"?"Profil par matière":reportView==="week68"?"Mises en commun":"Deux moments")+"</div>":b(disclosure(esc(context)+(activeFilters?' <span class="report-filtered">Filtré</span>':'')),"reportPeriod",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportPeriod")+'" aria-label="Période et filtres : '+esc(context)+(activeFilters?' ; filtres actifs':'')+'"'))+b(ic("layers")+'<span class="views-full624"><span class="views-prefix624" aria-hidden="true">Vues · </span>'+esc(viewName)+'</span><span class="views-more624">Autres vues'+(["synthese","profil","graph","journal"].includes(reportView)?"":" · "+esc(viewName))+'</span>',"reportViews",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportViews")+'" aria-label="Vues du bilan : '+esc(viewName)+'"')+(!demoReport631&&!profileReturn&&!["compare60","week68"].includes(reportView)?'<div class="report-shortcuts624" role="group" aria-label="Accès rapides du bilan">'+b("Synthèse","railReport624:synthese",'aria-pressed="'+(reportView==="synthese")+'"')+b("Par élève","railReport624:profil",'aria-pressed="'+(reportView==="profil")+'"')+b("Graphiques","railReport624:graph",'aria-pressed="'+(reportView==="graph")+'"')+b("Journal","railReport624:journal",'aria-pressed="'+(reportView==="journal")+'"')+'</div>':"")+'</div>'+(BOOT.native&&!demoReport631?'</div>':''),tail="";
- const lateLink=filteredDeferred.length&&reportView!=="deferred"?b(ic("clock")+'<span>'+filteredDeferred.length+(filteredDeferred.length===1?" créneau en différé":" créneaux en différé")+(focused?" · séance entière":"")+(filter||filterGroup?" · hors filtres groupe et lieu":"")+'</span>',"report:deferred",'class="report-evidence"'):"";
+ const lateLink=filteredDeferred.length&&reportView!=="deferred"?b(ic("clock")+'<span>'+filteredDeferred.length+(filteredDeferred.length===1?" saisie en différé":" saisies en différé")+(focused?" · séance entière":"")+(filter||filterGroup?" · hors filtres groupe et lieu":"")+'</span>',"report:deferred",'class="report-evidence"'):"";
  const legacyPage=legacy.length?'<details class="panel"><summary>Archives V3 · totaux sans chronologie</summary><ul class="list">'+legacy.map(a=>'<li><span>'+prettyDay(a.day)+'</span><span>'+a.total+' prises · '+a.voices+' voix · '+a.present+' présents à la clôture</span></li>').join("")+'</ul></details>':"";
  if((scope==="jour"||archiveSession||reportView==="profil"||reportView==="compare60"||reportView==="week68")&&(pending?.type==="day"||dayError)){
   const period634=range69&&readsRange632(reportView)?"du "+prettyDay(range69.from)+" au "+prettyDay(range69.to):
@@ -10422,7 +10493,7 @@ function bilan(){
   const items=list.slice(-journalLimit).reverse().map(({d,codes,record})=>{
    const rows=overlapRows67(d,relevant),label=!rows.some(x=>x.direct)?"Plages communes":rows.some(x=>x.late>0&&x.direct>0)?"Recouvrement possible":"Écart à relire";
    const away=d.paper79?.absent.map(id=>codes.get(id)).filter(Boolean)||[];
-   return '<details class="report-details" '+(recentRecallEdit626===d.id?'open':'')+'><summary>'+(wide?prettyDay(day(d.from)).slice(0,5)+' · ':'')+timeTxt(d.from)+'–'+timeTxt(d.to)+' · '+esc(obsName(d.scene))+source79(d)+(d.activity?' · '+esc(d.activity):"")+
+   return '<details class="report-details" '+(recentRecallEdit626===d.id?'open':'')+'><summary>'+(wide?prettyDay(day(d.from)).slice(0,5)+' · ':'')+timeTxt(d.from)+'–'+timeTxt(d.to)+' · '+esc(obsName(d.scene))+(d.paper79?source79(d):"")+' · <b class="idUX">'+(d.values.length===1?esc(codes.get(d.values[0][0])||"Code historique"):d.values.length+" codes")+'</b>'+(d.activity?' · '+esc(d.activity):"")+
     (rows.length?'<span class="overlap-badge67">'+label+'</span>':"")+'</summary>'+
     '<p class="muted">Renseigné à '+timeTxt(d.at)+(day(d.at)!==day(d.from)?' le '+prettyDay(day(d.at)):'')+' · créneau estimé par toi, sans heure par interaction.</p>'+
     (away.length?'<p class="muted">Absences déclarées sur la fiche · '+esc(away.join(" · "))+'</p>':"")+
@@ -10442,7 +10513,7 @@ function bilan(){
  const replayPicker617=(replayDates?.length?'<label class="replay-day610">Journée rejouée <select aria-label="Journée rejouée" data-change="replayDay610">'+replayDates.map(d=>'<option value="'+esc(d)+'" '+(d===replayAnchor?"selected":"")+'>'+prettyDay(d)+'</option>').join("")+'</select></label>':"");
  if(reportView==="replay"&&!windows.length)return head+'<section class="panel report-body">'+partial625+'<h2 class="bf">Rien à rejouer ici</h2>'+replayPicker617+(activeFilters?'<p>Aucune plage ne correspond aux filtres pour ce jour.</p>'+b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+'<p>Le replay montre uniquement les plages observées en direct et leurs relevés horodatés. Les saisies différées restent à part.</p>'+
   (days.length?b("Dernière journée observée","replayRecent610",'class="chip"'):"")+'</section>';
- if(!windows.length)return head+'<section class="panel report-body">'+outside711(entries)+success640()+'<h2 class="bf">'+(partial625?'Données incomplètes':'Aucune plage de comptage')+'</h2>'+(activeFilters?'<p class="muted">Filtré · '+esc(criteria711(false,groupNames.get(filterGroup)))+'</p>':"")+partial625+(partial625?'':'<p>Aucune plage enregistrée en direct dans cette sélection. Ce n’est pas un zéro.</p>')+(activeFilters?b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+lateLink+(scope==="seance"&&days.length?'<p class="muted">Pour ouvrir une séance clôturée, choisis son jour dans Période et filtres.</p>':'')+'</section>'+tail+legacyPage;
+ if(!windows.length)return head+'<section class="panel report-body">'+outside711(entries)+success640()+'<h2 class="bf">'+(partial625?'Données incomplètes':'Aucune plage en direct')+'</h2>'+(activeFilters?'<p class="muted">Filtré · '+esc(criteria711(false,groupNames.get(filterGroup)))+'</p>':"")+partial625+(partial625?'':'<p>Pour cette sélection, il n’y a pas de comptage en direct. Ce n’est pas un zéro.</p>')+(activeFilters?b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+lateLink+(scope==="seance"&&days.length?'<p class="muted">Pour ouvrir une séance clôturée, choisis son jour dans Période et filtres.</p>':'')+'</section>'+tail+legacyPage;
  const n=k=>observed[k]?String(x.events[k]):"—";
  const nReleves=K.reduce((sum,k)=>sum+x.events[k],0);
  const readingDirect711=["synthese","tableau","graph","journal"].includes(reportView)?reading711(base):"";
@@ -10457,7 +10528,7 @@ function bilan(){
   const finalDay=wide?range69.to:scope==="jour"||archiveSession?selectedDay:s.live?.day||day();
   export69={from:wide?range69.from:finalDay,to:finalDay,voices:x.voices.size,present:eligible.size,partial:windows.some(w=>w.partial||w.end===null),subset630:focused?"latest":scope==="seance"?"session":"",filtered:activeFilters,declaredPartial711:base.some(z=>z.windows.length&&["Avec interruptions","Très partielle"].includes(z.review79?.quality)),rows:K.map(k=>({n:observed[k]?x.events[k]:null,ms:observed[k]?x.ms[k]:0}))};
   const compactVoice617='<div class="report-kpi synthesis-voice617"><span>Voix entendues</span><strong>'+(eligible.size?x.voices.size+' / '+eligible.size:'—')+'</strong><small>'+(eligible.size?'Élèves présents en Parole':'Non observé')+'</small></div>';
-  content='<div class="syn640">'+tiles47(x,observed)+voicesSummary68(base,eligible,x.voices,paroleWindows,x.ms.parole)+success640()+((wide&&range69.from!==range69.to)?dist48(base,totalsVis47(windows,entries,'parole'),true):frequency47(eligible,entries))+attention46(base,windows,entries,scope47.rows)+'<div class="links640">'+b("Semaine","weekOpen68",'aria-label="Voix de la semaine"')+b("Comparer","compareQuick68")+b("Explorer","report:explore612")+'</div>'+
+  content='<div class="syn640">'+tiles47(x,observed)+lateLink+voicesSummary68(base,eligible,x.voices,paroleWindows,x.ms.parole)+success640()+((wide&&range69.from!==range69.to)?dist48(base,totalsVis47(windows,entries,'parole'),true):frequency47(eligible,entries))+attention46(base,windows,entries,scope47.rows)+'<div class="links640">'+b("Semaine","weekOpen68",'aria-label="Voix de la semaine"')+b("Comparer","compareQuick68")+b("Explorer","report:explore612")+'</div>'+
     (!trial&&!demoReport631&&BOOT.native&&canShare625()?b("Exporter ce bilan…","export69Prompt",'class="chip"'):"")+'</div>';
  }else if(reportView==="graph"){
   content=groupVis47(windows,entries,base,wide)+(wide?weekVis47(windows,entries)+'<details class="vMore47"><summary>Chiffres par semaine</summary>'+K.map(k=>bars640(obsName(k)+" · semaine du",classWeek613(windows,entries,k).map(r=>[prettyDay(r.d),r.n,minute(r.ms),color(k)]))).join("")+'<small>Relevés bruts · plages terminées et complètes</small></details><details '+(weekScale614==="delta"?"open":"")+'><summary>Taux et médiane</summary><h2 class="bf">Relevés par semaine</h2><div class="profile-tabs69 week-scale614" aria-label="Échelle des graphiques">'+b("Valeurs","weekScale614:level",'aria-pressed="'+(weekScale614==="level")+'"')+b("Écarts à la médiane","weekScale614:delta",'aria-pressed="'+(weekScale614==="delta")+'"')+'</div>'+K.map(k=>'<details class="week-type615" style="--week-ink:'+color(k)+'" '+(k==="parole"?"open":"")+'><summary>'+esc(obsName(k))+'</summary>'+classWeekPanel613(windows,entries,k,weekScale614)+'</details>').join("")+'</details>':advancedCharts({windows,entries,x,now,chartMode}))+success640();
@@ -10488,7 +10559,7 @@ function bilan(){
     '<details class="report-details"><summary>Plages observées · '+windows.length+'</summary><ul class="list">'+win+'</ul></details>'+
     (Math.max(log.length,windows.length)>journalLimit?b((n=>n===1?"Afficher 1 ligne de plus":"Afficher "+n+" lignes de plus")(Math.min(20,Math.max(log.length,windows.length)-journalLimit)),"moreJournal"):"")+success640();
  }
- return head+'<section class="panel report-body">'+partial625+gapsNote621()+outside711(entries)+readingDirect711+content+(x.partial&&reportView==="synthese"?'<div class="report-caution">'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+' · le relevé peut être incomplet'+(windows.some(w=>w.interrupted60)?' · après interruption, durée bornée à la dernière trace ; fin inconnue':'')+'</div>':"")+lateLink+partial+'</section>'+tail+legacyPage;
+ return head+'<section class="panel report-body">'+partial625+gapsNote621()+outside711(entries)+readingDirect711+content+(x.partial&&reportView==="synthese"?'<div class="report-caution">'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+' · le relevé peut être incomplet'+(windows.some(w=>w.interrupted60)?' · après interruption, durée bornée à la dernière trace ; fin inconnue':'')+'</div>':"")+(reportView==="synthese"?"":lateLink)+partial+'</section>'+tail+legacyPage;
 }
 function selectionBar(){
  if(!selecting)return "";
@@ -10570,7 +10641,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.12.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.13.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+

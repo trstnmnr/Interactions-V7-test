@@ -1,4 +1,4 @@
-// Interactions 7.12.0
+// Interactions 7.13.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Avant de compter</h3><p>Vérifie le groupe, les présences et la catégorie. Sur le plan, une touche démarre et compte. Le différé garde son repère violet.</p></section>
- <section><h3>Relire une trace</h3><p>Depuis la synthèse du bilan, ouvre le Journal puis reviens à la même sélection. Relis la qualité déclarée avant de comparer des relevés.</p></section>
- <section><h3>Garder une copie</h3><p>Sur l’accueil de ta classe, touche le bouclier pour exporter un fichier JSON. Vérifie sa présence dans le dossier choisi. Aucun envoi automatique.</p></section>
+ <section><h3>Corriger en direct</h3><p>Le code sous chaque flèche indique le relevé à annuler ou à rétablir. Un appui long ouvre l’historique. En pause, touche Reprendre pour compter ou Fin pour terminer la séance.</p></section>
+ <section><h3>Relire le différé</h3><p>À zéro, touche Vider pour laisser la case non renseignée. Dans la synthèse, le lien violet ouvre les saisies en différé. Le code aide à distinguer deux saisies au même horaire.</p></section>
+ <section><h3>Retrouver sa sauvegarde</h3><p>Le nom du fichier JSON contient maintenant l’heure de l’export. Vérifie sa présence dans Fichiers.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;
