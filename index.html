@@ -54,12 +54,14 @@ html[data-guard760]::before{content:"Ouverture d’Interactions… Si cet écran
 </template>
 <div id="fatal7" role="alert" hidden></div>
 <main id="welcome7">
-<section><header><img src="./touch-720.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.15.0</small></header>
+<section><header><img src="./touch-720.png" width="48" height="48" alt=""><b>Interactions</b><small>V7.16.0</small></header>
 <div id="choices7" hidden>
 <div class="start12"><p>CARNET D’OBSERVATION</p>
 <h1>Observer la classe</h1>
-<p>Les observations restent dans ce navigateur. L’année fictive permet de s’entraîner à part.</p>
-<button id="prepare12" aria-controls="setup715"><b>Préparer ma classe</b><span>Créer des codes ou importer un carnet</span></button>
+<p>Les observations restent dans ce navigateur. L’année fictive reste à part.</p>
+<button id="prepare12" aria-controls="setup715"><b>Préparer ma classe</b><span>Créer des codes ou importer une liste</span></button>
+<button type="button" id="restore716" aria-controls="setup715"><b>Ouvrir une sauvegarde</b><span>Retrouver mon carnet depuis un fichier .json</span></button>
+<input type="file" id="restorePicker716" hidden accept=".json,application/json" aria-label="Ouvrir une sauvegarde Interactions">
 <div class="discover710"><button id="demo7"><b>Explorer l’année fictive</b><span>24 élèves · 5 périodes · direct à toute heure</span></button></div>
 <nav><button id="openGuide750">Visite guidée</button><a href="./projet.html">En savoir plus</a><a href="./invite.html">Je suis invité</a></nav></div>
 <div id="setup715" hidden>
@@ -80,8 +82,10 @@ html[data-guard760]::before{content:"Ouverture d’Interactions… Si cet écran
 </div>
 <p id="importStatus7" role="status">Aucune modification avant confirmation.</p>
 <div id="preview7" hidden><strong id="count7"></strong><p id="codes7"></p>
-<button id="class7">Reprendre uniquement la classe</button><small>Codes, niveaux, genres et plans. Compteurs à zéro.</small>
-<button id="all7">Restaurer aussi le journal et les groupes</button></div>
+<button id="all7" aria-describedby="history716">Restaurer le carnet complet</button>
+<p id="history716" hidden></p>
+<button id="class7" aria-describedby="onlyClass716">Reprendre uniquement la classe</button>
+<small id="onlyClass716">Codes, niveaux, genres et plans. Aucun historique ni groupe de travail. Compteurs à zéro.</small></div>
 </div>
 
 </div>

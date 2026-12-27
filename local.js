@@ -1,6 +1,6 @@
 'use strict';
 (async()=>{
-// Interactions 7.15.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
+// Interactions 7.16.0 · attendre le contrôle du rideau avant d’ouvrir le carnet.
 if(document.documentElement.hasAttribute("data-guard760"))return;
 const el=id=>document.getElementById(id),info=t=>el('startup').textContent=t;
 const idle=n=>new Promise(r=>setTimeout(r,n)),ended=false,old=false,base='ix';
@@ -544,7 +544,7 @@ function roster7(raw){
  if(!valid(state))throw Error('Vérifie les codes uniques, les niveaux et les genres.');
  return state
 }
-function preview(raw){
+function preview(raw,restoreOnly=false){
  const pane=el('preview7');pane.hidden=true;
  try{
  raw=raw.replace(/^\uFEFF/,'').trim();
@@ -558,7 +558,8 @@ function preview(raw){
  state=classSeed637(classSource637(raw),true,'all');
  state.codes.forEach((c,i)=>c.group=backup.state.codes[i].group)
  }
- }else state=roster7(raw);
+ }else if(!restoreOnly)state=roster7(raw);
+ if(restoreOnly&&!backup)throw Error('Choisis la sauvegarde .json de ton carnet. Pour une liste de codes, utilise « Importer une sauvegarde ou une liste ».');
  if(!valid(state))throw Error('Plan incompatible.');
  const n=state.codes.length,plans=plansAvailable624(state).length;
  el('count7').textContent=n+(n===1?' élève':' élèves')+' · '+plans+(plans===1?' plan':' plans');
@@ -567,7 +568,16 @@ function preview(raw){
  el('all7').onclick=()=>create(state,backup);
  el('class7').onclick=()=>create(state);
  el('class7').textContent=backup?'Reprendre uniquement la classe':'Créer ma classe';
- el('preview7').querySelector('small').hidden=!backup;
+ el('onlyClass716').hidden=!backup;
+ if(backup)el('class7').setAttribute('aria-describedby','onlyClass716');
+ else el('class7').removeAttribute('aria-describedby');
+ const history=el('history716');
+ history.hidden=!backup;
+ history.textContent=!backup?'':backup.state.archiveGaps621?
+   'Copie partielle. Des archives manquent. Pour restaurer le journal, ouvre une sauvegarde complète.':
+   'Classe, groupes et journal · '+(backup.sessions.length?
+    backup.sessions.length+(backup.sessions.length===1?' séance archivée':' séances archivées')+(backup.state.live?' et la séance en cours.':'.'):
+    backup.state.live?'séance en cours incluse.':'aucune séance archivée.');
  info('');pane.hidden=false
  }catch(e){info(e instanceof SyntaxError?'Sauvegarde illisible. Choisis le fichier original créé par Interactions.':e.message)}
 }
@@ -608,17 +618,19 @@ try{
    info('');status.textContent=message;
    return ++seq;
  }
- function review(text){
+ function review(text,restoreOnly=false){
    if(!text.trim()){reset('Colle une liste de codes ou choisis un fichier.');return}
    if(text.length>24000000){reset('Texte trop volumineux.');return}
-   preview(text);
+   preview(text,restoreOnly);
    status.textContent=el('preview7').hidden?el('startup').textContent:'Aperçu prêt. Vérifie les codes avant de choisir.';
    info('');
    if(el('preview7').hidden)status.scrollIntoView({block:'nearest'});
    else step715('confirm');
  }
- picker.oncancel=()=>{status.textContent='Aucun nouveau fichier reçu.'};
- picker.onchange=async()=>{
+ const restorePicker=el('restorePicker716');
+ restorePicker.oncancel=picker.oncancel=()=>{status.textContent='Aucun nouveau fichier reçu.'};
+ restorePicker.onchange=picker.onchange=async event=>{
+   const picker=event.currentTarget;
    const f=picker.files[0];if(!f)return;
    const n=reset('Fichier reçu. Lecture en cours…');
    try{
@@ -627,7 +639,7 @@ if(f.size>24000000)throw Error('Fichier trop volumineux.');
      status.textContent='Copie la colonne de codes depuis ton document et colle-la dans la zone de texte.';return
     }
     const text=await f.text();
-    if(n===seq&&!creating){area.value='';size770.value='';review(text)}
+    if(n===seq&&!creating){area.value='';size770.value='';review(text,picker===restorePicker)}
    }catch(e){if(n===seq)status.textContent=f.size>24000000?e.message:'Lecture impossible. Essaie de coller la liste de codes ou choisis la sauvegarde originale.'}
    finally{picker.value=''}
  };
@@ -638,11 +650,16 @@ if(f.size>24000000)throw Error('Fichier trop volumineux.');
   el('choices7').querySelector('.start12').hidden=next!=='home';
   el('setup715').hidden=next==='home';
   el('methods715').hidden=confirm;
-  el('prepareClass12').textContent=confirm?'Vérifier ma classe':'Préparer ma classe';
+  el('prepareClass12').textContent=confirm?(el('history716').hidden?'Vérifier ma classe':'Vérifier la sauvegarde'):'Préparer ma classe';
   el('back715').textContent=confirm?(size770.value||area.value?'‹ Modifier ma saisie':'‹ Revenir au choix du fichier'):'‹ Accueil';
   (next==='home'?el('prepare12'):el('prepareClass12')).focus({preventScroll:true});
   window.scrollTo(0,0);
  }
+ el('restore716').onclick=()=>{
+  if(creating)return;
+  reset('Choisis la sauvegarde de ton carnet (.json).');
+  step715('edit');el('restorePicker716').click();
+ };
  el('prepare12').onclick=()=>{if(!creating)step715('edit')};
  el('back715').onclick=()=>{
   if(creating)return;
@@ -660,7 +677,7 @@ if(f.size>24000000)throw Error('Fichier trop volumineux.');
   area.value='';size770.blur();
   review(Array.from({length:number},(_,i)=>'E'+String(i+1).padStart(2,'0')).join('\n'));
   if(!el('preview7').hidden){
-   status.textContent=number===1?'Tu pourras modifier le code dans Groupes.':'Tu pourras modifier les codes dans Groupes.';
+   status.textContent=number===1?'Tu pourras modifier le code dans Classe.':'Tu pourras modifier les codes dans Classe.';
    el('class7').textContent='Créer ma classe';
   }
  };

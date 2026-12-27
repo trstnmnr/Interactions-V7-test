@@ -1,4 +1,4 @@
-// Interactions 7.15.0
+// Interactions 7.16.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Lire le bilan</h3><p>Ouvre Fréquence ou Filtres depuis la synthèse. Déplie les rubriques pour retrouver les détails.</p></section>
- <section><h3>À explorer</h3><p>Choisis un niveau et une catégorie. Ouvre une fiche pour comparer les mêmes plages, ou maintiens-la pour voir les dates. Les autres constats restent disponibles.</p></section>
- <section><h3>Ordre des élèves</h3><p>Dans Élèves et groupes, choisis le tri par code ou déplace les élèves. Un retour retrouve sa place sans changer le plan ni les historiques.</p></section>
+ <section><h3>Trouver une action</h3><p>Sur l’accueil, touche Rechercher et essaie « faire l’appel », « ordre des élèves » ou « fréquence ». La recherche reste sur cet appareil.</p></section>
+ <section><h3>Gérer ma classe</h3><p>L’onglet Groupes devient Classe. Tu y retrouves les élèves et les groupes. Au premier lancement, tu peux aussi ouvrir directement une sauvegarde.</p></section>
+ <section><h3>Lire le bilan</h3><p>Le journal est près des relevés. Dans À explorer, ouvre une piste pour vérifier les dates et reviens à la synthèse en gardant tes filtres.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;

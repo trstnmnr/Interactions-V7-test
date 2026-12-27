@@ -1713,7 +1713,7 @@ function noteAct634(action){
 }
 
 function chrome625(active, menuOpen){
- const tabs=[["observer","Observer","Observer"],["bilan","Bilan","Bilan"],["codes","Groupes","Élèves et groupes"]];
+ const tabs=[["observer","Observer","Observer"],["bilan","Bilan","Bilan"],["codes","Classe","Classe, élèves et groupes"]];
 
  return '<header class="navigation brand-nav623 chrome625"><button type="button" class="ix-brand625" data-a="home47" aria-label="Accueil">'+ic("home47")+'<span class="ix-word625" aria-hidden="true">Interactions</span></button>'+
   '<nav class="tabs ix-segment625" aria-label="Rubriques">'+tabs.map(([k,t,label])=>b(navMark(k,t),"tab:"+k,'aria-label="'+label+'" '+(active===k?'aria-current="page"':""))).join("")+'</nav>'+
@@ -1930,7 +1930,7 @@ function overlapMarkup67(rows,codes){
 }
 
 function voicesSummary68(sessions,eligible,voices,plages,ms,x){
- if(!eligible.size)return "";
+ if(!eligible.size)return '<div class="noVoice716"><strong>Prises de parole</strong><p>'+(plages.length?"Aucun élève présent sur ces plages.":"Aucune plage de parole suivie pour cette sélection.")+'</p></div>';
  const names=new Map();
  for(const x of sessions.slice().sort((a,b)=>a.start-b.start))for(const p of x.codes)names.set(p.id,p.name);
  const all=[...voices].map(id=>names.get(id)||byId(id)?.name||"Code historique").sort(collate.compare);
@@ -1951,7 +1951,7 @@ function voicesSummary68(sessions,eligible,voices,plages,ms,x){
   (rest.length?'<p>Sans parole relevée · '+rest.length+'</p>'+chips(rest):"")+
   (hit?'<p>Avec parole relevée · '+hit+'</p>'+chips(all):"")+'</details>';
  return '<section class="voice47"><div class="dial47"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" stroke-dasharray="'+(2.2619467*pct)+' 227" transform="rotate(-90 42 42)"/></svg><strong>'+hit+'<small> / '+tot+'</small></strong></div>'+
- '<div><strong>Élèves avec parole relevée</strong><small>'+(rest.length?rest.length+" sans parole relevée":"Tous les présents suivis")+'</small>'+detail+'</div></section>';
+ '<div><strong>Élèves entendus</strong><small>'+(rest.length?rest.length+" sans parole relevée":"Au moins un relevé de parole")+'</small>'+detail+'</div></section>';
 }
 // La consultation utilise les mêmes occurrences que le menu Séance. Une activité déplacée
 // garde son index d'origine pour la modification et l'annulation à cette date.
@@ -2425,7 +2425,7 @@ function confirm750(text){
 }
 // Une annulation et une saisie collective mettent à jour les compteurs
 // en place, sans recréer les boutons sous le doigt.
-// V7.15.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
+// V7.16.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
 // Les identités et les ordres d’annulation restent entièrement gérés par editTrail.
 function cibleUX(e){
  const w=s.live?.windows.find(x=>x.id===e?.w);
@@ -2764,7 +2764,7 @@ function showActivate48(m){
  if(!g)return '<p>Groupe indisponible.</p>';
  const stale=s.live&&s.live.day!==day(),absent=!present48(g).length;
  return '<div class="stack pre48"><div>'+info48(m.route50?{...g,criterion48:""}:g)+'</div>'+
- (m.temp?'<p>La sélection sera retirée à l’archivage. Tu peux la garder depuis Groupes.</p>':"")+
+ (m.temp?'<p>La sélection sera retirée à l’archivage. Tu peux la garder depuis Classe.</p>':"")+
  (stale?b('Archiver le '+prettyDay(s.live.day),"confirmFinish",'class="primary"'):absent?'<p>Aucun membre présent. Vérifie les présences.</p>':s.locked?'<p>Déverrouille le Direct avant de changer de groupe.</p>':
  circuit46&&m.gid!==s.cohort?'<p>Termine d’abord les rotations EPS.</p>':
  '<div class="muted">'+(current(s)&&m.gid!==s.cohort?'Nouvelle plage dans la séance en cours. ':!canCapture()?'Direct fermé · préparation seule. ':'')+'Aucun relevé ajouté.</div>'+
@@ -2831,14 +2831,14 @@ function choose48(a,v,i){
  if(a==="readG48"){readGroup48(v);return true}
  if(a==="suggest48")modal={type:"suggest48"};
  else if(a==="cluster47"&&["suite45","suggest48"].includes(m?.type)){
-  ensureNoDraft();if(selecting&&selected.size)throw Error("Termine la sélection en cours dans Groupes.");
+  ensureNoDraft();if(selecting&&selected.size)throw Error("Termine la sélection en cours dans Classe.");
   const pair=nextItems47().clusters[i];if(!pair)return true;
   modal=beginPrep50(m,i,pair)
  }else if(a==="suggestPlan48"&&m?.type==="reason48"){
   if(!m.keep.length)throw Error("Sélectionne un élève.");prepareMap48(m.keep,m.route50.draft);modal.route50=m.route50
  }else if(a==="map48"&&find48(v))modal={type:"map48",gid:v};
  else if(a==="pick48"||a==="fromList48"){
-  if(a==="pick48"&&selecting&&selected.size)throw Error("Termine la sélection en cours dans Groupes.");
+  if(a==="pick48"&&selecting&&selected.size)throw Error("Termine la sélection en cours dans Classe.");
   prepareMap48(a==="fromList48"?[...selected]:[],currentDraft48().criterion||"");
   modal.fromPicker=a==="fromList48"
  }else if(a==="seat48"&&m?.type==="mapPick48"&&byId(i))m.ids=m.ids.includes(i)?m.ids.filter(x=>x!==i):[...m.ids,i];
@@ -2916,7 +2916,7 @@ function recent722(){
  const w=windows.get(e.w),student=e.p==null?null:byId(e.p);
  return '<div><time>'+esc(timeTxt(e.at))+'</time><strong>'+esc(student?.name||"Collectif")+'</strong><span>'+esc(({parole:"Parole",aide:"Aide",rappel:"Rappel"})[w?.scene]||"Observation")+'</span></div>'
  }).join("");
- return '<section class="recent722"><nav><strong>Derniers relevés · direct</strong>'+b("Voir le bilan","tab:bilan")+'</nav>'+(latest?'<p>'+esc(prettyDay(s.live.day))+' · '+events.length+' relevé'+(events.length===1?"":"s")+'</p>'+latest:'<p>Aucun relevé dans cette séance.</p>')+'</section>'
+ return '<section class="recent722"><nav><strong>Derniers relevés</strong>'+b("Voir le bilan","tab:bilan")+'</nav>'+(latest?'<p>'+esc(prettyDay(s.live.day))+' · '+events.length+' relevé'+(events.length===1?"":"s")+'</p>'+latest:'<p>Aucun relevé en direct pour cette séance.</p>')+'</section>'
 }
 function dashboard721(){
  const list=wins38().filter(x=>!x.win638.cancelled).sort((a,b)=>b.win638.date.localeCompare(a.win638.date)||(b.at-a.at));
@@ -2936,7 +2936,7 @@ const targets760=[
  ["chercher","Rechercher","search","searchMenu"],
  ["observer","Observer","observer","tab:observer"],
  ["bilan","Bilan","bilan","tab:bilan"],
- ["groupes","Groupes","codes","tab:codes"],
+ ["groupes","Classe","codes","tab:codes"],
  ["partager","Partager l’appli","share750","share750"],
  ["reglages","Réglages","settings","menu"],
  ["accueil","Accueil","home47","home47"]
@@ -3105,7 +3105,7 @@ function dayCard711(stale,active){
  const title=esc(x.group)+" · "+x.count;
  const h='<strong>'+esc(x.group)+'</strong><small>'+esc(x.where)+'</small><span class="count12">'+esc(x.count)+'</span>'+(which?'<em>'+esc(which)+'</em>':"");
  if(active||stale)return '<div class="ixDay711">'+h+'</div>';
- return b(h+'<b>Vérifier ›</b>',"check711",'class="ixDay711" aria-haspopup="dialog"');
+ return b(h+'<b>Faire l’appel ›</b>',"check711",'class="ixDay711" aria-haspopup="dialog"');
 }
 function beginCheck711(go){
  if(current(s)||s.live&&s.live.day!==day())return;
@@ -3157,7 +3157,8 @@ function dayControls711(stale,active,paused){
  if(stale)return b("Archiver le "+prettyDay(s.live.day),"confirmFinish");
  if(active)return '<span>En cours · '+timeTxt(active.start)+'</span>'+b("Pause","pause");
  if(paused)return '<span>En pause</span>'+(canCapture()?b("Reprendre","resume711"):"")+b("Terminer","confirmFinish");
- return '<span>'+(!canCapture()?"Direct fermé · 8 h–17 h":needsDay711()||!directInfo711().p?"Vérifie les présences avant le direct":"Direct · touche une place pour compter")+'</span>';
+ if(!canCapture())return '<span>Direct fermé · 8 h–17 h</span>';
+ return needsDay711()||!directInfo711().p?'<span>Vérifie les présences avant le direct</span>':"";
 }
 function trialLinks711(){
  return '<div class="trialLinks711">'+b("Voir mes essais","own711")+b("Explorer les cinq périodes","lab48",'aria-haspopup="dialog"')+'</div>';
@@ -3193,8 +3194,7 @@ function elapsed711(w){
 function reportStrip711(){
  if(demoReport631||tab!=="bilan")return "";
  const w=current(s);
- return (w?'<div class="ixLive711"><span>Direct en cours depuis '+timeTxt(w.start)+'<small>Plage en cours · <time data-elapsed711>'+elapsed711(w)+'</time></small></span>'+b("Pause","pause711")+'</div>':"")+
-  (availableLab48()&&reportView==="synthese"&&starLens47?trialLinks711():"");
+ return (w?'<div class="ixLive711"><span>Direct en cours depuis '+timeTxt(w.start)+'<small>Plage en cours · <time data-elapsed711>'+elapsed711(w)+'</time></small></span>'+b("Pause","pause711")+"</div>":"");
 }
 
 function save12(){
@@ -3210,7 +3210,7 @@ function home47(){
  const direct=!allowed?"Voir le plan":active?"Revenir au direct":paused?"Retrouver ma séance":"Observer en direct";
  const item=(k,t,action,tail="")=>b('<i>'+ic(k)+'</i><span>'+esc(t)+'</span>'+(tail?'<small>'+esc(tail)+'</small>':"")+ic("next47"),action,'class="item47"');
  const badges=[[due.length,due.length>1?"groupes à revoir":"groupe à revoir"],[wins.length,wins.length===1?"réussite à revoir":"réussites à revoir"],[notes.length,notes.length===1?"note à lire":"notes à lire"],[pending.length+markers.length,"à compléter"]].filter(x=>x[0]).map(([n,t])=>n+" "+t).join(" · ");
- return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("project760"),"project760",'aria-label="Projection" title="Projection"')+b(ic("search"),"searchMenu",'aria-label="Rechercher dans le carnet"')+'</header>'+
+ return '<section class="home47"><header>'+logo48()+'<strong>Interactions</strong>'+b(ic("project760"),"project760",'aria-label="Projection" title="Projection"')+b(ic("search")+'<span>Rechercher</span>',"searchMenu",'class="findHome716" aria-label="Rechercher dans le carnet"')+'</header>'+
  (short760.favorites.length?'<div class="quickHead760">':"")+'<div class="today47"><span>'+esc(date)+'</span>'+save12()+'<h1>'+b(esc(name)+'<span aria-hidden="true">⌄</span>',"select710" ,'class="select710" aria-haspopup="dialog"')+(trial?b(BOOT.hasClass?"Retour à ma classe":"Quitter l’essai","returnClass",'class="back710"'):"")+'</h1>'+
  b(ic('calendar51'),"planDate68",'class="calendar51" title="Emploi du temps" aria-label="Ouvrir l’emploi du temps de la classe" aria-haspopup="dialog"')+dayCard711(stale,active)+'</div>'+
  (short760.favorites.length?quickBar760()+'</div>':"")+
@@ -3707,14 +3707,14 @@ function deskNav724(){
  const home=homeVisible47(),here=home?(students724?"students724":"home47"):"tab:"+tab;
  const link=(k,t,a)=>b(navMark(k,t),a,here===a?'aria-current="page"':'');
  return '<nav class="desk724" aria-label="Navigation principale"><strong>'+logo48()+'Interactions</strong>'+searchButton750()+'<small>MON CARNET</small>'+
- link("home47","Accueil","home47")+link("observer","Observer","tab:observer")+link("codes","Élèves","students724")+link("bilan","Bilan","tab:bilan")+link("board","Groupes","tab:codes")+
+ link("home47","Accueil","home47")+link("observer","Observer","tab:observer")+link("codes","Fiches élèves","students724")+link("bilan","Bilan","tab:bilan")+link("board","Classe et groupes","tab:codes")+
  '<small>ORGANISATION</small>'+link("book","Mes notes","notes634")+link("pin47","Suivi à faire","suite45")+link("calendar51","Emploi du temps","planDate68")+link("project760","Projection","project760")+
  '<hr>'+link("settings","Réglages","menu")+'</nav>'
 }
 function directory724(){
  const codes=orderCodes715(s);
  const chosen=codes.find(c=>c.id===selected724)||codes[0];
- return '<section class="dir724"><header><h1>Élèves</h1><span>'+esc(trial?"Carnet fictif":bookName())+' · '+codes.length+' élèves</span>'+orderBtn715()+'</header><aside><label>Rechercher un élève<input type="search" autocomplete="off" placeholder="Code ou niveau" id="find724" value="'+esc(query724)+'"></label><div class="roster724">'+codes.map(c=>b('<strong>'+esc(c.name)+'</strong><span>'+esc(c.level||"")+'</span>',"select724:"+c.id,'aria-pressed="'+(c===chosen)+'"')).join("")+'<p hidden>Aucun résultat</p></div></aside><article aria-live="polite">'+(chosen?summary724(chosen):"Aucun élève")+'</article></section>'
+ return '<section class="dir724"><header><h1>Fiches élèves</h1><span>'+esc(trial?"Carnet fictif":bookName())+' · '+codes.length+' élèves</span>'+orderBtn715()+'</header><aside><label>Rechercher un élève<input type="search" autocomplete="off" placeholder="Code ou niveau" id="find724" value="'+esc(query724)+'"></label><div class="roster724">'+codes.map(c=>b('<strong>'+esc(c.name)+'</strong><span>'+esc(c.level||"")+'</span>',"select724:"+c.id,'aria-pressed="'+(c===chosen)+'"')).join("")+'<p hidden>Aucun résultat</p></div></aside><article aria-live="polite">'+(chosen?summary724(chosen):"Aucun élève")+'</article></section>'
 }
 function summary724(c){
  const map=wMap(s.live),key="eleve:"+c.id;
@@ -3754,7 +3754,7 @@ let rail720=true, width720=218;
 function panel720(){
  const link=(a,label)=>b(label,a);
  return deskNav724()+'<aside class="panel720" aria-label="Fiches élèves"><button type="button" class="fold720" aria-label="Afficher ou masquer le panneau" aria-expanded="'+rail720+'">☰</button><div class="inside720"><strong>Élèves</strong>'+
- b("Accueil","home47",app.hasAttribute("data-home47")?'aria-current="page"':"")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Groupes")+link("noteQuick634","Ajouter une note")+
+ b("Accueil","home47",app.hasAttribute("data-home47")?'aria-current="page"':"")+link("tab:observer","Observer")+link("tab:bilan","Bilan")+link("tab:codes","Classe")+link("noteQuick634","Ajouter une note")+
  '<label>Rechercher un élève<input type="search" class="filter720" placeholder="Filtrer par code" autocomplete="off"></label><div class="codes720">'+orderCodes715(s).map(c=>link("profile:"+c.id,esc(c.name))).join("")+'</div><label class="size720">Largeur<input aria-label="Largeur du panneau" type="range" min="184" max="300" value="'+width720+'"></label></div></aside>'
 }
 function railState720(){
@@ -3808,7 +3808,7 @@ function navigation49(){
    choice("saisie","play","Direct",!late)+choice("navigation","clock","Différé",late)+'<span aria-hidden="true" class="under49"></span></div>':eye;
  return '<header data-nav49="'+mode+'" class="navigation chrome625 band49'+(open?' top47':'')+(late?' late47':'')+'">'+
  b('<span class="brand49">'+(trial?'<span class="trial710">'+ic("home47")+'<small>Essai</small></span>':ic("home47"))+'</span>',"home47",'class="homeKey49" aria-label="'+(trial?"Accueil de l’essai fictif":"Accueil")+'"'+(home?' aria-current="page"':'')+' ')+
- '<nav aria-label="Rubriques" class="rail49">'+first+dest("bilan","Bilan",tab==="bilan"?"Bilan, ouvrir les vues":"Bilan")+dest("codes","Groupes","Élèves et groupes"+(tab==="codes"&&otherPane770()?(otherPane770()==="g"?", afficher les groupes":", afficher les élèves"):""))+'</nav>'+
+ '<nav aria-label="Rubriques" class="rail49">'+first+dest("bilan","Bilan",tab==="bilan"?"Bilan, ouvrir les vues":"Bilan")+dest("codes","Classe","Classe, élèves et groupes"+(tab==="codes"&&otherPane770()?(otherPane770()==="g"?", afficher les groupes":", afficher les élèves"):""))+'</nav>'+
  b(ic("settings"),open?"more47":"menu",'class="gear49" aria-label="'+(open?"Options d’observation et réglages":"Réglages et carnets")+'" aria-haspopup="dialog" aria-expanded="'+(modal?.type===(open?"more47":"mainMenu"))+'"')+'</header>'
 }
 let lastNav49=null;
@@ -5690,7 +5690,7 @@ function sharePanel750(){
  const native=typeof navigator.share==="function";
  return '<div class="share750">'+
   '<img width="225" height="225" src="./lien-750.svg" alt="QR code du lien public d’Interactions" draggable="false">'+
-  '<div class="about750"><strong>Interactions · V7.15.0</strong>'+
+  '<div class="about750"><strong>Interactions · V7.16.0</strong>'+
   '<p>Ce lien ouvre Interactions sans partager ton carnet.</p>'+
   '<p>À la première ouverture, choisis <b>Explorer l’année fictive</b>.</p></div>'+
   '<div class="address750" dir="ltr">'+publicApp750+'</div>'+
@@ -5853,7 +5853,7 @@ function sheets(){
    (modal.fromUpdate?b("Retour aux mises à jour","update722"):"")+'</div>'
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.15.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
+ h='<div class="stack"><strong>Version installée · 7.16.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
  (trial?'<p>Les essais restent séparés. Quitte l’essai pour sauvegarder tes carnets de classe.</p>':'<p>Une copie interne des carnets sera vérifiée avant installation. Tu peux aussi garder un fichier indépendant.</p>'+b("Sauvegarder mon carnet","backupMenu"))+
  b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
@@ -5883,7 +5883,7 @@ function sheets(){
     '</div></div>';
  }else if(modal.type==="globalSearch"){
   title="Rechercher";
-  h='<div class="finder47"><div class="field47">'+ic("search")+'<input id="global-search" type="search" enterkeyhint="search" maxlength="96" aria-label="Rechercher dans ce carnet" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Élève, note, réglage…" value="'+esc(globalQuery)+'"></div><div id="global-results">'+globalSearch(globalQuery)+'</div></div>';
+  h='<div class="finder47"><div class="field47">'+ic("search")+'<input id="global-search" type="search" enterkeyhint="search" maxlength="96" aria-label="Rechercher dans ce carnet" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Code, question, action…" value="'+esc(globalQuery)+'"></div><div id="global-results">'+globalSearch(globalQuery)+'</div></div>';
  }else if(modal.type==="guardFind47"){
   title="Passer en différé ?";h='<p>Le groupe sera accessible en différé. Cette action mettra le Direct en pause.</p>'+b("Mettre en pause et continuer","recallMenu",'class="primary"');
  }else if(modal.type==="discardRecall"){
@@ -6126,7 +6126,7 @@ function sheets(){
  }else if(modal.type==="desk"){
   const i=modal.d,id=s.desks[i];title=id>0?"Table de "+byId(id)?.name:"Table libre";
   if(id>0&&(codeDraft[id]!==undefined||metaDraft[id]!==undefined)){
-   h='<p>Une modification de cette fiche est en cours dans Groupes. Enregistre-la ou annule-la avant de modifier ce code ou de signaler un départ ici.</p>'+b("Retrouver ma fiche","tab:codes",'class="primary"');
+   h='<p>Une modification de cette fiche est en cours dans Classe. Enregistre-la ou annule-la avant de modifier ce code ou de signaler un départ ici.</p>'+b("Retrouver ma fiche","tab:codes",'class="primary"');
   }else h='<div class="stack">'+(id>0?b("Modifier le code et les groupes","profile:"+id)+b("Signaler le départ…","removePReview693:"+i,'class="danger" '+(s.live?"disabled":"")):b("Ajouter un élève","addP:"+i,' '+(s.live?"disabled":""))+b("Enlever la table vide","removeD:"+i))+'</div><p class="muted">L’effectif ne change pas pendant une séance active.</p>';
  
  }else if(modal.type==="pauseProjection760"){
@@ -6216,7 +6216,7 @@ const searchActions=[
  ["work79","Fiches, journal et contrôles",{action:"work79"},"papier fiche collègue journal historique observation mode essentiel sauvegarde vérifier"],
  ["files","Mes données",{action:"tab:fichiers"},"fichier fichiers importer restaurer sauvegarde backup exporter export csv json partager"],
  ["observer","Observer",{action:"tab:observer"},"saisie plan grille parole aide rappel"],
- ["codes","Élèves et groupes",{action:"tab:codes"},"code profil niveau effectif élève filles garçons liste groupe"],
+ ["codes","Classe · Élèves et groupes",{action:"tab:codes"},"code profil niveau effectif élève filles garçons liste groupe"],
  ["groups","Groupes de travail",{action:"groupsMenu"},"matière groupe groupes classe ce1 ce2 niveau"],
  ["recall","Ajouter en différé",{action:"recallMenu"},"après la séance souvenir retrospectif récréation rappel aide mémoire pause"],
  ["activity","Nommer la séance",{action:"activityMenu"},"intitulé dictée grammaire atelier activité cours"],
@@ -6239,6 +6239,66 @@ function dateWords47(d){
  const [year,m,n]=d.split("-"),wk=new Date(d+"T12:00:00Z").getUTCDay()||7;
  return [d,prettyDay(d),+n,week47[wk],["","janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][+m],d===day()?"aujourd'hui aujourdhui ce jour":d===pastDay59()?"hier":""].join(" ")
 }
+// Interprétation locale limitée à des destinations connues. Aucune saisie ni modification automatique.
+function intent716(query){
+ if(!query)return "";
+ const codes=new Set(s.codes.map(c=>words47(c.name)));
+ if(codes.has(query))return "";
+ const str=query.split(" ").filter(t=>!codes.has(t)).join(" ");
+ const has=r=>r.test(str),pupil=has(/\b(eleves?|enfants?|codes?|effectifs?|inscriptions?|liste)\b/)||str!==query;
+ if(has(/\b(maj|mises? a jour|mettre a jour|actualiser l appli(?:cation)?|actualiser interactions|nouveautes|version|hors ligne|cache)\b/)&&!pupil)return "update722";
+ if(has(/\b(changer de classe|changer de carnet|nouvelle classe|nouveau carnet)\b/)&&!pupil)return "books";
+ if(has(/\b(inscriptions?|arrivees? et departs?)\b/))return "roll716";
+ if(has(/\b(reintegr\w*|reinscri\w*)\b/)||pupil&&has(/\b(retour|revient|revenir|reprendre)\b/)&&!has(/\b(absen\w*|appel|present\w*)\b/))return "back716";
+ if(has(/\b(arrivee?s?|ajouter|inscri\w*|nouvel|nouveau|nouvelle)\b/)&&has(/\b(departs?|retirer|enlever)\b/))return "roll716";
+ if(has(/\b(absen\w*|presentes?|presents?|presences?|appel|manquants?)\b/)&&!has(/\b(bilan|semaine|parole|historique|releves?)\b/))return "presence716";
+ if(has(/\b(ordre|tri|trier|classer|ranger|ordonner|reordonner|alphabetique|reorganiser|deplacer|haut de la liste|bas de la liste|en (?:premier|dernier)|(?:premiere|derniere) position|remonter|redescendre)\b/)&&!has(/\b(plan|place|tables?|ecran|accueil|vues?|bilan|groupes?|boutons?|onglets?|modules?|notes?)\b/)&&(pupil||/^(ordre|tri|trier|alphabetique)$/.test(str)))return "order716";
+ if(has(/\b(notes?|memo)\b/)&&has(/\b(ajouter|creer|saisir|ecrire|prendre|rediger|dicter)\b/))return "noteadd";
+ if(has(/\b(fiches?|profils?)\b/)&&pupil&&!has(/\b(bilan|reussite|journal)\b/))return "codes";
+ if(has(/\b(tables?|places?|plan de classe)\b/)&&has(/\b(changer|deplacer|organiser|modifier|ajouter|bouger|reorganiser)\b/))return "plans";
+ if(has(/\b(changer de groupe|choisir (?:un|le) groupe|groupe a observer|observer un groupe|changer de lieu)\b/))return "scope716";
+ if(has(/\b(groupes?)\b/)&&has(/\b(ajouter|retirer|enlever|creer|modifier|quitter|composer|repartir)\b/))return "groups";
+ if(has(/\b(departs?|desinscri\w*)\b/)||pupil&&has(/\b(retirer|enlever|supprimer|quitte|quitter|part|parti|partie|partir|sortir|radier)\b/)&&!has(/\b(groupe|essai|ficti\w*|seance|notes?|plan|sauvegarde)\b/))return "out716";
+ if(has(/\b(arrivee?s?|inscri\w*)\b/)||pupil&&has(/\b(ajout\w*|nouve\w*|accueillir|arrive|arriver)\b/)&&!has(/\b(groupes?|annee|carnet|seance|notes?|plan|reussite|critere|tables?|places?|activite)\b/))return "in716";
+ if(has(/\b(filtr\w*|limiter le bilan|choisir un lieu dans le bilan)\b/))return "filter716";
+ if(has(/\b(explor\w*|pistes?|contrastes?|repetitions?)\b/)&&!has(/\b(annee|ficti\w*|essai)\b/))return "explore716";
+ if(has(/\b(frequences?|regularite|voix)\b/) || has(/\b(paroles?|parl\w*|particip\w*|entendu\w*)\b/)&&has(/\b(semaine|fois|souvent|mises? en commun|regulierement)\b/))return "days47";
+ if(has(/\b(restaur\w*|import\w*)\b/)&&has(/\b(carnet|fichier|donnees|json|sauvegarde)\b/))return "files";
+ if(has(/\b(sauvegard\w*|backup|copie|enregistrer mon carnet|exporter mon carnet|proteger mes donnees)\b/)&&!has(/\b(notes?|plans?|seances?|groupes?)\b/))return "backup715";
+ if(has(/\b(guide|tutoriel|visite guidee|apprendre a utiliser|mode d emploi)\b/))return "visit715";
+ if(has(/\b(emploi du temps|edt|planning|agenda)\b/))return has(/\b(import\w*|csv)\b/)?"calendar":"prep";
+ if(has(/\b(inviter|invites?|observateur|collegue)\b/)&&!has(/\b(partag\w*|lien|envoy\w*)\b/))return "guest710";
+ if(has(/\b(annee d essai|annee fictive|demo|essai|tester l appli)\b/))return "trial";
+ if(has(/\b(bilan|synthese|resume)\b/)&&has(/\b(jour|aujourd hui|aujourdhui)\b/))return "jour";
+ if(has(/\b(bilan|synthese|resume)\b/)&&!has(/\b(jour|hier|aujourd|eleves?|reussites?|journal|graphique|tableau|differe|comparer|replay)\b/))return "bilan";
+ if(has(/\b(qui a parle|qui a pris la parole|qui a participe|qui n a pas parle|qui n a pas pris la parole)\b/))return "bilan";
+ return "";
+}
+function reader716(hit){
+ const mode=navigate63?"late":"direct",wasReading=tab==="bilan";
+ const example=trial?periods69().at(-1):null;
+ const recent=example&&[s.live?.day,...days].some(d=>d&&d>example.to&&d<=day());
+ if(hit.week){
+  const d=wasReading?(scope==="jour"||archiveSession?selectedDay:s.live?.day):
+    example&&!recent?example.to:day();
+  if(!wasReading){resetSpan630();filter=filterGroup=activityFilter=""}
+  lastBilanMode64=mode;firstBilan69=false;tab="bilan";attendance=edit=false;
+  openWeek68(d||day());return;
+ }
+ if(hit.report==="explore612"&&!wasReading){
+  level715="";exploreKind612="parole";
+ }
+ // Partir du même bilan que celui ouvert par la navigation normale.
+ if(!wasReading)dispatch("tab:bilan");
+ if(tab!=="bilan"||modal)return;
+ const target=hit.filters716?(reportView==="deferred"&&!reportPickers?.more?"synthese":reportView):hit.report;
+ if(reportView!==target)dispatch("report:"+target);else if(wasReading&&!pending)draw();
+ if(hit.filters716&&tab==="bilan"&&!modal){
+  if(pending?.type==="day")pending.filters716=true;
+  else if(reportPickers?.more)dispatch("reportPeriod:filters715");
+ }
+}
+
 function searchItems(raw){
  const q=words47(raw).slice(0,96),words=q.split(" ").filter(Boolean);
  const facet=modal.facet||"all",all=facet==="all",hot=!q&&all,items=[],dates=new Map();
@@ -6267,7 +6327,16 @@ function searchItems(raw){
  ["settings47","Options d’observation",{action:"settings"},"gestes directions swipe balayage affichage ordre"],
  ["pupil47","Bilan par élève",{report:"profil"},"évolution graphique radar tableau matière"],
  ["delay47","Bilan · Différé",{report:"deferred"},"rétrospectif différé bilan"],
- ["days47","Bilan · Voix de la semaine",{week:true},"parole voix semaine"],
+ ["days47","Fréquence des prises de parole",{week:true},"voix semaine mises en commun fréquence parole"],
+ ["explore716","À explorer",{report:"explore612"},"pistes contrastes répétitions aides rappels parole bilan à explorer"],
+ ["filter716","Filtres du bilan",{filters716:true},"filtrer par groupe lieu séance activité filtres du bilan"],
+ ["scope716","Lieu et groupe à observer",{action:"scope47"},"changer de groupe observation"],
+ ["order716","Ordre des élèves",{action:"order715"},"liste trier réordonner classer déplacer tri alphabétique manuel par code"],
+ ["roll716","Arrivées et départs",{action:"roll714:menu"},"effectif inscriptions historique des élèves"],
+ ["in716","Ajouter un élève",{action:"roll714:in"},"arrivée inscrire nouvel élève nouvelle élève"],
+ ["out716","Signaler un départ",{action:"roll714:out"},"élève retirer enlever quitter école désinscrire"],
+ ["back716","Réintégrer un élève",{action:"roll714:back"},"retour ancien élève réinscrire"],
+ ["presence716","Faire l’appel",{presence716:true},"présences absences absent présents vérifier appel"],
  ["starLens47","Bilan des réussites",{starLens47:true},"réussite progrès répartition appui par critère graphique observations qualitatives à reprendre"],
  ["att47","Répartition des relevés individuels",{report:"synthese",attention:true},"attention distribution présence rappel sans parole"],
  ...searchActions];
@@ -6277,9 +6346,28 @@ function searchItems(raw){
  const [,t,h]=actions.find(x=>x[0]===id);add("action",t,id==="suite"&&toReview?toReview+" fiches à revoir":id==="prep"?(n=>n+(n===1?" créneau":" créneaux"))(agendaFor63(s).length):"", "",h)}
  return items
  }
+ let intent=(all||facet==="action")?intent716(q):"";
+ if(all&&(intent==="codes"||intent==="noteadd")){
+  const targets=s.codes.filter(c=>words.includes(words47(c.name)));
+  if(targets.length===1){
+   const c=targets[0];
+   items.push({cat:"code",label:c.name,info:intent==="noteadd"?"Ouvrir la fiche pour ajouter une note":"Ouvrir la fiche",hit:{pupil:c.id},score:-1});
+   intent="";
+  }
+ }
  for(const [id,t,h,w] of actions){
- if(trial&&["files","books","backup715"].includes(id))continue;
- add("action",t,"",w,h,false,q?1:0)
+  if(trial&&["files","books","backup715"].includes(id))continue;
+  const matches=id===intent;
+  if(matches){
+   const info=id==="days47"?"Bilan · Mises en commun de la semaine":
+    id==="explore716"?"Bilan · Parole, aide et rappel":
+    id==="filter716"?"Bilan · Groupe, lieu ou activité":
+    id==="order716"?"Ordre initial, tri par code ou déplacement manuel":
+    id==="presence716"?"Vérifier les présences du jour":
+    id==="out716"?"Code et observations conservés":
+    id==="back716"?"Retrouver le code et son historique":"";
+   items.push({cat:"action",label:t,info,hit:h,score:-1});
+  }else add("action",t,"",w,h,false,q?1:0)
  }
  if(all||facet==="code")for(const c of s.codes){
  const groups=groupList(s).filter(g=>g.members.includes(c.id)).map(g=>g.name);
@@ -6357,13 +6445,17 @@ function globalSearch(raw){
  const nav=Object.entries(facets47).map(([k,[name]])=>b(name,"facet47:"+k,'aria-pressed="'+(k===facet)+'"')).join("");
  const out=items.slice(0,modal.max||10).map((x,i)=>{
  const action="searchHit:"+i;next.set(action,x.hit);
- const [name,icon]=facets47[x.cat];return b('<i>'+ic(icon)+'</i><span>'+(x.cat===facet||hot?"":'<small>'+name+'</small>')+'<strong>'+esc(x.label)+'</strong>'+(x.info?'<span>'+esc(x.info)+'</span>':"")+'</span><b>›</b>',action,'class="found47 kind-'+x.cat+'"');
+ const [name,baseIcon]=facets47[x.cat],icon=x.cat!=="action"?baseIcon:
+  x.hit.report||x.hit.filters716||x.hit.week||x.hit.day?"bilan":
+  x.hit.action?.startsWith("roll714:")||x.hit.action==="order715"||x.hit.presence716?"codes":
+  x.hit.action==="notes634"?"pencil":x.hit.action==="suite45"?"pin47":x.hit.action==="planDate68"?"clock":baseIcon;
+ return b('<i>'+ic(icon)+'</i><span>'+(x.cat===facet||hot||x.score===-1?"":'<small>'+name+'</small>')+'<strong>'+esc(x.label)+'</strong>'+(x.info?'<span>'+esc(x.info)+'</span>':"")+'</span><b>›</b>',action,'class="found47 kind-'+x.cat+'"');
  }).join("");
  globalSearchRoutes=next;
  return '<div class="facets47" role="group" aria-label="Catégories">'+nav+'</div><p class="meta47" role="status">'+(hot?"Accès rapides · dans ce carnet":items.length+' résultat'+(items.length>1?'s':'')+' · '+facets47[facet][0])+'</p>'+
- (out||'<p class="nothing47">Aucun résultat dans cette sélection. Essaie un autre mot ou change de catégorie.</p>')+
+ (out||'<div class="nothing47">'+(facet!=="all"?'<p>Aucun résultat ici.</p>'+b("Chercher dans tout le carnet","facet47:all"):trial&&["backup715","files"].includes(intent716(words47(raw)))?'<p>La sauvegarde et la restauration sont réservées aux carnets de classe. Quitte l’essai pour les retrouver.</p>':'<p>Aucun résultat. Essaie un code ou une expression comme « faire l’appel » ou « ajouter un élève ».</p>')+'</div>')+
  (items.length>(modal.max||10)?b("Afficher plus","growFind47",'class="load47"'):"")+
- (facet==="agenda"?'<p class="meta47">Créneaux habituels des sept prochains jours.</p>':facet==="all"||facet==="note"?'<p class="meta47">Recherche locale · deux caractères pour inclure le texte des notes.</p>':"")
+ (facet==="agenda"?'<p class="meta47">Créneaux habituels des sept prochains jours.</p>':facet==="all"||facet==="note"?'<p class="meta47">'+(hot?"Sur cet appareil · Essaie « Comment faire l’appel ? »":"Recherche locale · Notes incluses dès deux caractères.")+'</p>':"")
 }
 function refreshFinder47(keep){
  const box=app.querySelector("#global-results");if(!box)return;
@@ -6379,6 +6471,14 @@ function releaseGlobalSearch627(){
 }
 function openSearchHit(raw){
  const hit=globalSearchRoutes.get(raw);if(!hit)return;
+ if(hit.week||hit.report||hit.presence716||hit.filters716||hit.action==="scope47"||hit.action==="order715"||hit.action?.startsWith("roll714:")){
+  if(edit||attendance||editingRoster!==null||bulkEditing||selecting||groupEditing!==null||
+    Object.keys(codeDraft).length||Object.keys(metaDraft).length||hasDraft630(profileReturn?.modal)){
+   const tip=app.querySelector("#global-results .meta47");
+   if(tip)tip.textContent="Termine la modification en cours avant de changer de vue.";
+   return
+  }
+ }
  if(hit.pupil){openFindProfile50(hit.pupil,raw);return}
  releaseGlobalSearch627();
  
@@ -6417,7 +6517,18 @@ function openSearchHit(raw){
   else{draw();if(hit.plan)point47("planPick624:"+hit.plan)}
   return
  }
- if(hit.week){pauseReplay(true);cancelDay();firstBilan69=false;tab="bilan";attendance=edit=false;openWeek68(day());return}
+ if(hit.week||hit.report==="explore612"||hit.report==="synthese"&&!hit.attention||hit.filters716){
+  reader716(hit);return;
+ }
+ if(hit.presence716){
+  if(s.live&&s.live.day!==day()){modal={type:"finish"};draw();return}
+  if(!current(s)){beginCheck711(false);return}
+  if(s.locked){msg("","Déverrouille le Direct avant de modifier les présences.");draw();return}
+  if(!inSession47())dispatch("tab:observer");
+  dispatch("present770");return
+ }
+ if(hit.action==="order715"){draw();dispatch("order715");return}
+ if(hit.action?.startsWith("roll714:")&&s.live){dispatch("roll714:menu");return}
  if(hit.action==="recallMenu"&&current(s)){modal={type:"guardFind47"};draw();return}
  if(["settings","activityMenu","tab:observer","recallMenu","session","confirmFinish"].includes(hit.action))observer47();
  if(["notes634","noteQuick634","journal38","late38"].includes(hit.action))draw();
@@ -7682,7 +7793,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.15.0</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.16.0</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -9593,7 +9704,7 @@ window.L4={
    modal=null;
   }
   if(pending.type==="day"){
-   const checkKind=pending.checkKind60;
+   const checkKind=pending.checkKind60,filters716=pending.filters716;
    pauseReplay(true);cancelDay();dayError=d.error||"";
    if(checkKind&&!d.error){const records=[...(d.past||[]),...(s.live?.day===d.selectedDay?[s.live]:[])];
     if(records.some(o=>(o.deferred||[]).some(e=>e.activity===checkKind))&&!records.some(o=>o.windows.some(w=>w.activity===checkKind)))reportView=reportModes64[navigate63?"late":"direct"]="deferred";}
@@ -9602,7 +9713,9 @@ window.L4={
     rangePast69=d.rangePast69;
     if(!d.error){loadedRange632=range69;rangeRevision632=s.rev;}
    }
-   if(d.profilePast){profilePast=d.profilePast;profilePastDay=d.selectedDay||selectedDay;}if(d.past)past=d.past;if(d.selectedDay)selectedDay=d.selectedDay;paintDay632();return;
+   if(d.profilePast){profilePast=d.profilePast;profilePastDay=d.selectedDay||selectedDay;}if(d.past)past=d.past;if(d.selectedDay)selectedDay=d.selectedDay;paintDay632();
+   if(filters716&&!d.error&&!modal&&tab==="bilan"&&reportPickers?.more)dispatch("reportPeriod:filters715");
+   return;
   }
   if(modal?.type==="backupMenu"&&["beforeJSON","private"].includes(pending.type))modal.receipt=d.error||d.msg||"Aucun fichier enregistré.";
   pending=null;if(d.s){if(d.resetBook||d.s.run!==s.run){students724=false;selected724=null;query724="";codeDraft={};metaDraft={};codeErrors={};editingRoster=null;bulkEditing=false;rosterRev=null;writeError="";}s=d.s;acked=s.rev;saved711=s;sent711=next711=pulse711=null;traceRev711=0;}if(d.days)days=d.days;if(d.legacy)legacy=d.legacy;
@@ -9861,7 +9974,7 @@ function levels714(x,base,windows,entries){
   const n=data.out[k].length;
   return b(esc(obsName(k))+' <b>'+n+'</b>',"explore714:"+k,'class="explore714" aria-label="'+esc(obsName(k))+' · '+n+(n===1?' piste':' pistes')+'"')
  }).join("");
- return '<section class="summary714 hints715"><h3>À explorer <small>Pistes par type</small></h3><div>'+links+'</div>'+
+ return '<section class="summary714 hints715"><h3>Pistes à explorer</h3><div>'+links+'</div>'+
   (K.some(k=>data.out[k].length)?"":'<small>Aucune piste pour cette sélection. Ouvre un type pour vérifier le suivi.</small>')+'</section>';
 }
 
@@ -10003,16 +10116,20 @@ function question715(rows,k){
 }
 // Les longues listes de plages sont produites à l’ouverture du volet, sans stockage.
 let batchExplore715=0;
-function listSlots715(show){
- const one=({slot:p,n})=>'<li><span>'+esc(prettyDay(p.day).slice(0,5)+' · '+timeTxt(p.start)+' · '+p.title)+'</span><strong>'+n+'</strong><small>'+esc(minute(p.end-p.start))+' · '+esc(PH[p.phase]||PH[0])+(p.weak?' · interruptions':'')+'</small></li>';
- return '<ul>'+show.slice(0,10).map(one).join("")+'</ul>'+
-  (show.length>10?'<details><summary>Les '+(show.length-10)+' autres plages</summary><ul>'+show.slice(10).map(one).join("")+'</ul></details>':'');
+function listSlots715(show,split){
+ const one=({slot:p,n})=>'<li><time datetime="'+esc(p.day)+'">'+esc(prettyDay(p.day))+' · '+esc(timeTxt(p.start))+'</time><span>'+esc(p.title)+'</span><strong>'+n+'<span class="sr-only"> relevé'+(n>1?'s':'')+'</span></strong><small>'+esc(minute(p.end-p.start))+' · '+esc(PH[p.phase]||PH[0])+(p.weak?' · interruptions':'')+'</small></li>';
+ const list=slots=>'<ul>'+slots.slice(0,10).map(one).join("")+'</ul>'+
+  (slots.length>10?'<details><summary>Voir '+(slots.length-10)+' autre'+(slots.length>11?'s plages':' plage')+'</summary><ul>'+slots.slice(10).map(one).join("")+'</ul></details>':'');
+ if(!split)return list(show);
+ function part(slots,title){
+  const n=new Set(slots.filter(x=>x.n).map(x=>x.slot.day)).size,total=new Set(slots.map(x=>x.slot.day)).size;
+  return '<h4>'+title+' · '+n+' / '+total+' jours</h4>'+list(slots);
+ }
+ return part(show.filter(x=>x.slot.day<split).reverse(),"Première moitié")+part(show.filter(x=>x.slot.day>=split).reverse(),"Seconde moitié");
 }
-function exploreRow612(row,pendingSlots){
- const c=class715(row),index=pendingSlots.push(row.slots)-1;
- return '<section class="explore-evidence612"><h3>'+esc(row.label)+'</h3><div class="explore-values612"><b>'+row.hits+' relevé'+(row.hits===1?'':'s')+'</b><span>'+esc(minute(row.dur))+' de suivi</span></div>'+
-  '<p>Sur les mêmes plages, <b>'+c.heard+' / '+c.all+'</b> présents avec relevé · '+c.n+' relevé'+(c.n===1?'':'s')+'</p>'+
-  '<details class="slots715" data-slots715="'+index+'"><summary>Voir les plages · '+row.slots.length+'</summary></details></section>';
+function exploreRow612(row,pendingSlots,split){
+ const index=pendingSlots.push({slots:row.slots,split})-1;
+ return '<details class="slots715" data-slots715="'+index+'"><summary>'+esc(row.label)+' · '+row.slots.length+' plages</summary></details>';
 }
 function attachSlots715(batch,lists){
  const panel=app.querySelector('[data-series715="'+batch+'"]');
@@ -10021,7 +10138,7 @@ function attachSlots715(batch,lists){
   const rows=lists[Number(node.dataset.slots715)];
   const fill=()=>{
    if(!node.open||node.querySelector("ul"))return;
-   node.insertAdjacentHTML("beforeend",listSlots715(rows.slice().reverse()));
+   node.insertAdjacentHTML("beforeend",listSlots715(rows.slots.slice().reverse(),rows.split));
    node.removeEventListener("toggle",fill);
   };
   if(rows){node.addEventListener("toggle",fill);fill()}
@@ -10050,28 +10167,45 @@ function explorePanel612(data,kind,warning630=""){
  const selector='<div class="switch715 level715" role="group" aria-label="Niveau des élèves">'+levels.map(l=>b((!l?'Tous':l==="?"?'Inconnu':l)+' <b>'+counts(l)+'</b>',"exploreLevel715:"+(l||'all'),'aria-pressed="'+(l===level715)+'"')).join("")+'</div>';
  function glance(rs){return '<span class="explore-glance613">'+rs.map(r=>'<span><b>'+esc(r.label)+'</b><span>'+r.hitDates+' / '+r.dates+' jours</span></span>').join('')+'</span>'}
  function detail(opt){
-  return '<div class="explore-evidence-list612">'+opt.rows.map(r=>exploreRow612(r,pendingSlots)).join("")+'</div><p class="explore-next612">'+esc(question715(opt.rows,kind))+'</p>';
+  // La découpe porte sur les dates des deux séries réunies, comme dans repeated().
+  const dates=opt.again?[...new Set(opt.rows.flatMap(r=>r.slots.map(({slot})=>slot.day)))].sort():[];
+  const split=dates[Math.floor(dates.length/2)];
+  const count=n=>n+' relevé'+(n>1?'s':'');
+  const figures=opt.rows.map(r=>'<span><span class="sr-only">'+esc(r.label)+' · </span>'+count(r.hits)+' · '+esc(minute(r.dur))+' de suivi</span>').join("");
+  const group=opt.rows.map(r=>{
+   const c=class715(r);
+   return '<span><span class="sr-only">'+esc(r.label)+' · </span><b>'+c.heard+' / '+c.all+'</b> · '+count(c.n)+'</span>';
+  }).join("");
+  return '<div class="explore-evidence-list612">'+
+   '<div class="facts716">'+figures+'</div>'+
+   '<div class="cohort716">Élèves avec relevé sur les mêmes plages<div class="facts716">'+group+'</div></div>'+
+   '<p class="explore-next612">'+esc(question715(opt.rows,kind))+'</p>'+
+   '<div class="explore-evidence612">'+opt.rows.map(r=>exploreRow612(r,pendingSlots,split)).join("")+'</div></div>';
  }
  function card(x){
   const n=x.options.length-1,plural=n>1?"s":"",extra="autre"+plural+(kind==="parole"?" comparaison":" contexte")+plural;
-  return '<details class="explore-pupil612" data-again="'+x.again+'"><summary><strong>'+esc(x.name)+'</strong> <small>'+esc(x.levels.join(" / "))+(x.rows.some(r=>r.weak)?" · interruptions":"")+'</small>'+glance(x.rows)+'</summary>'+
-   '<div class="body715">'+detail(x.options[0])+(n?'<details class="also715"><summary>'+n+' '+extra+'</summary>'+x.options.slice(1).map(q=>'<details><summary>'+(q.again?'Dans les deux moitiés du suivi':'')+glance(q.rows)+'</summary>'+detail(q)+'</details>').join("")+'</details>':'')+'</div></details>';
+  return '<details class="explore-pupil612" data-again="'+x.again+'"><summary><span class="who716"><strong>'+esc(x.name)+'</strong> <small>'+esc(x.levels.join(" / "))+(x.rows.some(r=>r.weak)?" · interruptions":"")+'</small></span>'+glance(x.rows)+'</summary>'+
+   '<div class="body715">'+detail(x.options[0])+(n?'<details class="also715"><summary>'+n+' '+extra+'</summary>'+x.options.slice(1).map(q=>'<details><summary>'+(q.again?'Constat répété':'')+glance(q.rows)+'</summary>'+detail(q)+'</details>').join("")+'</details>':'')+'</div></details>';
  }
  function grid(list){return '<div class="cards715">'+list.map(card).join("")+'</div>'}
  const covered=data.coverage[kind],common=again.length>=2&&again.length*2>covered;
- const title="Dans les deux moitiés du suivi · "+again.length;
+ const title=(again.length===1?"Constat répété":"Constats répétés")+" · "+again.length;
+ const explanation='<p class="why716">Chaque moitié du suivi donne le même constat.</p>';
  // Une répétition majoritaire mérite d’abord une lecture collective. Les fiches restent consultables.
- const repeated=common?'<div class="explore-next612"><b>'+again.length+' sur '+covered+' élèves suivis dans ce cadre</b><br>La répétition est fréquente. Relis une période plus courte ou une seule activité.</div><details class="others715"><summary>'+title+'</summary>'+grid(again)+'</details>':
-  again.length?'<h3 class="repeat715">'+title+'</h3>'+grid(again):
-  '<p class="legend715">'+(i.days.size<4?'Il faut au moins quatre dates pour retrouver un constat dans les deux moitiés du suivi.':'Aucun constat comparable dans les deux moitiés du suivi.')+'</p>';
- const list=rows.length?repeated+(other.length?'<details class="others715"><summary>'+(again.length?'Autres constats':'Voir les constats')+' · '+other.length+'</summary>'+grid(other)+'</details>':''):'<p class="report-caution">'+why715(data,kind)+'</p>';
- return '<section class="panel report-body explore612" data-series715="'+batch+'" data-no-swipe><div class="exploreHead715"><h2 class="bf">À explorer</h2>'+selector+'</div>'+tabs+
+ const repeated=common?'<div class="explore-next612"><b>'+again.length+' sur '+covered+' élèves suivis dans ce cadre</b><br>La répétition est fréquente. Relis une période plus courte ou une seule activité.</div><details class="others715"><summary>'+title+'</summary>'+explanation+grid(again)+'</details>':
+  again.length?'<h3 class="repeat715">'+title+'</h3>'+explanation+grid(again):
+  '<p class="why716">'+(i.days.size<4?'Il faut au moins quatre dates pour vérifier si un constat se répète.':'Aucun constat ne ressort à la fois dans la première et la seconde moitié du suivi.')+'</p>';
+ const list=rows.length?repeated+(other.length?'<details class="others715"><summary>'+(again.length?(other.length===1?'Autre constat':'Autres constats'):(other.length===1?'Voir le constat':'Voir les constats'))+' · '+other.length+'</summary>'+grid(other)+'</details>':''):'<p class="report-caution">'+why715(data,kind)+'</p>';
+ const back=b('<span aria-hidden="true">‹</span> Synthèse',"report:synthese",'class="back716" aria-label="Retour à la synthèse"');
+ const info=kind==="parole"?"En parole, il faut au moins deux jours avec relevé dans une matière et aucun dans une autre. La durée la plus longue ne dépasse pas le double de la plus courte.":kind==="aide"?"Il faut au moins deux jours avec aide dans la même matière.":"Il faut au moins deux jours avec rappel au même endroit et dans la même phase.";
+ return '<section class="panel report-body explore612" data-series715="'+batch+'" data-no-swipe aria-label="À explorer"><div class="tools716"><div class="exploreHead715">'+back+selector+'</div>'+tabs+'</div>'+
   '<div class="results715"><div class="legend715" aria-live="polite">'+(rows.length?'Jours avec '+esc(obsName(kind).toLowerCase())+' relevé'+(kind==="rappel"?'':'e')+' / jours de présence observée':'')+'</div>'+
   (flags.length?'<small class="limits715">'+esc(flags.join(" · "))+'</small>':'')+list+'</div>'+
-  '<details class="report-details"><summary>Comment lire ces repères ?</summary><p>Le niveau limite les fiches affichées aux présences de ce niveau. Le filtre Groupe choisit les séances. Les effectifs sur chaque fiche réunissent tous les présents des mêmes plages, élève inclus.</p>'+
-  '<p>Une fiche par élève dans chaque catégorie, en direct uniquement. Au moins 5 min sur deux dates par contexte. En parole, deux jours avec relevé dans une matière et aucun dans une autre, avec des durées allant du simple au double. Pour une aide, deux jours dans la même matière. Pour un rappel, deux jours au même endroit et dans la même phase.</p>'+
-  '<p>« Dans les deux moitiés du suivi » reprend ces critères séparément sur la première et la seconde moitié des dates de la comparaison. Il faut une même activité par série, un lieu et une phase communs, et en parole un même groupe. Si la majorité des élèves ayant assez de suivi présentent une répétition, les fiches sont regroupées. Les autres constats restent accessibles. Sur écran tactile, balaie pour changer de catégorie ou maintiens une fiche pour voir ses plages.</p>'+
-  '<p>Les plages incomplètes et le suivi déclaré très partiel restent hors calcul. Une séance avec interruptions ne peut étayer une répétition sur deux moitiés. Un zéro signifie seulement qu’aucun relevé n’a été saisi.</p></details>'+warning630+'</section>';
+  '<details class="report-details"><summary>Comment lire ces repères ?</summary><p><b>Le choix des élèves.</b> Le niveau filtre les présences. Le groupe filtre les séances. Les effectifs comparent tous les présents sur les mêmes plages, élève inclus.</p>'+
+  '<p><b>Une fiche par élève et par catégorie.</b> Il faut au moins 5 min de suivi en direct sur deux dates par contexte. '+info+'</p>'+
+  '<p><b>Constat répété.</b> Chaque comparaison divise ses dates en deux séries chronologiques. Si leur nombre est impair, la seconde en contient une de plus. Chaque série remplit les mêmes critères. L’activité reste stable dans chaque matière ou contexte, le lieu et la phase sont communs et, pour la parole, le groupe aussi. Ouvre les plages pour voir les deux séries. Si une majorité des élèves ayant assez de suivi présentent une répétition, leurs fiches sont regroupées.</p>'+
+  '<p><b>Limites.</b> Les plages incomplètes et le suivi déclaré très partiel restent hors calcul. Une séance avec interruptions ne peut étayer une répétition. Un zéro signifie seulement qu’aucun relevé n’a été saisi.</p>'+
+  '<p><b>Gestes.</b> Balaie pour changer de catégorie ou maintiens une fiche pour voir ses plages.</p></details>'+warning630+'</section>';
 }
 
 function benchmarkData613(windows,entries,pupil,scene,byWeek=false){
@@ -10697,7 +10831,8 @@ function reading711(base,onlyLate=false){
   const partCount=partial?records.reduce((n,z)=>n+z.windows.filter(w=>w.partial||w.interrupted60).length,0):0;
   const caution=[partCount?partCount+(partCount===1?" plage partielle":" plages partielles"):"",interrupted?"Interruption":"",live?"En cours":"",restricted?"Suivi incomplet":""].filter(Boolean).join(" · ");
   const short=[records.length+(records.length>1?" séances":" séance"),contexts.length===1?contexts[0]:contexts.length+" groupes",selected].filter(Boolean).join(" · ");
-  return '<details class="context715"><summary>'+esc(short)+(caution?'<b>'+esc(caution)+'</b>':"")+'</summary><div class="reading711">'+head+'<p>'+label+'</p>'+more+'</div></details>';
+  const note=partial?'<p>Le relevé peut être incomplet.'+(interrupted?' Après interruption, la durée s’arrête à la dernière trace disponible. La fin est inconnue.':'')+'</p>':"";
+  return '<details class="context715"><summary>'+esc(short)+(caution?'<b>'+esc(caution)+'</b>':"")+'</summary><div class="reading711">'+head+note+'<p>'+label+'</p>'+more+'</div></details>';
  }
  return more?'<details class="reading711"><summary>'+head+'<b>'+label+'</b></summary>'+more+'</details>':'<div class="reading711">'+head+'</div>';
 }
@@ -10803,7 +10938,12 @@ function bilan(){
  const filterAction715=enabled715?b('Filtres'+(count715?' · '+count715:''),"reportPeriod:filters715",'class="filters715" aria-haspopup="dialog" aria-expanded="'+!!modal?.filters715+'" data-active="'+!!count715+'"'):"";
  reportPickers={period,more,fields,activeFilters,views:'<div class="report-switch fixed-views" role="group" aria-label="Forme du bilan">'+viewBtns+'</div>'+(!demoReport631?b("Réorganiser les vues…","bilanReorder610",'class="chip"'):'')};
  const back=profileReturn?b('‹ '+(profileReturn.modal?'Fiche':'Élèves'),'profileReturn','class="chip profile-back" aria-label="'+(profileReturn.modal?'Retour à la fiche':'Retour aux élèves')+'"'):"";
- const head=reportStrip711()+(BOOT.native&&!demoReport631?'<div class="railViews47">':"")+(reportView==="synthese"&&!demoReport631?'<div class="suite45 splitLens47">'+(!starLens47&&!profileReturn?b(ic("journal")+" Journal","railReport624:journal",'class="ixOpenLog" aria-label="Ouvrir le journal du bilan"'):"")+b(ic(starLens47?"overview":"win47")+(starLens47?"Vue d’ensemble":"Réussites"),"lens47",'aria-pressed="'+starLens47+'"')+b(ic("pin47")+" Suivi à faire","suite45",'aria-label="Suivi à faire · préparer la prochaine séance"')+'</div>' :"")+(demoReport631?guideShell631():BOOT.native?'':'<div class="demo-entry631">'+b(navMark("flask","Essai fictif de démonstration"),"openReportDemo631")+'</div>')+'<div class="report-context'+(enabled715?" hasFilters715":"")+(profileReturn?' with-profile-return':'')+'">'+back+(["compare60","week68"].includes(reportView)?'<div class="profile-context59">'+(reportView==="profil"?"Profil par matière":reportView==="week68"?"Mises en commun":"Deux moments")+"</div>":b(disclosure(esc(context)+(activeFilters&&!enabled715?' <span class="report-filtered">Filtré</span>':'')),"reportPeriod",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportPeriod"&&!modal.filters715)+'" aria-label="Période et filtres : '+esc(context)+(activeFilters?' ; filtres actifs':'')+'"'))+filterAction715+b(ic("layers")+'<span class="views-full624"><span class="views-prefix624" aria-hidden="true">Vues · </span>'+esc(viewName)+'</span><span class="viewArrow715" aria-hidden="true">⌄</span><span class="views-more624">Autres vues'+(["synthese","profil","graph","journal"].includes(reportView)?"":" · "+esc(viewName))+'</span>',"reportViews",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportViews")+'" aria-label="Vues du bilan : '+esc(viewName)+'"')+(!demoReport631&&!profileReturn&&!["compare60","week68"].includes(reportView)?'<div class="report-shortcuts624" role="group" aria-label="Accès rapides du bilan">'+b("Synthèse","railReport624:synthese",'aria-pressed="'+(reportView==="synthese")+'"')+b("Par élève","railReport624:profil",'aria-pressed="'+(reportView==="profil")+'"')+b("Graphiques","railReport624:graph",'aria-pressed="'+(reportView==="graph")+'"')+b("Journal","railReport624:journal",'aria-pressed="'+(reportView==="journal")+'"')+'</div>':"")+'</div>'+(BOOT.native&&!demoReport631?'</div>':''),tail="";
+ // Le rail garde les actions de secours pendant le chargement ou le choix de séance.
+ const inline716=reportView==="synthese"&&BOOT.native&&!starLens47&&!demoReport631&&!choose634&&!reading&&!dayError;
+ const journal716=(!starLens47&&!profileReturn?b(ic("journal")+" Journal","railReport624:journal",'class="ixOpenLog" aria-label="Ouvrir le journal du bilan"'):"");
+ const wins716=b(ic(starLens47?"overview":"win47")+(starLens47?"Vue d’ensemble":"Réussites"),"lens47",'aria-pressed="'+starLens47+'"');
+ const follow716=b(ic("pin47")+" Suivi à faire","suite45",'aria-label="Suivi à faire · préparer la prochaine séance"');
+ const head=reportStrip711()+(BOOT.native&&!demoReport631?'<div class="railViews47">':"")+(reportView==="synthese"&&!demoReport631&&!inline716?'<div class="suite45 splitLens47">'+journal716+wins716+follow716+'</div>':"")+(demoReport631?guideShell631():BOOT.native?'':'<div class="demo-entry631">'+b(navMark("flask","Essai fictif de démonstration"),"openReportDemo631")+'</div>')+'<div class="report-context'+(enabled715?" hasFilters715":"")+(profileReturn?' with-profile-return':'')+'">'+back+(["compare60","week68"].includes(reportView)?'<div class="profile-context59">'+(reportView==="profil"?"Profil par matière":reportView==="week68"?"Mises en commun":"Deux moments")+"</div>":b(disclosure(esc(context)+(activeFilters&&!enabled715?' <span class="report-filtered">Filtré</span>':'')),"reportPeriod",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportPeriod"&&!modal.filters715)+'" aria-label="Période et filtres : '+esc(context)+(activeFilters?' ; filtres actifs':'')+'"'))+filterAction715+b(ic("layers")+'<span class="views-full624"><span class="views-prefix624" aria-hidden="true">Vues · </span>'+esc(viewName)+'</span><span class="viewArrow715" aria-hidden="true">⌄</span><span class="views-more624">Autres vues'+(["synthese","profil","graph","journal"].includes(reportView)?"":" · "+esc(viewName))+'</span>',"reportViews",'aria-haspopup="dialog" aria-expanded="'+(modal?.type==="reportViews")+'" aria-label="Vues du bilan : '+esc(viewName)+'"')+(!demoReport631&&!profileReturn&&!["compare60","week68"].includes(reportView)?'<div class="report-shortcuts624" role="group" aria-label="Accès rapides du bilan">'+b("Synthèse","railReport624:synthese",'aria-pressed="'+(reportView==="synthese")+'"')+b("Par élève","railReport624:profil",'aria-pressed="'+(reportView==="profil")+'"')+b("Graphiques","railReport624:graph",'aria-pressed="'+(reportView==="graph")+'"')+b("Journal","railReport624:journal",'aria-pressed="'+(reportView==="journal")+'"')+'</div>':"")+'</div>'+(BOOT.native&&!demoReport631?'</div>':''),tail="";
  const lateLink=filteredDeferred.length&&reportView!=="deferred"?b(ic("clock")+'<span>'+filteredDeferred.length+(filteredDeferred.length===1?" saisie en différé":" saisies en différé")+(focused?" · séance entière":"")+(filter||filterGroup?" · hors filtres groupe et lieu":"")+'</span>',"report:deferred",'class="report-evidence"'):"";
  const legacyPage=legacy.length?'<details class="panel"><summary>Archives V3 · totaux sans chronologie</summary><ul class="list">'+legacy.map(a=>'<li><span>'+prettyDay(a.day)+'</span><span>'+a.total+' prises · '+a.voices+' voix · '+a.present+' présents à la clôture</span></li>').join("")+'</ul></details>':"";
  if((scope==="jour"||archiveSession||reportView==="profil"||reportView==="compare60"||reportView==="week68")&&(pending?.type==="day"||dayError)){
@@ -10828,7 +10968,7 @@ function bilan(){
    (empty?'<p class="muted">Essaie une autre période ou ouvre le journal du carnet.</p>':"")+
    (activeFilters?b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+
    '<details class="lensHelp47"><summary>Comment lire ces repères ?</summary><p>Une fiche peut réunir plusieurs réussites. Les repères qualitatifs sont présentés à part. La barre d’essais apparaît uniquement si le nombre d’essais figure sur chaque fiche chiffrée du mode. Les appuis et les critères peuvent varier.</p><p>Une fiche sans séance connue reste visible à sa date dans la journée sans filtre. Les fiches liées à une parole annulée sont écartées.</p></details>'+
-   b(ic("journal")+" Journal de toutes les réussites","journal38",'class="allStar47"')+'</section>'
+   b(ic("journal")+" Journal de toutes les réussites","journal38",'class="allStar47"')+(availableLab48()?trialLinks711():"")+'</section>'
  }
  if(reportView==="explore612")return head+explorePanel612(reportExplore715(windows,entries,base),exploreKind612,partial625+scope714());
  if(reportView==="week68")return head+weekSummary68(partial625);
@@ -10882,7 +11022,13 @@ function bilan(){
  const replayPicker617=(replayDates?.length?'<label class="replay-day610">Journée rejouée <select aria-label="Journée rejouée" data-change="replayDay610">'+replayDates.map(d=>'<option value="'+esc(d)+'" '+(d===replayAnchor?"selected":"")+'>'+prettyDay(d)+'</option>').join("")+'</select></label>':"");
  if(reportView==="replay"&&!windows.length)return head+'<section class="panel report-body">'+partial625+'<h2 class="bf">Rien à rejouer ici</h2>'+replayPicker617+(activeFilters?'<p>Aucune plage ne correspond aux filtres pour ce jour.</p>'+b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+'<p>Le replay montre uniquement les plages observées en direct et leurs relevés horodatés. Les saisies différées restent à part.</p>'+
   (days.length?b("Dernière journée observée","replayRecent610",'class="chip"'):"")+'</section>';
- if(!windows.length)return head+'<section class="panel report-body">'+(reportView==="synthese"&&availableLab48()&&!demoReport631?trialLinks711():"")+outside711(entries)+success640()+'<h2 class="bf">'+(partial625?'Données incomplètes':'Aucune plage en direct')+'</h2>'+(activeFilters?'<p class="muted">Filtré · '+esc(criteria711(false,groupNames.get(filterGroup)))+'</p>':"")+partial625+(partial625?'':'<p>Pour cette sélection, il n’y a pas de comptage en direct. Ce n’est pas un zéro.</p>')+(activeFilters?b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+lateLink+(scope==="seance"&&days.length?'<p class="muted">Pour ouvrir une séance clôturée, choisis son jour dans Période et filtres.</p>':'')+'</section>'+tail+legacyPage;
+ if(!windows.length){
+  const first716=inline716&&!activeFilters&&!partial625&&!days.length&&!s.live?.windows?.length&&!filteredDeferred.length&&canCapture();
+  const links716=inline716?'<div class="readActions716">'+journal716+wins716+follow716+'</div>':"";
+  return head+'<section class="panel report-body">'+outside711(entries)+'<h2 class="bf">'+(partial625?'Données incomplètes':'Aucune plage en direct')+'</h2>'+(activeFilters?'<p class="muted">Filtré · '+esc(criteria711(false,groupNames.get(filterGroup)))+'</p>':"")+partial625+(partial625?'':'<p>Pour cette sélection, il n’y a pas de comptage en direct. Ce n’est pas un zéro.</p>')+(activeFilters?b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+lateLink+(scope==="seance"&&days.length?'<p class="muted">Pour ouvrir une séance clôturée, choisis son jour dans Période et filtres.</p>':'')+
+   (first716?b("Ouvrir le direct","direct47",'class="chip"'):"")+links716+success640()+
+   (reportView==="synthese"&&availableLab48()&&!demoReport631?trialLinks711():"")+'</section>'+tail+legacyPage;
+ }
  const n=k=>observed[k]?String(x.events[k]):"—";
  const nReleves=K.reduce((sum,k)=>sum+x.events[k],0);
  const readingDirect711=["synthese","tableau","graph","journal"].includes(reportView)?reading711(base):"";
@@ -10900,9 +11046,8 @@ function bilan(){
   const dist715=(wide&&range69.from!==range69.to)?dist48(base,totalsVis47(windows,entries,'parole'),true):frequency47(eligible,entries);
   const week715=b('<span>Fréquence</span><small>Mises en commun · semaine</small>'+ic("next47"),"weekOpen68",'class="week715" aria-label="Fréquence des prises de parole en mise en commun · semaine"');
   content='<div class="overview715"><div class="lead715">'+voicesSummary68(base,eligible,x.voices,paroleWindows,x.ms.parole,x)+week715+
-   '</div><div class="stats715"><h3>Relevés en direct</h3>'+tiles47(x,observed)+levels714(x,base,windows,entries)+lateLink+'</div></div>'+
-   '<div class="further715">'+(dist715?'<details class="dist715"><summary>Répartition des prises de parole</summary>'+dist715+'</details>':"")+attention46(base,windows,entries,scope47.rows)+success640()+
-   '<div class="links640">'+b("Comparer","compareQuick68")+b("À explorer","report:explore612")+'</div>'+
+   '</div><div class="stats715"><div class="statHead716"><h3>Relevés en direct</h3>'+(inline716?journal716:"")+'</div>'+tiles47(x,observed)+levels714(x,base,windows,entries)+lateLink+'</div></div>'+
+   '<div class="further715"><div class="readActions716">'+b(ic("layers")+' Comparer',"compareQuick68")+(inline716?wins716+follow716:"")+'</div>'+(dist715?'<details class="dist715"><summary>Répartition des prises de parole</summary>'+dist715+'</details>':"")+attention46(base,windows,entries,scope47.rows)+success640()+
    (!trial&&!demoReport631&&BOOT.native&&canShare625()?b("Exporter ce bilan…","export69Prompt",'class="chip"'):"")+
    (availableLab48()&&!demoReport631?trialLinks711():"")+'</div>';
  }else if(reportView==="graph"){
@@ -10934,7 +11079,7 @@ function bilan(){
     '<details class="report-details"><summary>Plages observées · '+windows.length+'</summary><ul class="list">'+win+'</ul></details>'+
     (Math.max(log.length,windows.length)>journalLimit?b((n=>n===1?"Afficher 1 ligne de plus":"Afficher "+n+" lignes de plus")(Math.min(20,Math.max(log.length,windows.length)-journalLimit)),"moreJournal"):"")+success640();
  }
- return head+'<section class="panel report-body">'+partial625+gapsNote621()+outside711(entries)+readingDirect711+content+(x.partial&&reportView==="synthese"?'<div class="report-caution">'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+' · le relevé peut être incomplet'+(windows.some(w=>w.interrupted60)?' · après interruption, durée bornée à la dernière trace ; fin inconnue':'')+'</div>':"")+(reportView==="synthese"?"":lateLink)+partial+'</section>'+tail+legacyPage;
+ return head+'<section class="panel report-body">'+partial625+gapsNote621()+outside711(entries)+readingDirect711+content+(x.partial&&!readingDirect711&&reportView==="synthese"?'<div class="report-caution">'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+' · le relevé peut être incomplet'+(windows.some(w=>w.interrupted60)?' · après interruption, durée bornée à la dernière trace ; fin inconnue':'')+'</div>':"")+(reportView==="synthese"?"":lateLink)+partial+'</section>'+tail+legacyPage;
 }
 function selectionBar(){
  if(!selecting)return "";
@@ -11016,7 +11161,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.15.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.16.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
