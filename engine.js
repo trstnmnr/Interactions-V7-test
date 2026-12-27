@@ -1,4 +1,4 @@
-// Interactions 7.14.0
+// Interactions 7.15.0
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -284,6 +284,32 @@ function validNotes634(notes){
  return true;
 }
 
+// Ordre de consultation uniquement. Les plans, groupes et instantanés gardent leurs propres séquences.
+function validOrder715(o){
+ const a=o.order715;
+ if(a===undefined||a==="code")return true;
+ if(!Array.isArray(a)||!Array.isArray(o.codes)||!a.length||!uniq(a))return false;
+ const known=new Set([...o.codes.map(c=>c?.id),...(o.roll714||[]).map(r=>r.id)]);
+ return a.every(id=>count(id,1,o.next-1)&&known.has(id))
+}
+function orderCodes715(o,mode=o.order715,withFormer=false){
+ const rows=[...o.codes];
+ if(withFormer)for(const r of o.roll714||[])if(r.former)rows.push(r.former);
+ if(mode==="code"){
+  const cmp=new Intl.Collator("fr",{numeric:true,sensitivity:"base"}).compare;
+  return rows.sort((a,b)=>cmp(a.name,b.name)||a.id-b.id)
+ }
+ const ranks=new Map(Array.isArray(mode)?mode.map((id,i)=>[id,i]):[]);
+ return rows.sort((a,b)=>(ranks.get(a.id)??ranks.size)-(ranks.get(b.id)??ranks.size)||a.id-b.id)
+}
+// En mode manuel, un départ libère la ligne, mais le rang reste réservé pour un retour.
+function manualOrder715(o,mode,active){
+ const ids=new Set(o.codes.map(c=>c.id));
+ if(active.length!==ids.size||!uniq(active)||!active.every(id=>ids.has(id)))throw Error("La liste a changé. Rouvre-la.");
+ let i=0;
+ return orderCodes715(o,mode,true).map(c=>ids.has(c.id)?active[i++]:c.id)
+}
+
 // Les intervalles sont inclusifs. Un début inconnu reste inconnu pour les anciens carnets.
 // Les séances archivées et leurs instantanés de présence ne sont jamais recalculés.
 function validRoll714(o){
@@ -367,7 +393,7 @@ function changeRoll714(n,{kind,date,id,name,level,seat},archives=[],now=day()){
 }
 
 function valid(s){
- if(s&&!validRoll714(s))return false;
+ if(s&&(!validRoll714(s)||!validOrder715(s)))return false;
  if(s?.contextDay711!==undefined&&!agendaDate63(s.contextDay711))return false;
  if(s?.ix79!==undefined&&!good79(s.ix79))return false;
  if(s&&(!checkBar638(s)||!validNotes634(s.notes634)))return false;
@@ -641,6 +667,7 @@ function planRosterImport(s,raw,mode="match"){
   if(kind==="group"&&["f","fille","g","garcon"].includes(k))return k[0].toUpperCase();
   bad(line,kind==="level"?"niveau attendu : CE1 ou CE2.":"genre attendu : Fille/F ou Garçon/G.");
  };
+ const ordered=mode==="ordered"?orderCodes715(s):null;
  rows.forEach(({cells,line},pos)=>{
   if(cells.length>cols.length||!cells.length){bad(line,"Nombre de colonnes invalide.");return;}
   const f=Object.fromEntries(cols.map((k,i)=>[k,cells[i]??""]));
@@ -651,7 +678,7 @@ function planRosterImport(s,raw,mode="match"){
   if(id&&!eid){bad(line,"Identifiant inconnu.");return;}
   const named=n?codes.get(n):null;
   if(eid&&named&&eid.id!==named.id){bad(line,"Le code et l’identifiant correspondent à deux élèves différents.");return;}
-  const p=mode==="ordered"?s.codes[pos]:(eid||named);
+  const p=ordered?ordered[pos]:(eid||named);
   if(!p){bad(line,"Code inconnu. Pour attribuer de nouveaux codes, utilise une liste complète ordonnée.");return;}
   if((eid&&eid.id!==p.id)||(named&&named.id!==p.id)){bad(line,"Ce code ou identifiant ne correspond pas à cette position du carnet.");return;}
   if(mode==="match"&&n&&n!==p.name){bad(line,"Un nouveau code exige une liste complète ordonnée.");return;}
@@ -1261,12 +1288,18 @@ function classSource637(text){
  const src=d.state;
  const codes=src.codes.map(({id,name,level})=>({id,name,level,group:""}));
  const plans=plansAvailable624(src).map(q=>planGeom624(q,q));
- return {codes,plans,partial:!!src.archiveGaps621};
+ const data={codes,plans,partial:!!src.archiveGaps621};
+ const visible=orderCodes715(src).map(c=>c.id);
+ if(src.order715==="code")data.order715="code";
+ else if(Array.isArray(src.order715)||visible.some((id,i)=>codes[i].id!==id))data.order715=visible;
+ return data;
 }
 function classSeed637(data,levels,which){
  if(!data||!validCodes(data.codes)||typeof levels!=="boolean"||!["base","all","none"].includes(which))throw Error("Sélection invalide. Rouvre la sauvegarde.");
  const n=fresh(data.codes.length);
  const ids=new Map(data.codes.map((c,i)=>[c.id,i+1]));
+ if(data.order715==="code")n.order715="code";
+ else if(Array.isArray(data.order715))n.order715=data.order715.map(id=>ids.get(id));
  for(const [i,c] of data.codes.entries()){
   n.codes[i].name=c.name;
   if(levels)n.codes[i].level=c.level;

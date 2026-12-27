@@ -1,4 +1,4 @@
-// Interactions 7.14.0
+// Interactions 7.15.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Arrivées et départs</h3><p>Dans Groupes, ajoute un élève, indique son dernier jour ou réintègre-le avec son historique. Termine la séance avant de modifier la classe.</p></section>
- <section><h3>Qui a pris la parole ?</h3><p>La synthèse distingue les niveaux et propose des pistes à explorer. Semaine montre sur combien de mises en commun chaque voix a été relevée.</p></section>
- <section><h3>Garder ses filtres</h3><p>Semaine et Comparer conservent les filtres de la synthèse. Un groupe désigne les séances menées avec ce groupe.</p></section>
+ <section><h3>Lire le bilan</h3><p>Ouvre Fréquence ou Filtres depuis la synthèse. Déplie les rubriques pour retrouver les détails.</p></section>
+ <section><h3>À explorer</h3><p>Choisis un niveau et une catégorie. Ouvre une fiche pour comparer les mêmes plages, ou maintiens-la pour voir les dates. Les autres constats restent disponibles.</p></section>
+ <section><h3>Ordre des élèves</h3><p>Dans Élèves et groupes, choisis le tri par code ou déplace les élèves. Un retour retrouve sa place sans changer le plan ni les historiques.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;
