@@ -1,4 +1,4 @@
-// Interactions 7.13.0
+// Interactions 7.14.0
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -284,7 +284,90 @@ function validNotes634(notes){
  return true;
 }
 
+// Les intervalles sont inclusifs. Un début inconnu reste inconnu pour les anciens carnets.
+// Les séances archivées et leurs instantanés de présence ne sont jamais recalculés.
+function validRoll714(o){
+ if(o.roll714===undefined)return true;
+ const rows=o.roll714;
+ if(!Array.isArray(rows)||!Array.isArray(o.codes))return false;
+ const names=new Set(o.codes.map(c=>c?.name)),ids=new Set();
+ for(const r of rows){
+  if(!r||!count(r.id,1,o.next-1)||ids.has(r.id)||!Array.isArray(r.spans)||!r.spans.length)return false;
+  ids.add(r.id);
+  let prev=null;
+  for(const [i,t] of r.spans.entries()){
+   if(!t||(!(i===0&&t.from===null)&&!agendaDate63(t.from))||
+    (i&&(!prev||t.from<prev))||(t.to!==null&&(!agendaDate63(t.to)||(t.from&&t.from>t.to))))return false;
+   prev=t.to;
+  }
+  const active=o.codes.some(c=>c?.id===r.id);
+  if(active!==!prev)return false;
+  if(active){if(r.former!==undefined)return false}
+  else{
+   if(!validCodes([r.former])||r.former.id!==r.id||names.has(r.former.name))return false;
+   names.add(r.former.name)
+  }
+ }
+ return true
+}
+function eligible714(o,id,d){
+ const r=o.roll714?.find(x=>x.id===id);
+ return !r||r.spans.some(t=>(!t.from||d>=t.from)&&(!t.to||d<=t.to))
+}
+function dateGuard714(o,id,d){
+ if(!eligible714(o,id,d))throw Error("Le "+prettyDay(d)+", "+(o.codes.find(c=>c.id===id)?.name||"ce code")+" est hors de sa période d’inscription. Vérifie la date ou vide sa case.")
+}
+function place714(n,id,seat){
+ let j=seat==null?n.desks.indexOf(0):seat;
+ if(j<0&&n.free750)addFreeDesk750(n,id);
+ else{
+  if(j<0)j=n.desks.indexOf(-1);
+  if(j<0)throw Error("Aucun emplacement libre sur le plan.");
+  if(n.desks[j]>0||j>=n.desks.length)throw Error("Cette place n’est plus disponible.");
+  n.desks[j]=id
+ }
+ addToOtherPlans624(n,id)
+}
+function changeRoll714(n,{kind,date,id,name,level,seat},archives=[],now=day()){
+ if(n.live)throw Error("Termine la séance avant de modifier l’effectif, même si elle est en pause.");
+ if(!agendaDate63(date)||date>now||date<"1900-01-01")throw Error("Choisis une date valide, aujourd’hui ou avant.");
+ const rows=n.roll714??=[],r=rows.find(x=>x.id===id);
+ if(kind==="out"){
+  const p=n.codes.find(c=>c.id===id);
+  if(!p)throw Error("Choisis l’élève qui quitte la classe.");
+  if(n.codes.length<=1)throw Error("Le carnet doit garder au moins un élève.");
+  const row=r||{id,spans:[{from:null,to:null}]},t=row.spans.at(-1);
+  if(t.from&&date<t.from)throw Error("Le départ précède l’arrivée du "+prettyDay(t.from)+".");
+  const conflict=archives.find(z=>z.day>date&&(z.windows.some(w=>w.present.includes(id))||
+    [...z.deferred||[],...(z.recallVoids626||[]).map(x=>x.entry)].some(d=>d.values.some(v=>v[0]===id))));
+  const note=(n.notes634||[]).find(x=>x.links.some(l=>l.key==="eleve:"+id)&&(x.win638?.date>date||x.late635?.d>date));
+  if(conflict||note)throw Error("Une présence ou un relevé existe le "+prettyDay(conflict?.day||note.win638?.date||note.late635.d)+". Choisis ce jour ou une date ultérieure.");
+  if(!r)rows.push(row);
+  t.to=date;row.former=rosterRow616(p);
+  n.codes=n.codes.filter(c=>c.id!==id);n.absent=n.absent.filter(v=>v!==id);
+  n.desks=n.desks.map(v=>v===id?0:v);removeFromOtherPlans624(n,id);
+  n.groups=groupList(n).map(g=>({...g,members:g.members.filter(v=>v!==id)})).filter(g=>g.members.length);
+  if(!selectedCodes(n).length)n.cohort="tous"
+ }else{
+  if(n.codes.length>=48)throw Error("Le carnet contient déjà 48 élèves.");
+  if(kind==="in"){
+   if(!/^[A-Z0-9]{1,4}$/.test(name)||!["","CE1","CE2"].includes(level))throw Error("Saisis un code de 1 à 4 lettres ou chiffres.");
+   if(n.codes.some(c=>c.name===name))throw Error("Ce code est déjà dans la classe.");
+   if(rows.some(x=>x.former?.name===name))throw Error("Code réservé. Utilise « Réintégrer » pour le même élève ou choisis un autre code.");
+   id=n.next++;n.codes.push({id,name,level,group:""});rows.push({id,spans:[{from:date,to:null}]})
+  }else if(kind==="back"&&r?.former){
+   const last=r.spans.at(-1).to;
+   if(date<last)throw Error("Le retour précède le départ du "+prettyDay(last)+".");
+   n.codes.push(r.former);delete r.former;r.spans.push({from:date,to:null})
+  }else throw Error("Choisis un ancien élève.");
+  place714(n,id,seat)
+ }
+ delete n.rosterUndo616;
+ return id
+}
+
 function valid(s){
+ if(s&&!validRoll714(s))return false;
  if(s?.contextDay711!==undefined&&!agendaDate63(s.contextDay711))return false;
  if(s?.ix79!==undefined&&!good79(s.ix79))return false;
  if(s&&(!checkBar638(s)||!validNotes634(s.notes634)))return false;
@@ -473,6 +556,7 @@ function codePlan(s, draft){
  });
  const errors={}, owners=new Map();
  for(const x of checked){
+  if(s.roll714?.some(r=>r.former?.name===x.name)){errors[x.id]="Ce code est réservé à un ancien élève.";continue}
   if(!/^[A-Z0-9]{1,4}$/.test(x.name)){errors[x.id]="1 à 4 lettres ou chiffres, sans espace.";continue;}
   (owners.get(x.name)||owners.set(x.name,[]).get(x.name)).push(x.id);
  }
@@ -641,9 +725,10 @@ function pastRecall65(s,archives,{d,activity,from,to,items,paper79},at=Date.now(
  if(!agendaDate63(d)||d>=day(at)||!Array.isArray(items)||!items.length||items.length>K.length||!uniq(items.map(x=>x.scene)))throw Error("Choisis un jour déjà passé et des compteurs à renseigner.");
  if(!time(from)||!time(to)||day(from)!==d||day(to)!==d||from>=to)throw Error("Vérifie les heures du créneau choisi.");
  if(protect&&(!teachingTime(from)||to>teachingEnd(from)))throw Error("L’observation doit se situer entre 8 h et 17 h.");
+ for(const x of items)for(const [id] of x.values)dateGuard714(s,id,d);
  const prior=[...archives,...(s.live?.day===d?[s.live]:[])].filter(x=>x.day===d);
  if(paper79)checkPaper79({d,from,to,items,paper79},prior);
- const codes=copy(s.codes), ids=codes.map(c=>c.id), clean=String(activity).trim();
+ const codes=copy(s.codes.filter(c=>eligible714(s,c.id,d))), ids=codes.map(c=>c.id), clean=String(activity).trim();
  const report={id:id4(),day:d,start:from,end:to,codes,windows:[],events:[],retro65:true,
   deferred:items.map(x=>({id:id4(),scene:x.scene,activity:clean,from,to,at,values:x.values}))};
  if(paper79)for(const d of report.deferred)d.paper79=copy(paper79);

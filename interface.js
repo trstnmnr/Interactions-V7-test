@@ -9,7 +9,7 @@ let shownDay711="",shownCanCapture=null,trial=!!BOOT.trial,searchIndex=BOOT.sear
 let archiveSession=false,reportSession="",reportPickers=null,paintedModal=null,dialogOpener=null;
 let exploreKind612="parole";
 let weekScale614="level";
-let range69=null, rangePast69=[], replayDay610=null, profilePane69="radar", export69=null, firstBilan69=true, latestFocus69=false;
+let range69=null, rangePast69=[], replayDay610=null, profilePane69="table", export69=null, firstBilan69=true, latestFocus69=false;
 let profilePupil=null,profileScene="parole",profileWeek=false,profilePast=[],profilePastDay="",profileReturn=null,radarEvidenceCache=null;
 let fullPlanInFocus=false,allPlanOverride=false,reportView="synthese",chartMode="curves",journalLimit=20,dayTimer=null,dayError="",rosterRev=null,writeError="";
 let editingRoster=null,bulkEditing=false;
@@ -540,6 +540,7 @@ function put38(p,criterion,help,n=1,tries=0,text="",date=day(),late=false,event=
  const when=event?.at||Date.now();
  const r={...(old?.win638||{late,event:event?.id||"",group:w?.cohortId||(late?"":s.cohort),place:w?.place||(late?"":s.place),plan:w?(w.plan624?.name||(w.place==="classe"?"Plan de classe":"")):(late||s.place!=="classe"?"":planSet624(s).name),activity:w?w.activity||"":late?"":s.activity||""}),date:event?day(when):date,criterion,help,n,tries,qual,pin,intent};
  // Garder le lien d’origine lors des corrections, même après archivage.
+ dateGuard714(s,p,r.date);
  const active=s.live?.day===r.date?s.live:null;
  if(!old&&!late&&!event&&find48(s.cohort)){
   const g=find48(s.cohort);r.group48={id:g.id,name:g.name,planned48:[...g.members],present:present48(g)}
@@ -1205,6 +1206,7 @@ function keep635(m){
   values[k]=Number(v);
  }
  const late=hasN635(m);
+ if(late)dateGuard714(s,m.id,m.day62||day());
  if(!text&&!late)throw Error("Écris une note ou touche +.");
  mutate(n=>{
   const list=n.notes634??=[],prev=list.find(x=>x.id===m.ref635);
@@ -1929,7 +1931,7 @@ function overlapMarkup67(rows,codes){
 
 function voicesSummary68(sessions,eligible,voices,plages,ms){
  if(!eligible.size)return "";
- const flags=[plages.some(w=>w.end===null)?"En cours":"",plages.some(w=>w.partial)?"Plage partielle":""].filter(Boolean).join(" · ");
+ const flags=[plages.some(w=>w.interrupted60)?"Interruption":"",plages.some(w=>w.end===null)?"En cours":"",plages.some(w=>w.partial)?"Plage partielle":""].filter(Boolean).join(" · ");
  const names=new Map();
  for(const x of sessions.slice().sort((a,b)=>a.start-b.start))for(const p of x.codes)names.set(p.id,p.name);
  const all=[...voices].map(id=>names.get(id)||byId(id)?.name||"Code historique").sort(collate.compare);
@@ -1937,7 +1939,7 @@ function voicesSummary68(sessions,eligible,voices,plages,ms){
  const rest=[...eligible].filter(id=>!voices.has(id)).map(id=>names.get(id)||byId(id)?.name||"Code historique").sort(collate.compare);
  const hit=voices.size,tot=eligible.size,pct=100*hit/tot;
  return '<section class="voice47"><div class="dial47"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" stroke-dasharray="'+(2.2619467*pct)+' 227" transform="rotate(-90 42 42)"/></svg><strong>'+hit+'<small> / '+tot+'</small></strong></div>'+
- '<div><strong>Élèves avec parole relevée</strong><small>'+esc(minute(ms))+' · '+(flags||'Direct')+'</small><details><summary>'+rest.length+' sans parole relevée</summary>'+chips(rest)+'</details><details><summary>'+hit+' avec parole relevée</summary>'+chips(all)+'</details></div></section>';
+ '<div><strong>Parole relevée · direct</strong><small>'+esc(minute(ms))+' · '+(flags||'Direct')+'</small><details><summary>'+rest.length+' sans parole relevée</summary>'+chips(rest)+'</details><details><summary>'+hit+' avec parole relevée</summary>'+chips(all)+'</details></div></section>';
 }
 // La consultation utilise les mêmes occurrences que le menu Séance. Une activité déplacée
 // garde son index d'origine pour la modification et l'annulation à cette date.
@@ -2089,6 +2091,27 @@ function weekBounds68(d=day()){
  const add=n=>new Date(ref.getTime()+(n-back)*86400000).toISOString().slice(0,10);
  return {start:add(0),end:add(6)};
 }
+function scope714(){
+ const phrase=[filterGroup?(filterGroup==="tous"?"Classe entière":groupList(s).find(g=>g.id===filterGroup)?.name||filterGroup):"",filter?places63[filter]||filter:"",activityFilter].filter(Boolean).join(" · ");
+ return phrase?'<div class="scope714">Filtres · '+esc(phrase)+b("Effacer les filtres","clearReportFilters",'class="chip"')+'</div>':'<small class="scope714">Tous les groupes · tous les lieux</small>'
+}
+function match714(w){
+ return (!filterGroup||reportCohortKey625(w)===filterGroup)&&(!filter||w.place===filter)&&(!activityFilter||w.activity===activityFilter)
+}
+function moments714(st){
+ if(!st.present.size)return "";
+ const freq=new Map();
+ for(const id of st.present){
+  const pl=st.moments.filter(m=>m.present.has(id)),k=pl.filter(m=>m.heard.has(id)).length;
+  if(!freq.has(k))freq.set(k,[]);
+  freq.get(k).push([st.byCode.get(id)||"Ancien",pl.length])
+ }
+ return '<div class="freq714"><b>Sur combien de mises en commun ?</b>'+
+ [...freq].sort(([a],[b])=>a-b).map(([k,rows])=>'<details><summary>'+k+' avec parole relevée · <b>'+rows.length+' élève'+(rows.length>1?'s':'')+'</b></summary>'+
+ rows.map(([name,total])=>'<div>'+esc(name)+' · '+k+' sur '+total+' avec présence</div>').join("")+'</details>').join("")+
+ '<small>Une seule fois par moment, même avec plusieurs interventions. Ouvre une ligne pour vérifier les présences.</small></div>'
+}
+
 function weekVoices68(records,start,end){
  const moments=[],byCode=new Map(),present=new Set(),heard=new Set(),uniqSessions=new Set();
  let watched=0,unmarked=0;
@@ -2104,6 +2127,7 @@ function weekVoices68(records,start,end){
   }
   let prev=null;
   for(const w of z.windows){
+   if(!match714(w)){prev=null;continue}
    if(w.scene!=="parole"||w.phase!==1){if(w.scene==="parole"&&!w.phase)unmarked++;prev=null;continue;}
    const key=JSON.stringify([w.activity||"",w.discipline||"",w.place,w.groupName||"",w.cohortId||""]);
    if(!prev||prev.to!==w.start||key!==prev.key){
@@ -2111,7 +2135,7 @@ function weekVoices68(records,start,end){
      group:w.groupName||"",present:new Set(),heard:new Set()};
     moments.push(prev);
    }
-   prev.to=w.end;prev.current ||=w.end===null;prev.partial ||=w.partial===true;
+   prev.to=w.end;prev.current ||=w.end===null;prev.partial ||=w.partial===true||!!w.interrupted60;
    for(const id of w.present){present.add(id);prev.present.add(id);}
    for(const id of hits.get(w.id)||[]){heard.add(id);prev.heard.add(id);}
    if(w.end!==null)watched+=Math.max(0,w.end-w.start);
@@ -2124,7 +2148,7 @@ function openWeek68(d){
  weekAnchor630=d>day()?day():d;
  const {end}=weekBounds68(d);
  pauseReplay(true);cancelDay();scope="jour";archiveSession=false;reportSession="";
- latestFocus69=false;reportView="week68";modal=null;filter=activityFilter=filterGroup="";
+ latestFocus69=false;reportView="week68";modal=null;
  if(!demoReport631)reportModes64[navigate63?"late":"direct"]="week68";
  request("day",{d:end});
 }
@@ -2151,14 +2175,14 @@ function weekSummary68(warning630=""){
   (ratio?'<circle cx="45" cy="45" r="37" fill="none" stroke="var(--sea47)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(ratio*232.478)+' 233" transform="rotate(-90 45 45)"/>':'')+
   '<text x="45" y="51" fill="currentColor" text-anchor="middle" font-size="17" font-weight="700">'+(total?Math.round(ratio*100)+' %':'—')+'</text></svg>';
  const flags=st.moments.filter(o=>o.current||o.partial).length;
- return '<section class="panel report-body">'+warning630+'<div class="week47"><h2>Voix de la semaine</h2>'+controls+
+ return '<section class="panel report-body">'+warning630+'<div class="week47"><h2>Voix de la semaine</h2>'+controls+scope714()+
   (n?'<section class="tallyWeek47">'+ring+'<div><strong>'+heard+' / '+total+'</strong><b>'+((heard===1)?'élève entendu':'élèves entendus')+'</b><small>'+n+' mise'+(n>1?'s':'')+' en commun · '+esc(minute(st.watched))+'</small></div></section>'+
    '<p class="captionAB47">Direct · élèves présents au moins une fois en mise en commun. Hors différé.</p>'+
    (flags?'<p class="report-caution">'+flags+' moment'+(flags>1?'s partiels':' partiel')+' ou en cours.</p>':'')+
    (unheard.length?'<details class="infoAB47"><summary>Sans parole relevée · '+unheard.length+'</summary><p>'+esc(unheard.join(' · '))+'</p></details>':'')+
    (heard?'<details class="infoAB47"><summary>Élèves entendus · '+heard+'</summary><p>'+esc(names(st.heard).join(' · '))+'</p></details>':'')+
-   '<h3>Par mise en commun</h3><span class="captionAB47">Élèves entendus / présents</span>'+items:
-   '<p>Aucune plage Parole marquée « Mise en commun » cette semaine. Ce n’est pas un zéro.</p>')+
+   moments714(st)+'<h3>Par mise en commun</h3><span class="captionAB47">Élèves entendus / présents</span>'+items:
+   '<p>Aucune mise en commun en Parole cette semaine dans la sélection. Ce n’est pas un zéro.</p>')+
   (st.unmarked?'<p class="captionAB47">'+st.unmarked+(st.unmarked===1?" plage Parole sans phase renseignée, non comptée.":" plages Parole sans phase renseignée, non comptées.")+'</p>':"")+
   '<details class="infoAB47"><summary>Comment lire ces voix</summary><p>Chaque élève compte une seule fois dans le total de la semaine. Les plages contiguës du même moment sont réunies. La durée ne comprend que les plages terminées.</p></details></div></section>';
 }
@@ -2387,7 +2411,7 @@ function confirm750(text){
 }
 // Une annulation et une saisie collective mettent à jour les compteurs
 // en place, sans recréer les boutons sous le doigt.
-// V7.13.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
+// V7.14.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
 // Les identités et les ordres d’annulation restent entièrement gérés par editTrail.
 function cibleUX(e){
  const w=s.live?.windows.find(x=>x.id===e?.w);
@@ -2628,11 +2652,59 @@ function groupCard48(g){
  '<div class="pair48">'+b(ic("board")+' Voir le plan',"map48:"+id)+b(ic("observer")+' Observer',"go48:"+id,'class="primary"')+'</div>'+
  '<div class="pair48 link48">'+b(ic("bilan")+' Bilan',"readG48:"+id)+b(ic("pencil")+(g.brief48?' Garder':' Gérer'),"manage48:"+id)+'</div></article>'
 }
+const rollNames714={in:"Ajouter un élève",out:"Signaler un départ",back:"Réintégrer un élève"};
+function rollButton714(){
+ return b("Arrivées et départs","roll714:menu",'class="rollButton714" aria-haspopup="dialog"')
+}
+function rollForm714(m){
+ const rows=s.roll714||[],former=rows.filter(r=>r.former);
+ if(m.kind==="menu"){
+  const history=rows.map(r=>{
+   const c=r.former||byId(r.id);
+   return '<div><b>'+esc(c.name)+(r.former?" · ancien":"")+'</b>'+r.spans.map(t=>'<div>'+(t.from?prettyDay(t.from):"Arrivée inconnue")+" → "+(t.to?prettyDay(t.to):"en classe")+'</div>').join("")+'</div>'
+  }).join("");
+  return '<div class="stack roll714">'+(s.live?'<p>Termine la séance pour modifier l’effectif. Une pause ne suffit pas.</p>':"")+
+   Object.entries(rollNames714).map(([k,label])=>b(label,"roll714:"+k,s.live?'disabled':'')).join("")+
+   '<small>'+s.codes.length+' en classe · '+former.length+' en dehors de la classe</small>'+
+   (history?'<details><summary>Historique des inscriptions</summary>'+history+'</details>':"")+'</div>'
+ }
+ const out=m.kind==="out",add=m.kind==="in",people=out?s.codes:former.map(r=>r.former);
+ if(!add&&!people.length)return '<p>Aucun départ enregistré dans ce carnet.</p>'+b("Retour","roll714:menu");
+ const field=add?'<label>Code sans prénom<input id="rollCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Ex. E25" value="'+esc(m.name)+'"></label><label>Niveau<select id="rollLevel">'+["","CE1","CE2"].map(v=>'<option value="'+v+'" '+(v===m.level?'selected':'')+'>'+(v||"Non renseigné")+'</option>').join("")+'</select></label>':
+  '<label>Élève<select id="rollId"><option value="">Choisir un code</option>'+people.map(c=>'<option value="'+c.id+'" '+(m.id===c.id?'selected':'')+'>'+esc([c.name,c.level,!out?"départ le "+prettyDay(rows.find(r=>r.id===c.id).spans.at(-1).to):""].filter(Boolean).join(" · "))+'</option>').join("")+'</select></label>';
+ return '<div class="stack roll714">'+field+'<label>'+(out?"Dernier jour dans la classe":add?"Date d’arrivée":"Date de retour")+'<input type="date" id="rollDate" min="1900-01-01" max="'+day()+'" value="'+esc(m.date)+'"></label>'+
+ '<small>'+(out?"Retrait immédiat des plans et groupes. Le code reste réservé et les observations sont conservées.":(add?"Une place est attribuée sur chaque plan.":"Même code et même historique. Vérifie la place et les groupes au retour."))+'</small>'+
+ (m.err?'<p role="alert">'+esc(m.err)+'</p>':"")+b(out?"Confirmer le départ":add?"Ajouter à la classe":"Confirmer le retour","apply714",'class="primary"')+b("Annuler","close")+'</div>'
+}
+function readRoll714(m){
+ const value=k=>document.getElementById("roll"+k)?.value;
+ m.id=Number(value("Id")??m.id);m.name=value("Code")??m.name;m.date=value("Date")??m.date;m.level=value("Level")??m.level
+}
+function startRoll714(kind,id=0,seat=null){
+ modal={type:"roll714",kind,id,seat,date:day(),name:"",level:""};draw()
+}
+function submitRoll714(m){
+ readRoll714(m);
+ const data={...m,name:m.name.trim().toUpperCase()};
+ let id;
+ try{
+  if(s.live)throw Error("Termine la séance avant de modifier l’effectif.");
+  if(data.kind==="out"&&!data.id)throw Error("Choisis un code.");
+  const past=data.kind==="out"&&data.date<day()?window.read79(s.run,s.rev):[];
+  if(data.kind==="out"&&s.archiveGaps621?.some(g=>g.day>data.date))throw Error("Une archive manque après cette date. Vérifie le carnet avant de dater le départ.");
+  mutate(n=>{id=changeRoll714(n,data,past)},false)
+ }catch(e){m.err=e.message;draw();return}
+ resetPlanEdit624();modal=null;rosterRev=s.rev;search="";rosterFilter="tous";selected.clear();
+ const code=byId(id)||s.roll714.find(r=>r.id===id).former;
+ msg(code.name+" · "+({out:"départ enregistré",in:"ajouté à la classe",back:"de retour dans la classe"})[data.kind]);
+ draw()
+}
+
 function preparation48(){
  const gs=groupList(s).slice().sort((a,b)=>(b.id===s.cohort)-(a.id===s.cohort)||Number(!!b.brief48)-Number(!!a.brief48)||(a.due48||"9999").localeCompare(b.due48||"9999"));
  const n=nextItems47().clusters.length;
  return '<section class="panel roster-panel groups48"><div class="roster-side617"><div class="roster-head"><div><h2 class="bf">Élèves et groupes</h2><p class="book-info">'+esc(bookName())+'</p></div>'+b(ic("roster")+' Gérer',"rosterManage",'class="roster-manage"')+'</div>'+
- paneBar48(true)+'<div class="tools48">'+b(ic("codes")+' Créer',"groupStart")+b(ic("check")+' Ponctuel',"pick48")+b(ic("sports")+' EPS',"prepE48:tous")+'</div>'+
+ paneBar48(true)+rollButton714()+'<div class="tools48">'+b(ic("codes")+' Créer',"groupStart")+b(ic("check")+' Ponctuel',"pick48")+b(ic("sports")+' EPS',"prepE48:tous")+'</div>'+
  (n?b(ic("pin47")+' À réobserver · '+n+(n>1?" critères":" critère"),"suggest48",'class="suggest48"'):"")+
  '</div><div class="roster-results617"><div class="cards48">'+(gs.map(groupCard48).join("")||'<p class="muted">Crée un groupe à retrouver, sélectionne des élèves pour cette séance ou prépare une rotation en EPS.</p>')+
  b(navMark("import721","Importer des groupes"),"importTable63:groups")+'</div></div></section>'
@@ -4294,7 +4366,7 @@ function cards644(ready,c){
 
 let pair60=[null,null];
 function compareCandidates60(sessions){
- return sessions.flatMap(z=>z.windows.filter(w=>w.scene==="parole").map(w=>({z,w,k:z.id+"."+w.id,ready:!(w.partial||w.end===null||w.end<=w.start)}))).sort((a,b)=>b.w.start-a.w.start);
+ return sessions.flatMap(z=>z.windows.filter(w=>w.scene==="parole").map(w=>({z,w,k:z.id+"."+w.id,ready:!(w.partial||w.interrupted60||w.end===null||w.end<=w.start)}))).sort((a,b)=>b.w.start-a.w.start);
 }
 function compareVoice60(a,b){
  if(!a?.ready||!b?.ready||a.k===b.k)return null;
@@ -4310,7 +4382,7 @@ function compareVoice60(a,b){
 }
 function comparisonData60(){
  const days=weekDates54(selectedDay);
- return compareCandidates60([...(profilePastDay===selectedDay?profilePast:[]),...(s.live&&days.includes(s.live.day)?[s.live]:[])]);
+ return compareCandidates60([...(profilePastDay===selectedDay?profilePast:[]),...(s.live&&days.includes(s.live.day)?[s.live]:[])]).filter(o=>match714(o.w));
 }
 function compareLabel60(o){
  const w=o.w;
@@ -4330,7 +4402,7 @@ function resetSpan630(){
 function openProfileDate59(d){
  if(!isDay(d))return;
  range69=null;rangePast69=[];replayDay610=null;
- latestFocus69=false;scope="jour";archiveSession=false;reportSession="";filterGroup=filter=activityFilter="";modal=null;
+ latestFocus69=false;scope="jour";archiveSession=false;reportSession="";if(reportView!=="compare60")filterGroup=filter=activityFilter="";modal=null;
  request("day",{d});
 }
 
@@ -5369,7 +5441,7 @@ function actionLab48(key){
   pauseReplay(true);attendance=edit=false;profileWeek=false;starLens47=false;
   if(!hasDraft630(profileReturn?.modal))profileReturn=null;
   reportView=m.student?"profil":"synthese";
-  if(m.student){profilePupil=m.student;profileScene=m.kind==="win"?"all":m.kind;profilePane69="radar"}
+  if(m.student){profilePupil=m.student;profileScene=m.kind==="win"?"all":m.kind;profilePane69="table"}
   const mode=navigate63?"late":"direct";lastBilanMode64=mode;reportModes64[mode]=reportView;
   unavailable633=false;window.scrollTo?.(0,0);setRange69(period.from,period.to,period.label);
   return
@@ -5523,7 +5595,7 @@ function sharePanel750(){
  const native=typeof navigator.share==="function";
  return '<div class="share750">'+
   '<img width="225" height="225" src="./lien-750.svg" alt="QR code du lien public d’Interactions" draggable="false">'+
-  '<div class="about750"><strong>Interactions · V7.13.0</strong>'+
+  '<div class="about750"><strong>Interactions · V7.14.0</strong>'+
   '<p>Ce lien ouvre Interactions sans partager ton carnet.</p>'+
   '<p>À la première ouverture, choisis <b>Explorer l’année fictive</b>.</p></div>'+
   '<div class="address750" dir="ltr">'+publicApp750+'</div>'+
@@ -5684,7 +5756,7 @@ function sheets(){
    (modal.fromUpdate?b("Retour aux mises à jour","update722"):"")+'</div>'
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.13.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
+ h='<div class="stack"><strong>Version installée · 7.14.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
  (trial?'<p>Les essais restent séparés. Quitte l’essai pour sauvegarder tes carnets de classe.</p>':'<p>Une copie interne des carnets sera vérifiée avant installation. Tu peux aussi garder un fichier indépendant.</p>'+b("Sauvegarder mon carnet","backupMenu"))+
  b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
@@ -5881,6 +5953,8 @@ function sheets(){
   title="Annuler la dernière modification ?";
   const u=s.rosterUndo616,what=u?.kind==="groups"?"groupes de travail":"fiches élèves";
   h='<p>Seule la dernière modification de '+what+' sera annulée. Les places et les relevés restent inchangés.</p><div class="row">'+b("Garder la modification","close",'class="chip"')+b("Annuler la modification","applyRosterUndo616",'class="primary"')+'</div>';
+ }else if(modal.type==="roll714"){
+  title=rollNames714[modal.kind]||"Arrivées et départs";h=rollForm714(modal);
  }else if(modal.type==="rosterManage"){
   title="Gérer la classe";
   const stats=[["Élèves",s.codes.length],["CE1",s.codes.filter(c=>c.level==="CE1").length],["CE2",s.codes.filter(c=>c.level==="CE2").length],["Sans niveau",s.codes.filter(c=>!c.level).length]];
@@ -5952,12 +6026,9 @@ function sheets(){
  }else if(modal.type==="desk"){
   const i=modal.d,id=s.desks[i];title=id>0?"Table de "+byId(id)?.name:"Table libre";
   if(id>0&&(codeDraft[id]!==undefined||metaDraft[id]!==undefined)){
-   h='<p>Une modification de cette fiche est en cours dans Groupes. Enregistre-la ou annule-la avant de modifier ou de supprimer ce code ici.</p>'+b("Retrouver ma fiche","tab:codes",'class="primary"');
-  }else h='<div class="stack">'+(id>0?b("Modifier le code et les groupes","profile:"+id)+b("Supprimer le code du carnet…","removePReview693:"+i,'class="danger" '+(s.live?"disabled":"")):b("Ajouter un élève","addP:"+i,' '+(s.live?"disabled":""))+b("Enlever la table vide","removeD:"+i))+'</div><p class="muted">L’effectif ne change pas pendant une séance active.</p>';
+   h='<p>Une modification de cette fiche est en cours dans Groupes. Enregistre-la ou annule-la avant de modifier ce code ou de signaler un départ ici.</p>'+b("Retrouver ma fiche","tab:codes",'class="primary"');
+  }else h='<div class="stack">'+(id>0?b("Modifier le code et les groupes","profile:"+id)+b("Signaler le départ…","removePReview693:"+i,'class="danger" '+(s.live?"disabled":"")):b("Ajouter un élève","addP:"+i,' '+(s.live?"disabled":""))+b("Enlever la table vide","removeD:"+i))+'</div><p class="muted">L’effectif ne change pas pendant une séance active.</p>';
  
- }else if(modal.type==="removeP693"){
-  title="Supprimer ce code du carnet ?";
-  h='<p>Cette action retire l’élève de la liste et de ses groupes actuels. Pour seulement changer sa place, annule et glisse sa table.</p>'+b("Supprimer le code","removeP:"+modal.d,'class="danger"');
  }else if(modal.type==="pauseProjection760"){
   title="Mettre le Direct en pause ?";
   h='<p>La saisie sera suspendue pendant la projection. Attends que le carnet soit masqué pour partager ton écran.</p>'+b("Mettre en pause et projeter","pauseProject760",'class="primary"');
@@ -7500,7 +7571,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.13.0</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.14.0</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -7694,6 +7765,9 @@ function command(action){
  }
  const [rawAction,v]=action.split(":");const a=rawAction==="railReport624"?"report":rawAction;const i=Number(v);
  if(checkAction711(a,v))return;
+ if(a==="roll714"&&!demoReport631){startRoll714(v);return}
+ if(a==="apply714"&&modal?.type==="roll714"){submitRoll714(modal);return}
+ if(a==="explore714"){exploreKind612=v;command("report:explore612");return}
  if(a==="own711"&&availableLab48()){showOwn711();return}
  if(a==="pause711"){if(current(s))mutate(n=>split(n,Date.now()));else draw();return}
  if(a==="check711"){beginCheck711(false);return}
@@ -8431,9 +8505,8 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
  else if(a==="rows")modal={type:"rows"};
  else if(a==="addRow")mutate(n=>{if(n.desks.length>=84)throw Error("Douze rangées au maximum.");n.desks.push(...Array(7).fill(-1));},false);
  else if(a==="rmRow")mutate(n=>{if(n.desks.length<=35||n.desks.slice(-7).some(x=>x!==-1))throw Error("Seule une rangée vide ajoutée peut être enlevée.");n.desks.splice(-7);shifted637(n,[n.desks.length/7]);if(n.aisleRow69>=n.desks.length/7)delete n.aisleRow69;},false);
- else if(a==="addP"){mutate(n=>{if(n.live||n.codes.length>=48)throw Error("Clôture la séance ou réduis l’effectif.");let j=1;while(n.codes.some(c=>c.name==="L"+pad(j)))j++;const id=n.next++;n.codes.push({id,name:"L"+pad(j),level:"",group:""});n.desks[i]=id;addToOtherPlans624(n,id);},false);undoPlan693=[];redoPlan693=[];modal=null;}
- else if(a==="removePReview693"&&edit&&!s.live&&s.desks[i]>0)modal={type:"removeP693",d:i};
- else if(a==="removeP"&&modal?.type==="removeP693"&&modal.d===i){mutate(n=>{if(n.live||n.codes.length<2)throw Error("Impossible pendant une séance ou avec un seul élève.");const id=n.desks[i];n.codes=n.codes.filter(c=>c.id!==id);n.absent=n.absent.filter(p=>p!==id);n.desks[i]=0;removeFromOtherPlans624(n,id);n.groups=groupList(n).map(g=>({...g,members:g.members.filter(p=>p!==id)})).filter(g=>g.members.length>0);if(!selectedCodes(n).length)n.cohort="tous";},false);undoPlan693=[];redoPlan693=[];modal=null;}
+ else if(a==="addP"&&edit&&!s.live&&s.desks[i]===0){startRoll714("in",0,i);return}
+ else if(a==="removePReview693"&&edit&&!s.live&&s.desks[i]>0){startRoll714("out",s.desks[i]);return}
  else if(a==="removeD"&&edit){editPlan693(n=>{if(n.desks[i]!==0)throw Error("Cette table est occupée.");n.desks[i]=-1;},"table retirée");modal=null;}
  else if(a==="profile"){
   if(!edit&&profileReturn?.modal?.id===i&&hasDraft630(profileReturn.modal)){
@@ -9118,6 +9191,7 @@ function clearTimeUX(m){
 }
 function keepModalFields(e){
  const input=e.target,m=modal;if(!m)return;
+ if(m.type==="roll714")readRoll714(m);
  if(input.matches?.("input[data-recall],input[id^=quick-count-]"))input.removeAttribute("aria-invalid");
  if(m.type==="profile"&&edit&&["code","lev","grp"].includes(input.id)){
   const c=byId(m.id);
@@ -9413,7 +9487,7 @@ window.L4={
    modal=null;reportView="synthese";reportPickers=null;preview=null;export69=null;profileScene="parole";
    radarEvidenceCache=null;shownRecall626.clear();recentRecallEdit626="";globalQuery="";globalSearchRoutes.clear();
    chosen=-1;dragPlan69=null;jiggle692=false;journalLimit=20;
-   weekScale614="level";exploreKind612="parole";undoPlan693=[];redoPlan693=[];firstBilan69=true;latestFocus69=false;range69=null;rangePast69=[];profilePane69="radar";replayDay610=null;navigate63=false;nav64=null;lateView623=null;recentPastSaved65=null;lastRecall64=null;reportModes64={direct:"synthese",late:"deferred"};lastBilanMode64="direct";skippedPlan63="";pair60=[null,null];swap60=null;if(frozenY57!==null)frozenY57=0;attendance=edit=false;dayError="";pauseReplay(true);lastTouch=null;fullPlanInFocus=allPlanOverride=false;tab="observer";scope="seance";archiveSession=false;reportSession="";profileWeek=false;profilePast=[];profilePastDay="";profilePupil=null;profileReturn=null;activityFilter="";selecting=false;selected.clear();groupEditing=null;search="";rosterFilter="tous";filter="";filterGroup="";codeDraft={};metaDraft={};codeErrors={};}
+   weekScale614="level";exploreKind612="parole";undoPlan693=[];redoPlan693=[];firstBilan69=true;latestFocus69=false;range69=null;rangePast69=[];profilePane69="table";replayDay610=null;navigate63=false;nav64=null;lateView623=null;recentPastSaved65=null;lastRecall64=null;reportModes64={direct:"synthese",late:"deferred"};lastBilanMode64="direct";skippedPlan63="";pair60=[null,null];swap60=null;if(frozenY57!==null)frozenY57=0;attendance=edit=false;dayError="";pauseReplay(true);lastTouch=null;fullPlanInFocus=allPlanOverride=false;tab="observer";scope="seance";archiveSession=false;reportSession="";profileWeek=false;profilePast=[];profilePastDay="";profilePupil=null;profileReturn=null;activityFilter="";selecting=false;selected.clear();groupEditing=null;search="";rosterFilter="tous";filter="";filterGroup="";codeDraft={};metaDraft={};codeErrors={};}
   if(d.recallChanged626&&modal?.type==="recallEdit626")modal=null;
   if(d.recallPatch626){
    const rec=d.recallPatch626, replace=xs=>xs.map(old=>old.id===rec.id&&old.day===rec.day?rec:old);
@@ -9637,6 +9711,24 @@ function exploreContext612(w){
  if(w.scene==="rappel")return w.phase>0&&PH[w.phase]?(places63[w.place]||w.place)+" · "+PH[w.phase]:"";
  return w.discipline||"";
 }
+function levels714(x,base,windows,entries){
+ const levels=x.eligible.level;
+ const rows=["CE1","CE2","?"].filter(k=>levels[k]).map(k=>{
+  const {p,h}=levels[k];
+  const missing=[...p].filter(id=>!h.has(id));
+  const names=new Map();
+  for(const z of base)for(const c of z.codes)names.set(c.id,c.name);
+  return '<details><summary><b>'+(k==="?"?"Niveau inconnu":k)+'</b> '+h.size+' / '+p.size+'</summary><div>'+
+   (missing.length?'Sans parole relevée · '+missing.map(id=>esc(names.get(id)||"Ancien")).join(" · "):'Au moins un relevé pour chaque présent.')+'</div></details>'
+ }).join("");
+ const data=exploreData612(windows,entries,base);
+ const kind=K.find(k=>data.out[k].length),n=kind?data.out[kind].length:0;
+ const link=b(n?("À explorer · "+obsName(kind)+" · "+n+(n===1?" piste":" pistes")):"À explorer · vérifier le suivi","explore714:"+(kind||"parole"),'class="explore714"');
+ const note=base.some(z=>z.windows.length&&["Avec interruptions","Très partielle"].includes(z.review79?.quality))?'<small>Suivi déclaré incomplet. Vérifie le contexte des séances.</small>':"";
+ return '<div class="summary714">'+(rows?'<div class="levels714">'+rows+'</div><small>Par niveau · '+(filterGroup?'groupe observé uniquement':'tous groupes, classe entière comprise')+'</small>':"")+
+ note+link+(n?"":'<small>Aucune piste pour cette sélection. Il faut au moins deux jours de suivi par matière.</small>')+'</div>'
+}
+
 function exploreData612(windows,entries,sessions){
  const names=new Map(), people=new Map(), byWindow=new Map(), {ms,days,positive,ratio}=exploreRules612;
  for(const z of sessions)for(const p of z.codes)names.set(p.id,p.name);
@@ -10019,6 +10111,7 @@ function comparePanel60(){
  let results="";
  if(c){
   const flags=[];
+  for(const [j,o] of [a,bx].entries())if(["Avec interruptions","Très partielle"].includes(o.z.review79?.quality))flags.push("Suivi de la séance "+(j?"B":"A")+" · "+o.z.review79.quality);
   if(a.w.place!==bx.w.place||a.w.phase!==bx.w.phase)flags.push("Lieu ou phase différents");
   if(!a.w.discipline||!bx.w.discipline)flags.push("Matière non renseignée");
   else if(a.w.discipline!==bx.w.discipline)flags.push("Matières différentes");
@@ -10038,7 +10131,7 @@ function comparePanel60(){
    (notes.length?'<details class="infoAB47"><summary>Notes des deux moments · '+notes.length+'</summary><ul class="list compare-notes60">'+notes.join("")+'</ul></details>':"")+detail;
  }
  return '<div class="pairAB47"><div class="headAB47"><h2>Comparer</h2>'+b('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5M17 3v5M3 11h18"/></svg>'+'<span>'+prettyDay(weeks.at(-1)).slice(0,5)+' – '+prettyDay(weeks[0]).slice(0,5)+'</span>',"compareDate60",'aria-label="Changer les dates · du '+prettyDay(weeks.at(-1))+' au '+prettyDay(weeks[0])+'" aria-haspopup="dialog"')+'</div>'+
-  '<p class="captionAB47 focusAB47">Prises de parole en direct · deux plages terminées</p>'+
+  '<p class="captionAB47 focusAB47">Parole en direct · deux plages complètes · présents communs</p>'+scope714()+
   (ready.length<2?'<p class="report-caution">'+(ready.length===1?"Une seule plage de parole terminée.":"Aucune plage de parole terminée.")+' Change les dates pour en trouver deux.</p>':'<div class="pickersAB47">'+pickers+'</div>')+
   cards644(ready,c)+results+
   (excluded?'<p class="captionAB47">'+excluded+(excluded===1?" plage écartée":" plages écartées")+" · en cours, partielle ou sans durée.</p>":"")+'</div>';
@@ -10270,20 +10363,13 @@ function attention46(base,windows,entries,wins47){
  const info=(list)=>list.map(r=>esc(r.label)).join(" · ");
  const omitted=windows.length-valid.size;
  const only=eligible.filter(r=>r.ms.every(Boolean)&&r.h[2]&&!r.h[0]&&!r.h[1]);
- const share=(seen,i)=>{
- const values=seen.map(r=>r.h[i]).sort((a,b)=>b-a),total=values.reduce((a,b)=>a+b,0);
- if(total<2)return "";
- let subtotal=0,count=0;
- while(subtotal*2<total)subtotal+=values[count++];
- return '<p>'+count+' sur '+seen.length+' ont concentré '+subtotal+' des '+total+' relevés de cette catégorie. Vérifie les durées de présence avant de comparer.</p>'
- };
  const cover=K.map((k,i)=>{
  const seen=all.filter(r=>r.ms[i]),tag=seen.filter(r=>r.h[i]),blank=seen.filter(r=>!r.h[i]);
- return '<details class="cov46" style="--ink46:'+color(k)+'"><summary>'+esc(obsName(k))+'<b>'+(seen.length?tag.length+' / '+seen.length:"—")+'</b><i><em style="width:'+(seen.length?100*tag.length/seen.length:0)+'%"></em></i></summary>'+(seen.length?(blank.length?'Présents sans relevé individuel · '+info(blank):'Chaque présent a au moins un relevé.'):'Aucune plage complète.')+share(seen,i)+'</details>'
+ return '<details class="cov46" style="--ink46:'+color(k)+'"><summary>'+esc(obsName(k))+'<b>'+(seen.length?tag.length+' / '+seen.length:"—")+'</b><i><em style="width:'+(seen.length?100*tag.length/seen.length:0)+'%"></em></i></summary>'+(seen.length?(blank.length?'Présents sans relevé individuel · '+info(blank):'Chaque présent a au moins un relevé.'):'Aucune plage complète.')+'</details>'
  }).join("");
  const peak=K.map((_,i)=>Math.max(1,...all.map(r=>r.h[i])));
  const lines=all.map(r=>'<details class="line46"><summary><b>'+esc(r.label)+'</b>'+K.map((k,i)=>'<span style="--ink46:'+color(k)+';--pct46:'+100*r.h[i]/peak[i]+'%">'+(r.ms[i]?r.h[i]:"—")+'</span>').join("")+'</summary>'+K.map((k,i)=>esc(obsName(k))+' · '+(r.ms[i]?r.h[i]+' en '+Math.floor(r.ms[i]/60000)+' min '+Math.floor(r.ms[i]/1000%60)+' s':'hors observation')).join('<br>')+(r.win.some(Boolean)?'<br>Fiches réussite · '+r.win[0]+' direct, '+r.win[1]+' différé':'')+'</details>').join("");
- return '<details class="attention46"><summary>Répartition des relevés individuels<div class="fineBar47" aria-hidden="true"><i style="width:'+(eligible.length?100*reached.length/eligible.length:0)+'%"></i></div><small>'+(eligible.length?reached.length+' / '+eligible.length+' avec un relevé individuel':'Aucune plage complète')+'</small></summary>'+
+ return '<details class="attention46"><summary>Relevés individuels · plages complètes<div class="fineBar47" aria-hidden="true"><i style="width:'+(eligible.length?100*reached.length/eligible.length:0)+'%"></i></div><small>'+(eligible.length?reached.length+' / '+eligible.length+' avec un relevé individuel':'Aucune plage complète')+'</small></summary>'+
  '<small>Direct · '+valid.size+' plages complètes</small>'+
  (zero.length?'<p class="zero46"><b>Présents sans relevé individuel</b><br>'+info(zero)+'</p>':"")+cover+(only.length?'<p class="zero46"><b>Uniquement des rappels relevés</b><br>'+info(only)+'<br>Présents dans les trois types de plages. Une occasion de rechercher aussi une prise de parole.</p>':"")+
  '<details><summary>Lire les chiffres</summary><p>Un élève compte une fois dans le total. Ouvre sa ligne pour voir les durées. Les barres se comparent dans chaque colonne.</p></details><div class="key46"><b>Code</b><b>Parole</b><b>Aide</b><b>Rappel</b></div>'+lines+
@@ -10428,7 +10514,7 @@ function bilan(){
  (scope==="seance"&&archiveSession&&!reading&&!dayError&&dated.length>1?'<select aria-label="Séance du jour" data-change="reportSession">'+sessionList+'</select>':"")+'</div>'+
  (reading?'<p id="periodWaiting634" class="muted" role="status">Lecture en cours…</p>':"")+'</section>';
  const activeFilters=!!(reportView==="deferred"?activityFilter:filter||filterGroup||activityFilter);
- const more=reportView==="deferred"&&!activities.length?"":'<section class="panel report-head"><details class="report-details" '+(activeFilters?'open':'')+'><summary>Filtres'+(activeFilters?' · actifs':'')+'</summary><div class="report-filters">'+(reportView==="deferred"?'':'<select data-change="filter" aria-label="Filtrer par lieu">'+all+'</select>')+(reportView!=="deferred"&&(groupNames.size>1||filterGroup)?'<select data-change="filterGroup" aria-label="Filtrer par groupe"><option value="">Tous les groupes</option>'+grp+'</select>':'')+
+ const more=reportView==="deferred"&&!activities.length?"":'<section class="panel report-head"><details class="report-details" '+(activeFilters?'open':'')+'><summary>Filtres'+(activeFilters?' · actifs':'')+'</summary><div class="report-filters">'+(reportView==="deferred"?'':'<select data-change="filter" aria-label="Filtrer par lieu">'+all+'</select>')+(reportView!=="deferred"&&(groupNames.size>1||filterGroup)?'<select data-change="filterGroup" aria-label="Groupe observé"><option value="">Tous les groupes observés</option>'+grp+'</select><small>Ce filtre retient les moments menés avec le groupe. Pour voir les CE1 et CE2 en classe entière, laisse tous les groupes et consulte les niveaux en synthèse.</small>':'')+
  (activities.length?'<select data-change="activityFilter" aria-label="Filtrer par séance"><option value="">Tous les intitulés</option>'+activities.map(n=>'<option value="'+esc(n)+'" '+(activityFilter===n?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select>':"")+
  '</div></details></section>';
  const viewName=({synthese:"Synthèse",graph:"Graphiques",tableau:"Tableau",journal:"Journal",replay:"Replay",profil:"Par élève",compare60:"Comparer",week68:"Semaine",deferred:"Différé",explore612:"À explorer"})[reportView];
@@ -10463,7 +10549,7 @@ function bilan(){
    '<details class="lensHelp47"><summary>Comment lire ces repères ?</summary><p>Une fiche peut réunir plusieurs réussites. Les repères qualitatifs sont présentés à part. La barre d’essais apparaît uniquement si le nombre d’essais figure sur chaque fiche chiffrée du mode. Les appuis et les critères peuvent varier.</p><p>Une fiche sans séance connue reste visible à sa date dans la journée sans filtre. Les fiches liées à une parole annulée sont écartées.</p></details>'+
    b(ic("journal")+" Journal de toutes les réussites","journal38",'class="allStar47"')+'</section>'
  }
- if(reportView==="explore612")return head+explorePanel612(exploreData612(windows,entries,base),exploreKind612,partial625);
+ if(reportView==="explore612")return head+explorePanel612(exploreData612(windows,entries,base),exploreKind612,partial625+scope714());
  if(reportView==="week68")return head+weekSummary68(partial625);
  if(reportView==="compare60")return head+'<section class="panel report-body">'+partial625+comparePanel60()+'</section>';
  if(reportView==="profil"){
@@ -10473,6 +10559,8 @@ function bilan(){
   for(const p of s.codes)roster.set(p.id,p.name);
   const choices=[...roster].sort((a,b)=>collate.compare(a[1],b[1]));
   const pick=profilePupil&&roster.has(profilePupil)?profilePupil:null;
+  const intervals=s.roll714?.find(x=>x.id===pick)?.spans;
+  const history=intervals?'<details class="infoAB47"><summary>Inscription · '+(byId(pick)?'en classe':'ancien élève')+'</summary>'+intervals.map(t=>'<p>'+(t.from?prettyDay(t.from):"Arrivée inconnue")+" → "+(t.to?prettyDay(t.to):"en classe")+'</p>').join("")+'<small>Les relevés suivent les présences de chaque plage.</small></details>':"";
   const stats=pick?(profileScene==="all"?profileRadarAll610(w,e,pick,now):profileSubjects54(w,e,pick,profileScene,now)):null;
   radarEvidenceCache=stats?{stats,code:roster.get(pick),scene:profileScene}:null;
   const switched=pick?'<div class="profile-tabs69" aria-label="Affichage de l’élève">'+[["radar",profileScene==="all"?"Par matière":"Radar"],["table","Tableau"],["evolution","Évolution"]].map(([key,title])=>b(esc(title),"profilePane69:"+key,'aria-pressed="'+(profilePane69===key)+'"')).join("")+'</div>':"";
@@ -10480,7 +10568,7 @@ function bilan(){
    '<label><span class="sr-only">Type de relevé</span><select aria-label="Type de relevé" data-change="profileScene">'+["all",...K].map(k=>'<option value="'+k+'" '+(profileScene===k?"selected":"")+'>'+esc(k==="all"?"Les trois":obsName(k))+'</option>').join("")+'</select></label></div>';  return head+'<section class="panel report-body profile-body610"><h2 class="sr-only">Profil de l’élève</h2>'+partial625+picker+switched+
    
    (!source.length?'<p class="muted">Aucune plage de comptage pour cette période.</p>':!w.length&&activeFilters?'<p class="muted">Aucune plage ne correspond aux filtres.</p>'+b("Effacer les filtres","clearReportFilters",'class="chip"'):"")+
-   (pick?'<div class="profile-pane69" data-profile-pane69>'+(profilePane69==="radar"?"":pupilVis47(w,e,pick,profileScene,profilePane69==="evolution",now)+success640(pick)+'<details class="vMore47"><summary>Chiffres, durées et repères</summary>'+pupil640(w,e,pick,profileScene,profilePane69==="evolution",now))+(
+   (pick?'<div class="profile-pane69" data-profile-pane69>'+history+(profilePane69==="radar"?"":pupilVis47(w,e,pick,profileScene,profilePane69==="evolution",now)+success640(pick)+'<details class="vMore47"><summary>Chiffres, durées et repères</summary>'+pupil640(w,e,pick,profileScene,profilePane69==="evolution",now))+(
      profilePane69==="evolution"?(profileScene==="all"?K.map(k=>'<details class="report-details" '+(k==="parole"?"open":"")+'><summary>'+esc(obsName(k))+'</summary>'+benchmarkPanel613(w,e,pick,k,!!wide)+'</details>').join(""):benchmarkPanel613(w,e,pick,profileScene,!!wide)):subjectRadar54({windows:w,entries:e,now,pupil:pick,scene:profileScene,code:roster.get(pick),stats,pane:profilePane69})
     )+(profilePane69==='radar'?success640(pick):'</details>')+'</div>'+
     (()=>{const notes=e.filter(({e:w})=>w.p===pick&&w.kind==="note"&&!w.cancel).sort((a,b)=>b.e.at-a.e.at);
@@ -10517,7 +10605,7 @@ function bilan(){
  const n=k=>observed[k]?String(x.events[k]):"—";
  const nReleves=K.reduce((sum,k)=>sum+x.events[k],0);
  const readingDirect711=["synthese","tableau","graph","journal"].includes(reportView)?reading711(base):"";
- const partial='<details class="bilan-help615 report-reading615"><summary>Limites des observations</summary><p>Les chiffres décrivent la saisie, pas toute la journée. Les codes suivent l’effectif actuel. « Ancien » désigne un élève retiré du carnet. Un 0 correspond à une plage ouverte sans interaction notée ; les pauses et les plages absentes ne sont pas des zéros.</p>'+
+ const partial='<details class="bilan-help615 report-reading615"><summary>Limites des observations</summary><p>Les chiffres décrivent la saisie, pas toute la journée. Les présences et niveaux sont ceux des plages observées. Les codes suivent l’effectif actuel. « Ancien » désigne un élève retiré du carnet. Un 0 correspond à une plage ouverte sans interaction notée ; les pauses et les plages absentes ne sont pas des zéros.</p>'+
  (x.partial?'<p>'+(x.partial===1?'1 plage partielle':x.partial+' plages partielles')+'. Des interactions peuvent manquer, même dans une plage en cours ou notée complète.</p>':"")+
  (nReleves<5?'<p>Moins de cinq relevés dans cette sélection : des repères descriptifs seulement, pas une tendance.</p>':"")+
  '<p>Pour comparer deux moments, vérifie le type de relevé, le groupe, la durée et les conditions d’observation.</p></details>';
@@ -10528,7 +10616,7 @@ function bilan(){
   const finalDay=wide?range69.to:scope==="jour"||archiveSession?selectedDay:s.live?.day||day();
   export69={from:wide?range69.from:finalDay,to:finalDay,voices:x.voices.size,present:eligible.size,partial:windows.some(w=>w.partial||w.end===null),subset630:focused?"latest":scope==="seance"?"session":"",filtered:activeFilters,declaredPartial711:base.some(z=>z.windows.length&&["Avec interruptions","Très partielle"].includes(z.review79?.quality)),rows:K.map(k=>({n:observed[k]?x.events[k]:null,ms:observed[k]?x.ms[k]:0}))};
   const compactVoice617='<div class="report-kpi synthesis-voice617"><span>Voix entendues</span><strong>'+(eligible.size?x.voices.size+' / '+eligible.size:'—')+'</strong><small>'+(eligible.size?'Élèves présents en Parole':'Non observé')+'</small></div>';
-  content='<div class="syn640">'+tiles47(x,observed)+lateLink+voicesSummary68(base,eligible,x.voices,paroleWindows,x.ms.parole)+success640()+((wide&&range69.from!==range69.to)?dist48(base,totalsVis47(windows,entries,'parole'),true):frequency47(eligible,entries))+attention46(base,windows,entries,scope47.rows)+'<div class="links640">'+b("Semaine","weekOpen68",'aria-label="Voix de la semaine"')+b("Comparer","compareQuick68")+b("Explorer","report:explore612")+'</div>'+
+  content='<div class="syn640">'+voicesSummary68(base,eligible,x.voices,paroleWindows,x.ms.parole)+levels714(x,base,windows,entries)+tiles47(x,observed)+lateLink+success640()+((wide&&range69.from!==range69.to)?dist48(base,totalsVis47(windows,entries,'parole'),true):frequency47(eligible,entries))+attention46(base,windows,entries,scope47.rows)+'<div class="links640">'+b("Mises en commun · semaine","weekOpen68",'aria-label="Voix de la semaine"')+b("Comparer","compareQuick68")+b("Explorer","report:explore612")+'</div>'+
     (!trial&&!demoReport631&&BOOT.native&&canShare625()?b("Exporter ce bilan…","export69Prompt",'class="chip"'):"")+'</div>';
  }else if(reportView==="graph"){
   content=groupVis47(windows,entries,base,wide)+(wide?weekVis47(windows,entries)+'<details class="vMore47"><summary>Chiffres par semaine</summary>'+K.map(k=>bars640(obsName(k)+" · semaine du",classWeek613(windows,entries,k).map(r=>[prettyDay(r.d),r.n,minute(r.ms),color(k)]))).join("")+'<small>Relevés bruts · plages terminées et complètes</small></details><details '+(weekScale614==="delta"?"open":"")+'><summary>Taux et médiane</summary><h2 class="bf">Relevés par semaine</h2><div class="profile-tabs69 week-scale614" aria-label="Échelle des graphiques">'+b("Valeurs","weekScale614:level",'aria-pressed="'+(weekScale614==="level")+'"')+b("Écarts à la médiane","weekScale614:delta",'aria-pressed="'+(weekScale614==="delta")+'"')+'</div>'+K.map(k=>'<details class="week-type615" style="--week-ink:'+color(k)+'" '+(k==="parole"?"open":"")+'><summary>'+esc(obsName(k))+'</summary>'+classWeekPanel613(windows,entries,k,weekScale614)+'</details>').join("")+'</details>':advancedCharts({windows,entries,x,now,chartMode}))+success640();
@@ -10606,7 +10694,7 @@ function codesView(){
  const showBatch=bulkEditing||(!editingRoster&&rawDraft);
  return '<section class="panel roster-panel"><div class="roster-side617"><div class="roster-head"><div><h2 class="bf">Élèves et groupes</h2><p class="book-info">'+esc(bookName())+' · '+s.codes.length+' élèves</p></div>'+
  b(ic("roster")+'<span>Gérer</span>',"rosterManage",'class="roster-manage" aria-haspopup="dialog" aria-label="Gérer la classe"')+'</div>'+
- (!selecting&&!bulkEditing&&!editingRoster?paneBar48(false):"")+'<div class="roster-tools"><input id="roster-search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un code" placeholder="Code" value="'+esc(search)+'" type="search"><select data-change="rosterFilter" aria-label="Filtrer les élèves">'+format.map(([v,n])=>'<option value="'+esc(v)+'" '+(rosterFilter===v?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select></div>'+
+ (!selecting&&!bulkEditing&&!editingRoster?paneBar48(false)+rollButton714():"")+'<div class="roster-tools"><input id="roster-search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Rechercher un code" placeholder="Code" value="'+esc(search)+'" type="search"><select data-change="rosterFilter" aria-label="Filtrer les élèves">'+format.map(([v,n])=>'<option value="'+esc(v)+'" '+(rosterFilter===v?"selected":"")+'>'+esc(n)+'</option>').join("")+'</select></div>'+
  (selecting?selectionBar():bulkEditing?'<p class="roster-edit-label">Édition groupée · les modifications restent en brouillon.</p>':'<div class="roster-menu roster-quick">'+
  b(ic("codes")+'<span>Créer un groupe</span>',"groupStart",'class="roster-link"')+
  b(ic("check")+'<span>Sélectionner</span>',"selectMode",'class="roster-link"')+'</div>')+
@@ -10641,7 +10729,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.13.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.14.0";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+

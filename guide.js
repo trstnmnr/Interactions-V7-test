@@ -1,4 +1,4 @@
-// Interactions 7.13.0
+// Interactions 7.14.0
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,9 +169,9 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
- <section><h3>Corriger en direct</h3><p>Le code sous chaque flèche indique le relevé à annuler ou à rétablir. Un appui long ouvre l’historique. En pause, touche Reprendre pour compter ou Fin pour terminer la séance.</p></section>
- <section><h3>Relire le différé</h3><p>À zéro, touche Vider pour laisser la case non renseignée. Dans la synthèse, le lien violet ouvre les saisies en différé. Le code aide à distinguer deux saisies au même horaire.</p></section>
- <section><h3>Retrouver sa sauvegarde</h3><p>Le nom du fichier JSON contient maintenant l’heure de l’export. Vérifie sa présence dans Fichiers.</p></section>
+ <section><h3>Arrivées et départs</h3><p>Dans Groupes, ajoute un élève, indique son dernier jour ou réintègre-le avec son historique. Termine la séance avant de modifier la classe.</p></section>
+ <section><h3>Qui a pris la parole ?</h3><p>La synthèse distingue les niveaux et propose des pistes à explorer. Semaine montre sur combien de mises en commun chaque voix a été relevée.</p></section>
+ <section><h3>Garder ses filtres</h3><p>Semaine et Comparer conservent les filtres de la synthèse. Un groupe désigne les séances menées avec ce groupe.</p></section>
  </main>
  <footer><button id="tourNews770">Tester dans l’année fictive</button><button id="closeNews770" autofocus>Compris</button></footer>`;
  news.querySelector('small span').textContent=release770;
