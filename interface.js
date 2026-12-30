@@ -1198,7 +1198,7 @@ function label635(x){
  return r?prettyDay(r.d)+" · "+x.links.find(l=>l.key==="eleve:"+r.id)?.label+" · "+K.filter(k=>r.values[k]!==undefined).map(k=>LABEL[k]+" "+r.values[k]).join(" · "):x.context635||"";
 }
 function keep635(m){
- const text=(m.noteDraft||"").trim(),c=byId(m.id),values={};
+ const text=(m.noteDraft||"").trim(),c=recallCode716(s,m.id),values={};
  if(!c)throw Error("Vérifie le code.");
  for(const k of K){
   const v=String(m.values[k]??"").trim();if(!v)continue;
@@ -1691,7 +1691,7 @@ function noteAct634(action){
  if(a==="new"){noteEdit634();return;}
  if(a==="resume635"){
    const x=notesOf634().find(o=>o.id===k),r=x?.late635;
-   if(!r||!byId(r.id)||pending||hasDraft630(modal)){n.el.querySelector("#n-rows634").prepend("Ferme la fiche en cours ou vérifie le code, puis reprends depuis Réglages → Mes notes.");return;}
+   if(!r||!recallCode716(s,r.id)||pending||hasDraft630(modal)){n.el.querySelector("#n-rows634").prepend("Ferme la fiche en cours ou vérifie le code, puis reprends depuis Réglages → Mes notes.");return;}
    finishNotes634();modal={type:"quickRecall",day62:r.d,id:r.id,noteDraft:x.text===empty635?"":x.text,values:Object.fromEntries(Object.entries(r.values).map(([k,v])=>[k,String(v)])),ref635:x.id,edit635:x.edited,initialValues:{},initialActivity:"",activity:r.activity||"",from:r.from||"",to:r.to||"",fromBoard64:true};draw();return;
   }
  if(a==="edit"){const x=notesOf634().find(o=>o.id===k);if(x)noteEdit634(x);return;}
@@ -1829,6 +1829,30 @@ function recallDateTools65(m){
  (pending?.type==="recallDay65"?'<p role="status">Lecture du journal…</p>':days.includes(d)&&!m.history65?b("Lire le journal du jour","recallArchives630"):"")+
  (m.dayNotice65?'<p role="status">'+esc(m.dayNotice65)+'</p>':"");
 }
+function recallRows716(m,d=m.day62||day()){
+ const previous=d<day();
+ const rows=previous?pastCodes716(s,d):s.codes;
+ if(m.all716)return rows;
+ const members=new Set(m.members64);
+ return rows.filter(c=>members.has(c.id))
+}
+// Un changement de date ne doit ni masquer ni effacer une valeur, même
+// un zéro dans un autre onglet. Garder la date et les heures en cas de refus.
+function checkDraftDate716(m,d){
+ const single=m.type==="quickRecall";
+ const ids=single?null:new Set(recallRows716(m,d).map(c=>c.id));
+ const all=single?null:{...m.valuesByType62,[m.scene]:m.values};
+ for(const k of K){
+  const values=single?{[m.id]:m.values[k]}:all[k]||{};
+  for(const [key,v] of Object.entries(values)){
+   if(!String(v??"").trim())continue;
+   const id=Number(key);
+   if(single?(d<day()?eligible714(s,id,d):!!byId(id)):ids.has(id))continue;
+   delete m.target636;
+   throw Error("Date inchangée. "+(recallCode716(s,id)?.name||"Code")+" · "+obsName(k)+" ne peut pas être enregistré le "+prettyDay(d)+". Vide ce compteur ou garde la date précédente.")
+  }
+ }
+}
 function setRecallDate65(d){
  if(!["quickRecall","retrospective"].includes(modal?.type))return;
  if(!agendaDate63(d)||d>day())throw Error("Choisis une date passée ou aujourd’hui.");
@@ -1840,6 +1864,8 @@ function setRecallDate65(d){
   return;
  }
  if(modal.type==="quickRecall")readQuickDraft(modal);else readGroupRecall(modal);
+ checkDraftDate716(modal,d);
+ modal.recallQuery63="";
  Object.assign(modal,{day62:d,from:"",to:"",activity:"",slot62:undefined,planSlot63:undefined,custom62:false,history65:undefined,dayNotice65:"",find65:"",scroll636:true,view636:""});
  if(!days.includes(d)&&!searchIndex.some(x=>x.day===d)){modal.history65=[];resolve636(modal);draw();return;}
  request("recallDay65",{d});
@@ -1866,7 +1892,7 @@ function commitRecall65(m,items){
    field?.setAttribute("aria-invalid","true");
    field?.scrollIntoView?.({block:"center"});
   });
-  throw Error((byId(id)?.name||"Code")+" · "+obsName(scene)+" — entre un nombre entier de 0 à 99 ou laisse la case vide.");
+  throw Error((recallCode716(s,id)?.name||"Code")+" · "+obsName(scene)+" — entre un nombre entier de 0 à 99 ou laisse la case vide.");
  }
  const d=m.day62||day(), from=recallTime65(d,m.from),to=recallTime65(d,m.to),at=Date.now();
  if(from>=to||to>at)throw Error("Choisis un créneau terminé, avec une fin après le début.");
@@ -2425,7 +2451,7 @@ function confirm750(text){
 }
 // Une annulation et une saisie collective mettent à jour les compteurs
 // en place, sans recréer les boutons sous le doigt.
-// V7.16.0. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
+// V7.16.1. Rendre visible la cible du moteur, y compris si la légende occupe le bas du plan.
 // Les identités et les ordres d’annulation restent entièrement gérés par editTrail.
 function cibleUX(e){
  const w=s.live?.windows.find(x=>x.id===e?.w);
@@ -4647,7 +4673,7 @@ function outsideSheet750(e){
 const recallGlyph=k=>({parole:"speech",aide:"support",rappel:"bell"})[k];
 const recallBadge62=()=>'<span class="recall-badge62">'+ic("clock")+' Différé</span>';
 function recallSlots62(m){
- const now=Date.now(),date=m.day62||day(now), seen=new Set(), chosen=new Set(m.type==="quickRecall"?[m.id]:m.members64||selectedCodes(s));
+ const now=Date.now(),date=m.day62||day(now), seen=new Set(), chosen=new Set(m.type==="quickRecall"?[m.id]:recallRows716(m,date).map(c=>c.id));
  return [...(m.history65||[]),...(s.live?.day===date?s.live.windows:[])].sort((a,b)=>b.start-a.start).filter(w=>{
   if(w.end===null||w.end>now||day(w.start)!==date||day(w.end)!==date||timeTxt(w.start)===timeTxt(w.end)||!w.present.some(id=>chosen.has(id)))return false;
   if(schoolGuard()&&(!teachingTime(w.start)||w.end>teachingEnd(w.start)))return false;
@@ -5690,7 +5716,7 @@ function sharePanel750(){
  const native=typeof navigator.share==="function";
  return '<div class="share750">'+
   '<img width="225" height="225" src="./lien-750.svg" alt="QR code du lien public d’Interactions" draggable="false">'+
-  '<div class="about750"><strong>Interactions · V7.16.0</strong>'+
+  '<div class="about750"><strong>Interactions · V7.16.1</strong>'+
   '<p>Ce lien ouvre Interactions sans partager ton carnet.</p>'+
   '<p>À la première ouverture, choisis <b>Explorer l’année fictive</b>.</p></div>'+
   '<div class="address750" dir="ltr">'+publicApp750+'</div>'+
@@ -5853,7 +5879,7 @@ function sheets(){
    (modal.fromUpdate?b("Retour aux mises à jour","update722"):"")+'</div>'
  }else if(modal.type==="update722"){
  title="Mises à jour";
- h='<div class="stack"><strong>Version installée · 7.16.0</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
+ h='<div class="stack"><strong>Version installée · 7.16.1</strong><p role="status" id="status722"></p>'+b("Rechercher une mise à jour","check722")+
  (trial?'<p>Les essais restent séparés. Quitte l’essai pour sauvegarder tes carnets de classe.</p>':'<p>Une copie interne des carnets sera vérifiée avant installation. Tu peux aussi garder un fichier indépendant.</p>'+b("Sauvegarder mon carnet","backupMenu"))+
  b("Mettre à jour maintenant","install722",'class="primary" hidden')+b("Revoir les nouveautés","news770")+'</div>'
  }else if(modal.type==="share750"){
@@ -5890,7 +5916,7 @@ function sheets(){
   title="Quitter le brouillon ?";
   h='<p>Ce que tu viens de saisir n’est pas encore enregistré.</p><div class="row">'+b("Continuer","keepRecall",'class="primary"')+b("Abandonner le brouillon","discardRecall",'class="danger"')+'</div>';
  }else if(modal.type==="quickRecall"){
-  const c=byId(modal.id);title="Après la séance · "+(c?.name||"Code");
+  const c=recallCode716(s,modal.id);title="Après la séance · "+(c?.name||"Code");
   const rows=K.map(k=>{
    const name=obsName(k),glyph=({parole:"speech",aide:"support",rappel:"bell"})[k];
    return '<div class="recall-step-row"><label for="quick-count-'+k+'">'+navMark(glyph,esc(name))+'</label>'+
@@ -5902,12 +5928,15 @@ function sheets(){
   recallFooter62='<div class="foot635"><small id="hint635" role="status"></small><div>'+b(modal.time640?"Note et relevés":"Séance",modal.time640?"part770:note":"part770:time",'class="part770"')+b("Garder en note","keep635")+b("Enregistrer","quickRecallSave",'class="primary" id="save635"')+'</div></div>';
  }else if(modal.type==="retrospective"){
   title="Après la séance · Groupe";
-  const members=modal.members64||selectedCodes(s);
-  const values=members.map(byId).filter(Boolean).map(c=>'<label class="recall-person" data-recall-code63="'+esc(c.name)+'"'+((modal.recallQuery63||"")&&!c.name.includes(modal.recallQuery63)?' hidden':'')+'><b>'+esc(c.name)+'</b><input inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" data-recall="'+c.id+'" aria-label="Nombre rappelé pour '+esc(c.name)+'" value="'+esc(modal.values?.[c.id]||"")+'" placeholder="—"></label>').join("");
+  const members=recallRows716(modal),previous=modal.day62<day();
+  const scope716=modal.all716?"Toute la classe":modal.group64;
+  const detail716=previous?(modal.all716?"Inscriptions au ":"Groupe actuel · inscriptions au ")+prettyDay(modal.day62):"Effectif actuel";
+  const expand716=previous&&!modal.all716?b("Afficher toute la classe à cette date","recallAll716"):"";
+  const values=members.map(c=>'<label class="recall-person" data-recall-code63="'+esc(c.name)+'"'+((modal.recallQuery63||"")&&!c.name.includes(modal.recallQuery63)?' hidden':'')+'><b>'+esc(c.name)+'</b><input inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" data-recall="'+c.id+'" aria-label="Nombre rappelé pour '+esc(c.name)+'" value="'+esc(modal.values?.[c.id]||"")+'" placeholder="—"></label>').join("");
   const types=K.map(k=>b(navMark(recallGlyph(k),obsName(k))+'<small id="recall-kind-count-'+k+'">'+(Object.values((k===modal.scene?modal.values:modal.valuesByType62?.[k])||{}).filter(v=>v.trim()!=="").length||"")+"</small>","recallType62:"+k,'aria-pressed="'+(modal.scene===k)+'"')).join("");
   h='<div class="recall-kinds62" role="group" aria-label="Type d’observation">'+types+'</div>'+
-    '<p class="recall-help62 muted">'+esc(modal.group64||cohortTitle(s))+' · Groupe actuel, quelle que soit la date.</p>'+
-    '<label class="recall-find63"><span class="sr-only">Rechercher un code dans le groupe</span><input id="recall-find63" type="search" autocapitalize="characters" autocomplete="off" placeholder="Rechercher un code" value="'+esc(modal.recallQuery63||"")+'"></label><div class="recall-grid">'+values+'</div><p id="recall-no-code63" class="muted recall-help62"'+(members.some(id=>byId(id)?.name.includes(modal.recallQuery63||""))?' hidden':'')+'>Aucun code correspondant dans le groupe.</p>'+recallHint62+recallWhen62(modal,"recall");
+    '<p class="recall-help62 muted">'+esc(scope716)+" · "+esc(detail716)+'</p>'+expand716+
+    '<label class="recall-find63"><span class="sr-only">Rechercher un code dans le groupe</span><input id="recall-find63" type="search" autocapitalize="characters" autocomplete="off" placeholder="Rechercher un code" value="'+esc(modal.recallQuery63||"")+'"></label><div class="recall-grid">'+values+'</div><p id="recall-no-code63" class="muted recall-help62"'+(members.some(c=>c.name.includes(modal.recallQuery63||""))?' hidden':'')+'>Aucun code correspondant dans le groupe.</p>'+recallHint62+recallWhen62(modal,"recall");
   recallFooter62=b("Élèves","jump770:pupils",'aria-label="Aller aux élèves"')+b("Séance","jump770:time",'aria-label="Aller à la séance"')+b("Enregistrer","recallSave",'class="primary" aria-label="Enregistrer en différé"');
  }else if(modal.type==="traceHistory"){
   const t=editTrail(s),kind=modal.direction, redo=kind==="redo", ws=new Map((s.live?.windows||[]).map(w=>[w.id,w]));
@@ -7793,7 +7822,7 @@ focusGroup48();watch46();if(tab!=="bilan"||reportView!=="synthese"||demoReport63
  (!observing&&feedback?'<div class="notice '+(error?'err':'')+'" role="status">'+esc(error||notice)+'</div>':'')+
  (front47?(students724&&wide724.matches?directory724():home47()):tab==="observer"?observer():secondary633())+
  (observing?'<footer class="observer-footer muted small"><div class="feedback-wrap"><div class="feedback '+(error?'err':'')+'"'+feedbackAttrs+(feedback?'':' hidden')+'>'+esc(feedback?text:"")+'</div></div><div class="row spread">':'<footer class="row spread muted small '+(tab==="bilan"&&!writeError?'bilan-foot69':'')+'">')+
- '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.16.0</span></span>'+
+ '<span id="save" class="save-line" role="status">'+(demoReport631?"Données fictives · aucune écriture":pending&&pending.type!=="day"?"Action en cours…":blocked?"Stockage indisponible":pendingWrites626()?"Écriture à vérifier":writeError?"Sauvegarde non confirmée":acked===s.rev?(BOOT.native?"Enregistré sur cet appareil":"Données de démonstration"):"Enregistrement…")+'</span><span><span data-ready7>V7.16.1</span></span>'+
  (observing?'</div>':'')+'</footer></div>'+sheets()+(pending?.type==='trial'?'<div class="trial-progress628" role="status"><p>Ouverture du carnet d’essai…</p></div>':'');
  if(observing&&!front47&&!modal&&feedback&&!error&&text.length<=48){
   const note=app.querySelector(".observer-footer .feedback");
@@ -8258,7 +8287,7 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
   if(!hasN635(modal)||!agendaHour63(normalizeTime68(modal.from))||!agendaHour63(normalizeTime68(modal.to))||normalizeTime68(modal.to)<=normalizeTime68(modal.from)){keep635(modal);draw();return;}
   const items=K.filter(k=>values[k].trim()!=="").map(scene=>({scene,values:[[id,/^\d{1,2}$/.test(values[scene].trim())?Number(values[scene]):NaN]]}));
   if(!items.length)throw Error("Renseigne au moins un compteur. Vide et zéro ne veulent pas dire la même chose.");
-  if(!byId(id))throw Error("Code introuvable.");
+  if(!recallCode716(s,id))throw Error("Code introuvable.");
   if(!commitRecall65(modal,items))return;
   modal=null;msg("Ajout en différé · voir l’état de sauvegarde.");requestAnimationFrame(()=>ripple47(id,items.length===1?items[0].scene:"note"));
  }
@@ -8266,9 +8295,12 @@ findBack50:modal.findBack50,recallValues:{...modal.values},recallSteps:(modal.re
  else if(a==="recallMenu"){
   if(!edit&&!attendance)startNav64();
   const o=navState64(),activity="",scene=s.scene;
-  modal={type:"retrospective",day62:day(),activity,initialActivity:activity,from:"",to:"",scene,initialScene:scene,values:{},members64:selectedCodes(o),group64:cohortTitle(o)};
+  modal={type:"retrospective",day62:day(),activity,initialActivity:activity,from:"",to:"",scene,initialScene:scene,values:{},members64:selectedCodes(o),group64:cohortTitle(o),all716:o.cohort==="tous"};
  }
  else if(a==="recallOne"&&modal?.type==="directClosed"&&byId(i))pupilRecall64(i);
+ else if(a==="recallAll716"&&modal?.type==="retrospective"){
+  readGroupRecall(modal);modal.all716=true;modal.recallQuery63="";
+ }
  else if(a==="recallSave"&&modal?.type==="retrospective"){
   readGroupRecall(modal);
   const all={...modal.valuesByType62,[modal.scene]:modal.values};
@@ -11161,7 +11193,7 @@ function openFeedback770(){
  if(document.documentElement.hasAttribute("data-project760")||document.querySelector("dialog[open]"))return;
  const dlg=document.createElement("dialog");
  dlg.id="feedback770";dlg.setAttribute("aria-labelledby","feedbackTitle770");
- const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.16.0";
+ const version=document.querySelector("#welcome7 header small")?.textContent?.match(/^V(\d+\.\d+\.\d+)$/)?.[1]||"7.16.1";
  const native=typeof navigator.share==="function";
  const hints=["Qu’as-tu fait et que s’est-il passé ?","Qu’aimerais-tu pouvoir faire ?","Que souhaites-tu signaler ?"];
  dlg.innerHTML='<header><h2 id="feedbackTitle770">Faire un retour</h2><small>v'+version+'</small>'+
@@ -11316,18 +11348,39 @@ function work79(){
  q("paper").onclick=()=>{
   if(!clear())return;
   const groups=["tous","CE1","CE2",...groupList(s).map(g=>g.id)].filter(cohort=>selectedCodes({...s,cohort}).length);
-  zone.innerHTML='<h3>Observer seul ou à deux</h3><p>Confie uniquement la feuille au collègue. Récupère-la après la séance. Vérifie que les codes correspondent toujours aux mêmes élèves.</p><div class="pair79"><label>Périmètre<select id="team79">'+groups.map(g=>'<option value="'+esc(g)+'" '+(g===s.cohort?'selected':'')+'>'+esc(cohortTitle({...s,cohort:g}))+'</option>').join("")+'</select></label><label>Observateur<select id="who79"><option>Moi</option><option>Collègue</option></select></label></div><div class="pair79"><label>Date<input type="date" id="date79" max="'+day()+'" value="'+day()+'"></label><label>Activité<input id="activity79" maxlength="42"></label><label>Début<input type="time" id="from79"></label><label>Fin<input type="time" id="to79"></label><label>Source<select id="origin79"><option value="papier">Papier</option><option value="memoire">Mémoire</option></select></label><label>Référence<input id="ref79" maxlength="32" value="'+uid79().slice(0,8).toUpperCase()+'"></label></div><p>Pour une reprise, recopie la référence imprimée. Une référence par feuille.</p><button id="list79">Imprimer la liste</button> <button id="plan79">Avec plan</button> <button id="newref79">Nouvelle référence</button><h3>Reprendre les totaux</h3><p>A = absent · 0 = observé sans occurrence · vide = inconnu. Ces totaux rejoignent le bilan sans créer de chronologie.</p><div id="grid79"></div><button class="primary" id="submit79">Vérifier et enregistrer</button>';
+  zone.innerHTML='<h3>Observer seul ou à deux</h3><p>Confie uniquement la feuille au collègue. Récupère-la après la séance. Vérifie que les codes correspondent toujours aux mêmes élèves.</p><div class="pair79"><label>Périmètre<select id="team79">'+groups.map(g=>'<option value="'+esc(g)+'" '+(g===s.cohort?'selected':'')+'>'+esc(cohortTitle({...s,cohort:g}))+'</option>').join("")+'</select></label><label>Observateur<select id="who79"><option>Moi</option><option>Collègue</option></select></label></div><div class="pair79"><label>Date<input type="date" id="date79" max="'+day()+'" value="'+day()+'"></label><label>Activité<input id="activity79" maxlength="42"></label><label>Début<input type="time" id="from79"></label><label>Fin<input type="time" id="to79"></label><label>Source<select id="origin79"><option value="papier">Papier</option><option value="memoire">Mémoire</option></select></label><label>Référence<input id="ref79" maxlength="32" value="'+uid79().slice(0,8).toUpperCase()+'"></label></div><p>Pour une reprise, recopie la référence imprimée. Une référence par feuille.</p><button id="list79">Imprimer la liste</button> <button id="plan79">Avec plan</button> <button id="newref79">Nouvelle référence</button><h3>Reprendre les totaux</h3><p>Pour une date passée, choisis « Toute la classe » pour inclure les anciens élèves. Les groupes sont ceux d’aujourd’hui.</p><p>A = absent · 0 = observé sans occurrence · vide = inconnu. Ces totaux rejoignent le bilan sans créer de chronologie.</p><div id="grid79"></div><button class="primary" id="submit79">Vérifier et enregistrer</button>';
   q("newref79").onclick=()=>{q("ref79").value=uid79().replace(/-/g,"").slice(-10).toUpperCase()};
   q("newref79").click();
-  const people=()=>s.codes.filter(c=>selectedCodes({...s,cohort:val("team79")}).includes(c.id)),ref=()=>val("ref79").trim().toUpperCase();
-  let team=val("team79");
+  const people=()=>{
+   const date=val("date79"),cohort=val("team79");
+   const rows=agendaDate63(date)&&date<day()?pastCodes716(s,date):s.codes;
+   if(cohort==="tous")return rows;
+   const members=new Set(selectedCodes({...s,cohort}));
+   return rows.filter(c=>members.has(c.id))
+  },ref=()=>val("ref79").trim().toUpperCase();
+  let team=val("team79"),gridDate=val("date79");
   const table=print=>'<table><thead><tr><th>Code</th><th>A</th><th>Parole</th><th>Aide</th><th>Rappel</th></tr></thead><tbody>'+people().map(c=>'<tr><th>'+esc(c.name)+'</th>'+["a",...K].map(k=>'<td>'+(print?"":'<input aria-label="'+esc(c.name)+' '+k+'" id="'+k+c.id+'" '+(k==="a"?'type="checkbox"':'inputmode="numeric" maxlength="2"')+'>')+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
   q("grid79").innerHTML=table(false);
+  q("date79").onchange=()=>{
+   const next=val("date79"),saved=new Map();
+   if(!agendaDate63(next)||next>day()){q("date79").value=gridDate;return}
+   for(const input of q("grid79").querySelectorAll("input")){
+    const value=input.type==="checkbox"?input.checked:input.value;
+    if(value)saved.set(input.id,value)
+   }
+   const fields=new Set(people().flatMap(c=>["a",...K].map(k=>k+c.id)));
+   if([...saved.keys()].some(id=>!fields.has(id))){
+    q("date79").value=gridDate;err.textContent="Date inchangée. Un élève renseigné n’était pas inscrit à cette date. Vérifie les compteurs et les absences.";return
+   }
+   gridDate=next;err.textContent="";q("grid79").innerHTML=table(false);
+   for(const [id,value] of saved)if(value===true)q(id).checked=true;else q(id).value=value
+  };
   q("team79").onchange=()=>{if(dirty&&!confirm("Changer de groupe efface les compteurs en cours. Continuer ?")){q("team79").value=team;return}team=val("team79");q("grid79").innerHTML=table(false);dirty=false};
   zone.oninput=e=>{if(e.target.id!=="team79"&&q("grid79"))dirty=true};
   for(const id of ["list79","plan79"])q(id).onclick=()=>{
    if(val("origin79")!=="papier"){err.textContent="Sélectionne Papier pour imprimer.";return}
    if(!/^[A-Z0-9-]{5,32}$/.test(ref())){err.textContent="Référence de 5 à 32 lettres, chiffres ou tirets.";return}
+   if(id==="plan79"&&val("date79")<day()&&people().some(c=>!byId(c.id))){err.textContent="Le plan actuel ne contient pas tous ces élèves. Utilise « Imprimer la liste ».";return}
    const node=document.createElement("article");node.id="print79";
    node.innerHTML='<h2>Interactions · '+esc(ref())+' · '+esc(val("who79"))+' · '+people().length+' élèves</h2><p>'+esc(val("date79")||"________")+' · '+esc(val("from79")||"__:__")+' – '+esc(val("to79")||"__:__")+' · '+esc(val("activity79")||"Activité ___________________")+'</p><p>A = absent · 0 = observé sans occurrence · vide = inconnu. Restituer la feuille après observation.</p>'+table(true)+(id==="plan79"?'<div style="break-before:page"><h2>Plan · '+esc(ref())+'</h2>'+map79(s,people())+'</div>':"");
    document.getElementById("print79")?.remove();document.body.append(node);

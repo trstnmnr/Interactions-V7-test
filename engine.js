@@ -1,4 +1,4 @@
-// Interactions 7.16.0
+// Interactions 7.16.1
 
 window.__l4Ready=false;window.__l4StartupError="";
 window.addEventListener("error",function(e){
@@ -247,7 +247,7 @@ function check635(x){
 }
 function attach635(state,pack){
  const a=pack.memo635;if(!a)return;
- const list=state.notes634??=[],c=state.codes.find(c=>c.id===a.id);
+ const list=state.notes634??=[],c=recallCode716(state,a.id);
  if(!c||pack.items.some(t=>t.values.length!==1||t.values[0][0]!==a.id))throw Error("Vérifie le code du relevé.");
  const i=list.findIndex(x=>x.id===a.ref);
  if(a.ref&&(i<0||list[i].late635?.id!==a.id||list[i].edited!==a.edit))throw Error("Ce brouillon a changé. Rouvre Mes notes.");
@@ -340,8 +340,18 @@ function eligible714(o,id,d){
  const r=o.roll714?.find(x=>x.id===id);
  return !r||r.spans.some(t=>(!t.from||d>=t.from)&&(!t.to||d<=t.to))
 }
+// Même identifiant après un retour. Les profils connus ne prouvent ni
+// la présence ce jour-là, ni l'appartenance passée à un atelier.
+function recallCode716(o,id){
+ return o.codes.find(c=>c.id===id)||o.roll714?.find(r=>r.id===id)?.former
+}
+function pastCodes716(o,d){
+ return orderCodes715(o,o.order715,true).filter(c=>eligible714(o,c.id,d))
+}
 function dateGuard714(o,id,d){
- if(!eligible714(o,id,d))throw Error("Le "+prettyDay(d)+", "+(o.codes.find(c=>c.id===id)?.name||"ce code")+" est hors de sa période d’inscription. Vérifie la date ou vide sa case.")
+ const c=recallCode716(o,id);
+ if(!c)throw Error("Code introuvable.");
+ if(!eligible714(o,id,d))throw Error("Le "+prettyDay(d)+", "+c.name+" est hors de sa période d’inscription. Vérifie la date ou vide sa case.")
 }
 function place714(n,id,seat){
  let j=seat==null?n.desks.indexOf(0):seat;
@@ -755,7 +765,16 @@ function pastRecall65(s,archives,{d,activity,from,to,items,paper79},at=Date.now(
  for(const x of items)for(const [id] of x.values)dateGuard714(s,id,d);
  const prior=[...archives,...(s.live?.day===d?[s.live]:[])].filter(x=>x.day===d);
  if(paper79)checkPaper79({d,from,to,items,paper79},prior);
- const codes=copy(s.codes.filter(c=>eligible714(s,c.id,d))), ids=codes.map(c=>c.id), clean=String(activity).trim();
+ for(const id of paper79?.absent||[])dateGuard714(s,id,d);
+ let roster=pastCodes716(s,d);
+ // Un remplacement le même jour peut dépasser la limite de 48 profils
+ // d'une archive. Garder alors tous les codes cités, sans tronquer de relevé.
+ if(roster.length>48){
+  const used=new Set([...items.flatMap(x=>x.values.map(v=>v[0])),...(paper79?.absent||[])]);
+  if(used.size>48)throw Error("Un relevé peut concerner au maximum 48 élèves.");
+  roster=roster.filter(c=>used.has(c.id))
+ }
+ const codes=copy(roster),ids=codes.map(c=>c.id),clean=String(activity).trim();
  const report={id:id4(),day:d,start:from,end:to,codes,windows:[],events:[],retro65:true,
   deferred:items.map(x=>({id:id4(),scene:x.scene,activity:clean,from,to,at,values:x.values}))};
  if(paper79)for(const d of report.deferred)d.paper79=copy(paper79);

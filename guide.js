@@ -1,4 +1,4 @@
-// Interactions 7.16.0
+// Interactions 7.16.1
 (()=>{
 
 // Le clic termine le geste. Retirer le dialogue dès pointerup pourrait
@@ -169,6 +169,7 @@ function outside750(dlg,panel=()=>dlg){
  <header><img src="./touch-720.png" alt="" width="44" height="44"><div>
  <small>Interactions <span></span></small><h2 id="titleNews770">Quoi de neuf ?</h2></div></header>
  <main tabindex="0">
+ <section><h3>Compléter un ancien relevé</h3><p>En différé, ouvre « Noter le groupe », puis « Séance ». Choisis la date et reviens à « Élèves ». Depuis un groupe, tu peux afficher toute la classe à cette date.</p></section>
  <section><h3>Trouver une action</h3><p>Sur l’accueil, touche Rechercher et essaie « faire l’appel », « ordre des élèves » ou « fréquence ». La recherche reste sur cet appareil.</p></section>
  <section><h3>Gérer ma classe</h3><p>L’onglet Groupes devient Classe. Tu y retrouves les élèves et les groupes. Au premier lancement, tu peux aussi ouvrir directement une sauvegarde.</p></section>
  <section><h3>Lire le bilan</h3><p>Le journal est près des relevés. Dans À explorer, ouvre une piste pour vérifier les dates et reviens à la synthèse en gardant tes filtres.</p></section>

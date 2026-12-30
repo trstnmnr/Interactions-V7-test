@@ -15,7 +15,7 @@
  }catch{document.querySelectorAll('[data-ready7]').forEach(x=>x.textContent='Hors ligne non confirmé')}
 })();
 (()=>{
- const installed="7.16.0",sw=navigator.serviceWorker;
+ const installed="7.16.1",sw=navigator.serviceWorker;
  let message="Vérification en cours…",ready=null,version="",busy=false,applying=false;
  // Une publication finale succède à sa candidate, y compris à numéro égal.
  function parts(v){
